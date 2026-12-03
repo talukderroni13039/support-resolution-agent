@@ -104,7 +104,8 @@ def format_trace(run: AgentRun) -> str:
             calls = ", ".join(c["name"] for c in out["tool_calls"]) or "-"
             lines.append(
                 f"{head}  tokens in/out={step['input_tokens']}/{step['output_tokens']}  "
-                f"cost=${step['cost_usd']:.6f}  {step['latency_ms']}ms  stop={out['stop_reason']}  tools: {calls}"
+                f"cost=${step['cost_usd']:.6f}  {step['latency_ms']}ms  stop={out['stop_reason']}  "
+                f"tools: {calls}"
             )
             if out["text"]:
                 lines.append(f"        text: {out['text'][:300]}")

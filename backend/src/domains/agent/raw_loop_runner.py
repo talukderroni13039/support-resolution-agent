@@ -47,6 +47,11 @@ class RawLoopRunner:
         self.model = model
         self.registry = registry or build_registry()
 
+    async def aclose(self) -> None:
+        close = getattr(self.model, "aclose", None)
+        if close:
+            await close()
+
     async def run(self, context: RunContext) -> AgentRun:
         trace = TraceRecorder(runner=self.name, model=self.model.model)
         executor = ToolExecutor(self.registry, context, trace)
@@ -119,4 +124,6 @@ class RawLoopRunner:
                 )
             messages.append({"role": "user", "content": results})
 
-        return trace.finish(outcome=None, exit_reason="max_steps", reply=FALLBACK_MESSAGE, reason_code="MAX_STEPS")
+        return trace.finish(
+            outcome=None, exit_reason="max_steps", reply=FALLBACK_MESSAGE, reason_code="MAX_STEPS"
+        )

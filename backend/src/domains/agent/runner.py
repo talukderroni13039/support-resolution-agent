@@ -14,7 +14,13 @@ from src.core.config import Settings
 # `out_of_scope` is a Week 1 addition: with no query analysis yet, the model flags it and code
 # supplies the fixed refusal (see DECISIONS.md).
 Outcome = Literal["answered", "needs_clarification", "not_found", "cannot_complete", "out_of_scope"]
-OUTCOMES: tuple[str, ...] = ("answered", "needs_clarification", "not_found", "cannot_complete", "out_of_scope")
+OUTCOMES: tuple[str, ...] = (
+    "answered",
+    "needs_clarification",
+    "not_found",
+    "cannot_complete",
+    "out_of_scope",
+)
 
 ExitReason = Literal["completed", "max_steps", "model_error"]
 
@@ -64,3 +70,5 @@ class AgentRunner(Protocol):
     name: str
 
     async def run(self, context: RunContext) -> AgentRun: ...
+
+    async def aclose(self) -> None: ...

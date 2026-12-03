@@ -10,7 +10,9 @@ from src.domains.policies.services import policy_search_service
 
 
 class SearchPolicyInput(BaseModel):
-    query: str = Field(min_length=2, max_length=200, description="Keywords, for example 'return window sale items'.")
+    query: str = Field(
+        min_length=2, max_length=200, description="Keywords, for example 'return window sale items'."
+    )
 
 
 class GetPolicyInput(BaseModel):
@@ -22,7 +24,7 @@ def search_policy(ctx: RunContext, args: SearchPolicyInput) -> dict:
     if not sections:
         return {
             "sections": [],
-            "note": "No policy section matched. Try different keywords, or say the policy does not cover this.",
+            "note": "No policy section matched. Try other keywords, or say the policy does not cover this.",
         }
     return {"sections": sections}
 

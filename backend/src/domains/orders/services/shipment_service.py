@@ -26,7 +26,9 @@ def get_shipment_status(db: Session, customer_id: str, order_number: str) -> dic
         "carrier": shipment.carrier,
         "tracking_number": shipment.tracking_number,
         "shipment_status": shipment.status,
-        "estimated_delivery": shipment.estimated_delivery.isoformat() if shipment.estimated_delivery else None,
+        "estimated_delivery": shipment.estimated_delivery.isoformat()
+        if shipment.estimated_delivery
+        else None,
         "delivered_at": iso_utc(order.delivered_at),
         "last_update_at": iso_utc(shipment.last_update_at),
     }

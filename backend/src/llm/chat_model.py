@@ -66,6 +66,9 @@ class AnthropicChatModel:
             max_retries=settings.llm_max_retries,
         )
 
+    async def aclose(self) -> None:
+        await self._client.close()
+
     async def complete(self, *, system: str, messages: list[dict], tools: list[dict]) -> ModelTurn:
         self._budget.check()
         started = time.perf_counter()
@@ -99,7 +102,10 @@ class AnthropicChatModel:
             + (getattr(usage, "cache_read_input_tokens", 0) or 0)
         )
         cost = self._ledger.record(
-            model=self.model, source=self._source, input_tokens=input_tokens, output_tokens=usage.output_tokens
+            model=self.model,
+            source=self._source,
+            input_tokens=input_tokens,
+            output_tokens=usage.output_tokens,
         )
         text = "".join(block.text for block in response.content if block.type == "text")
         tool_calls = [

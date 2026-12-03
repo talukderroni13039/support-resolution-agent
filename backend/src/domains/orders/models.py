@@ -60,7 +60,9 @@ class OrderItem(Base):
     quantity: Mapped[int] = mapped_column(Integer)
     unit_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))  # price paid
     is_final_sale: Mapped[bool] = mapped_column(Boolean, default=False)
-    return_status: Mapped[str] = mapped_column(String, default="none")  # none, return_started, returned, refunded
+    return_status: Mapped[str] = mapped_column(
+        String, default="none"
+    )  # none, return_started, returned, refunded
 
     order: Mapped[Order] = relationship(back_populates="items")
     product: Mapped[Product] = relationship()
@@ -73,7 +75,9 @@ class Shipment(Base):
     order_id: Mapped[str] = mapped_column(ForeignKey("orders.id"))
     carrier: Mapped[str] = mapped_column(String)
     tracking_number: Mapped[str] = mapped_column(String)
-    status: Mapped[str] = mapped_column(String)  # label_created, in_transit, out_for_delivery, delivered, lost
+    status: Mapped[str] = mapped_column(
+        String
+    )  # label_created, in_transit, out_for_delivery, delivered, lost
     estimated_delivery: Mapped[date | None] = mapped_column(Date, nullable=True)
     last_update_at: Mapped[datetime] = mapped_column(DateTime)
 

@@ -1,0 +1,93 @@
+{
+  "framework": "pydantic-ai-slim",
+  "version": "2.78.0",
+  "anthropic_sdk": "2.17.0",
+  "model": "claude-haiku-5-5",
+  "packages_in_env": 57,
+  "import_ms": 51356,
+  "loop_with_one_tool": {
+    "output_type": "RespondInput",
+    "outcome": "answered",
+    "reply": "Your order 1120 has shipped. It was placed on 2 December and shipped on 3 December, and it isn't marked as delivered yet. It contains one Road Racer running shoe in size 10, priced at $149.00.",
+    "graph_nodes": [
+      "UserPromptNode",
+      "ModelRequestNode",
+      "CallToolsNode",
+      "ModelRequestNode",
+      "CallToolsNode",
+      "End"
+    ],
+    "model_steps": [
+      {
+        "type": "model_call",
+        "input_tokens": 1806,
+        "output_tokens": 50,
+        "duration_s": 1.307852,
+        "finish_reason": "tool_call",
+        "parts": [
+          "ToolCallPart"
+        ]
+      },
+      {
+        "type": "model_call",
+        "input_tokens": 2029,
+        "output_tokens": 140,
+        "duration_s": 1.107251,
+        "finish_reason": "tool_call",
+        "parts": [
+          "ToolCallPart"
+        ]
+      }
+    ],
+    "our_executor_trace": [
+      {
+        "name": "get_order",
+        "status": "ok"
+      }
+    ],
+    "wall_ms": 2775,
+    "run_usage": {
+      "requests": 2,
+      "input": 3835,
+      "output": 190
+    }
+  },
+  "pause_for_confirmation": {
+    "paused": true,
+    "executed_before_approval": 0,
+    "steps_1": [
+      {
+        "type": "model_call",
+        "input_tokens": 419,
+        "output_tokens": 80,
+        "duration_s": 0.814347,
+        "finish_reason": "tool_call",
+        "parts": [
+          "ToolCallPart"
+        ]
+      }
+    ],
+    "pending_call": {
+      "tool": "start_return",
+      "args": {
+        "order_number": "1015",
+        "reason": "Shoes are unworn."
+      }
+    },
+    "stored_bytes": 1706,
+    "executed_after_approval": 1,
+    "final_text": "I started the return for order 1015. The reason on file is that the shoes are unworn. The system hasn't given me any further details, such as a return label or refund timeline.",
+    "steps_2": [
+      {
+        "type": "model_call",
+        "input_tokens": 522,
+        "output_tokens": 52,
+        "duration_s": 0.868047,
+        "finish_reason": "stop",
+        "parts": [
+          "TextPart"
+        ]
+      }
+    ]
+  }
+}

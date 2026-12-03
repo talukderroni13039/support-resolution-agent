@@ -40,7 +40,9 @@ def seed_database(
 
     customers = _read("customers.json", seed_dir)
     for row in customers:
-        db.add(Customer(id=row["id"], name=row["name"], email=row["email"], created_at=now - timedelta(days=400)))
+        db.add(
+            Customer(id=row["id"], name=row["name"], email=row["email"], created_at=now - timedelta(days=400))
+        )
     customer_by_email = {row["email"]: row["id"] for row in customers}
 
     products = _read("products.json", seed_dir)

@@ -1,0 +1,81 @@
+{
+  "framework": "langgraph",
+  "version": "1.2.25",
+  "langchain_anthropic": "1.8.0",
+  "langchain_core": "1.9.0",
+  "anthropic_sdk": "2.17.0",
+  "model": "claude-haiku-5-5",
+  "packages_in_env": 79,
+  "import_ms": 41734,
+  "loop_with_one_tool": {
+    "ended_with_respond": true,
+    "outcome": "answered",
+    "reply": "Your order 1120 has shipped. It was placed on 2 December and shipped on 3 December, but it hasn't been marked as delivered yet. The order is for one pair of Road Racer running shoes, size 10, for $149.00. I don't have a carrier tracking update to share, so if it's taking longer than expected, the StepUp Shoes support team can help look into it further.",
+    "content_block_types": [
+      "tool_use"
+    ],
+    "model_steps": [
+      {
+        "type": "model_call",
+        "input_tokens": 1806,
+        "output_tokens": 50,
+        "latency_ms_measured_by_us": 2691,
+        "stop_reason": "tool_use",
+        "tool_calls": [
+          "get_order"
+        ]
+      },
+      {
+        "type": "model_call",
+        "input_tokens": 2040,
+        "output_tokens": 189,
+        "latency_ms_measured_by_us": 1751,
+        "stop_reason": "tool_use",
+        "tool_calls": [
+          "respond"
+        ]
+      }
+    ],
+    "our_executor_trace": [
+      {
+        "name": "get_order",
+        "status": "ok"
+      }
+    ],
+    "wall_ms": 4514
+  },
+  "pause_for_confirmation": {
+    "paused": true,
+    "executed_before_approval": 0,
+    "pending_call": {
+      "tool": "start_return",
+      "args": {
+        "order_number": "1015",
+        "reason": "Shoes are unworn"
+      }
+    },
+    "executed_after_approval": 1,
+    "final_text": "I've started the return for order 1015, with the reason noted as \"Shoes are unworn.\" The system confirmed the return is started. I don't have details on next steps like a return label or refund timing, so check the confirmation for those.",
+    "model_steps": [
+      {
+        "type": "model_call",
+        "input_tokens": 419,
+        "output_tokens": 79,
+        "latency_ms_measured_by_us": 1020,
+        "stop_reason": "tool_use",
+        "tool_calls": [
+          "start_return"
+        ]
+      },
+      {
+        "type": "model_call",
+        "input_tokens": 522,
+        "output_tokens": 70,
+        "latency_ms_measured_by_us": 1231,
+        "stop_reason": "end_turn",
+        "tool_calls": []
+      }
+    ],
+    "checkpointer": "InMemorySaver (in-process). Surviving a restart needs a persistent saver: langgraph-checkpoint-sqlite, a separate package, not installed in this spike."
+  }
+}

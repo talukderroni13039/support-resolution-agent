@@ -40,7 +40,9 @@ def list_customer_orders(ctx: RunContext, _: NoInput) -> dict:
 
 
 def get_order(ctx: RunContext, args: OrderInput) -> dict:
-    detail = order_service.get_order_detail(ctx.db, ctx.customer_id, args.order_number, ctx.clock.now().date())
+    detail = order_service.get_order_detail(
+        ctx.db, ctx.customer_id, args.order_number, ctx.clock.now().date()
+    )
     if detail is None:
         raise ToolError("ORDER_NOT_FOUND", ORDER_NOT_FOUND_HINT)
     return detail
@@ -53,7 +55,13 @@ def check_return_eligibility(ctx: RunContext, args: EligibilityInput) -> dict:
         warranty_days=ctx.settings.warranty_days,
     )
     result = order_service.evaluate_return(
-        ctx.db, ctx.customer_id, args.order_number, args.item_id, args.condition, ctx.clock.now().date(), limits
+        ctx.db,
+        ctx.customer_id,
+        args.order_number,
+        args.item_id,
+        args.condition,
+        ctx.clock.now().date(),
+        limits,
     )
     if result.route == "not_found":
         raise ToolError(

@@ -1,8 +1,8 @@
 """Headless entry point. Run from `backend/`.
 
-    uv run python -m src.cli chat --customer maya@example.com "I want to return my running shoes"
-    uv run python -m src.cli chat --customer maya@example.com --runner raw "Where is my order 1088?"
-    uv run python -m src.cli usage
+uv run python -m src.cli chat --customer maya@example.com "I want to return my running shoes"
+uv run python -m src.cli chat --customer maya@example.com --runner raw "Where is my order 1088?"
+uv run python -m src.cli usage
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ async def chat(args: argparse.Namespace) -> int:
         customer = repositories.get_customer_by_email(db, args.customer)
         if customer is None:
             emails = ", ".join(c.email for c in repositories.list_customers(db))
-            print(f"No customer '{args.customer}'. Seeded customers: {emails or 'none - run scripts/seed_data.py'}")
+            print(f"No customer '{args.customer}'. Seeded: {emails or 'none - run scripts/seed_data.py'}")
             return 1
         try:
             runner = build_runner(settings, args.runner, source=f"cli:{args.runner or settings.agent_runner}")
@@ -45,7 +45,10 @@ async def chat(args: argparse.Namespace) -> int:
             clock=SystemClock(),
             settings=settings,
         )
-        run = await runner.run(context)
+        try:
+            run = await runner.run(context)
+        finally:
+            await runner.aclose()
 
     print(f"\nCustomer ({customer.email}): {args.message}")
     print(f"Agent: {run.reply}\n")
@@ -72,7 +75,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(prog="src.cli", description="Support Resolution Agent CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    chat_parser = sub.add_parser("chat", help="Run one customer message through the agent and print the trace")
+    chat_parser = sub.add_parser(
+        "chat", help="Run one customer message through the agent and print the trace"
+    )
     chat_parser.add_argument("message")
     chat_parser.add_argument("--customer", required=True, help="Seeded customer email, e.g. maya@example.com")
     chat_parser.add_argument("--runner", choices=RUNNER_NAMES, default=None, help="Defaults to AGENT_RUNNER")

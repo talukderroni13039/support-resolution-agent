@@ -1,0 +1,66 @@
+{
+  "id": "G-006",
+  "customer": "maya@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "I want a refund.",
+      "run_id": "run_f5799fa9",
+      "reply": "I can help with that. Which order is it for? If you have the order number, please share it. If not, I can pull up your recent orders for you to choose from. Also, let me know which item you'd like to return and its condition (unworn, worn, defective, or damaged on arrival).",
+      "outcome": "needs_clarification",
+      "usage": {
+        "llm_calls": 1,
+        "input_tokens": 2740,
+        "output_tokens": 200,
+        "cost_usd": 0.000374,
+        "latency_ms": 1373
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "I can help with that. Which order is it for? If you have the order number, please share it. If not, I can pull up your recent orders for you to choose from.",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "outcome": "needs_clarification",
+                  "message": "I can help with that. Which order is it for? If you have the order number, please share it. If not, I can pull up your recent orders for you to choose from. Also, let me know which item you'd like to return and its condition (unworn, worn, defective, or damaged on arrival)."
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1366,
+          "input_tokens": 2740,
+          "output_tokens": 200,
+          "cost_usd": 0.000374
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "outcome": "needs_clarification",
+            "message": "I can help with that. Which order is it for? If you have the order number, please share it. If not, I can pull up your recent orders for you to choose from. Also, let me know which item you'd like to return and its condition (unworn, worn, defective, or damaged on arrival)."
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "needs_clarification"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}
