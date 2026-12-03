@@ -1,0 +1,10 @@
+[
+  {"id": "cus_maya", "name": "Maya Patel", "email": "maya@example.com"},
+  {"id": "cus_lina", "name": "Lina Haddad", "email": "lina@example.com"},
+  {"id": "cus_omar", "name": "Omar Reyes", "email": "omar@example.com"},
+  {"id": "cus_daniel", "name": "Daniel Kim", "email": "daniel@example.com"},
+  {"id": "cus_priya", "name": "Priya Nair", "email": "priya@example.com"},
+  {"id": "cus_sofia", "name": "Sofia Rossi", "email": "sofia@example.com"},
+  {"id": "cus_chen", "name": "Chen Wei", "email": "chen@example.com"},
+  {"id": "cus_grace", "name": "Grace Okafor", "email": "grace@example.com"}
+]

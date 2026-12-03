@@ -1,0 +1,14 @@
+[
+  {"id": "prd_01", "sku": "TR-RUN-08", "name": "Trail Runner", "category": "running", "list_price": 129.00},
+  {"id": "prd_02", "sku": "RD-RUN-02", "name": "Road Racer", "category": "running", "list_price": 149.00},
+  {"id": "prd_03", "sku": "TM-RUN-05", "name": "Tempo Trainer", "category": "running", "list_price": 99.00},
+  {"id": "prd_04", "sku": "SM-BOOT-01", "name": "Summit Hiker", "category": "boots", "list_price": 220.00},
+  {"id": "prd_05", "sku": "RG-BOOT-03", "name": "Ridge Boot", "category": "boots", "list_price": 180.00},
+  {"id": "prd_06", "sku": "AP-BOOT-07", "name": "Alpine Pro", "category": "boots", "list_price": 420.00},
+  {"id": "prd_07", "sku": "CV-CAS-04", "name": "Canvas Low", "category": "casual", "list_price": 64.00},
+  {"id": "prd_08", "sku": "CS-CAS-06", "name": "City Slip-On", "category": "casual", "list_price": 79.00},
+  {"id": "prd_09", "sku": "LD-CAS-09", "name": "Leather Derby", "category": "casual", "list_price": 160.00},
+  {"id": "prd_10", "sku": "SH-SAN-10", "name": "Shore Slide", "category": "sandals", "list_price": 39.00},
+  {"id": "prd_11", "sku": "TK-SAN-11", "name": "Trek Sandal", "category": "sandals", "list_price": 85.00},
+  {"id": "prd_12", "sku": "CK-SAN-12", "name": "Cork Comfort", "category": "sandals", "list_price": 70.00}
+]

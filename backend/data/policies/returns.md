@@ -1,0 +1,14 @@
+# Returns Policy
+Category: returns
+
+## Return window
+You can return unworn shoes within 30 days of the delivery date. The 30 days are counted from the day the order was delivered, not the day it was placed. Day 30 is still inside the window; day 31 is not.
+
+## Condition of returned items
+Returned shoes must be unworn, in their original box, with all tags attached. Shoes that have been worn outdoors or show signs of wear cannot be returned under this policy. If worn shoes turn out to be faulty, see the Warranty policy instead.
+
+## How a return works
+Once a return is started we email a prepaid return label. Drop the parcel at any carrier location within 14 days of receiving the label. Your refund is paid after the warehouse receives and checks the shoes.
+
+## Items that cannot be returned
+Final-sale items, gift cards, and items already returned or refunded cannot be returned. Orders that have not been delivered yet cannot be returned; an order that is still processing can be cancelled instead.

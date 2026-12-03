@@ -1,0 +1,53 @@
+"""Policy tools: keyword search over sections, and one full article."""
+
+from __future__ import annotations
+
+from pydantic import BaseModel, Field
+
+from src.domains.agent.runner import RunContext
+from src.domains.agent.tool_registry import ToolError, ToolSpec
+from src.domains.policies.services import policy_search_service
+
+
+class SearchPolicyInput(BaseModel):
+    query: str = Field(min_length=2, max_length=200, description="Keywords, for example 'return window sale items'.")
+
+
+class GetPolicyInput(BaseModel):
+    slug: str = Field(description="The policy_slug from a search_policy result, for example 'returns'.")
+
+
+def search_policy(ctx: RunContext, args: SearchPolicyInput) -> dict:
+    sections = policy_search_service.search_policy(ctx.db, args.query)
+    if not sections:
+        return {
+            "sections": [],
+            "note": "No policy section matched. Try different keywords, or say the policy does not cover this.",
+        }
+    return {"sections": sections}
+
+
+def get_policy(ctx: RunContext, args: GetPolicyInput) -> dict:
+    policy = policy_search_service.get_policy(ctx.db, args.slug)
+    if policy is None:
+        slugs = ", ".join(policy_search_service.list_policy_slugs(ctx.db))
+        raise ToolError("POLICY_NOT_FOUND", f"No policy with that slug. Available slugs: {slugs}.")
+    return policy
+
+
+TOOLS = [
+    ToolSpec(
+        name="search_policy",
+        description="Search StepUp Shoes' policy articles (returns, refunds, exchanges, final sale, "
+        "damaged or defective items, warranty, shipping, lost packages, cancellation, sizing) and get "
+        "the best-matching sections. Use it before stating any policy.",
+        input_model=SearchPolicyInput,
+        handler=search_policy,
+    ),
+    ToolSpec(
+        name="get_policy",
+        description="Get one full policy article by its slug, when a search result is not enough.",
+        input_model=GetPolicyInput,
+        handler=get_policy,
+    ),
+]

@@ -1,0 +1,28 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# local data (created by the seed script)
+backend/data/*.db
+backend/data/*.db-*
+backend/data/usage_ledger.jsonl
+
+# node / angular
+node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
