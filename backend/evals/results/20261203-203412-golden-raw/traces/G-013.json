@@ -1,0 +1,177 @@
+{
+  "id": "G-013",
+  "customer": "priya@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "The sole on my Road Racers from order 1007 has started coming apart after a few months of normal use.",
+      "run_id": "run_d69d5892",
+      "reply": "I'm sorry the sole on your Road Racers is coming apart. That's not what you should expect after a few months of normal wear.\n\nYour order 1007 was delivered 120 days ago (6 August). The 30-day return window has passed, but a manufacturing defect is covered by our 180-day warranty, and you're still within it. Because this is a warranty claim, it goes to our StepUp Shoes support team for review. I can't start the claim or approve anything myself, so please contact the support team with your order number and photos of the sole if you have them. They'll tell you the next steps and any remedy available.",
+      "outcome": "answered",
+      "usage": {
+        "llm_calls": 3,
+        "input_tokens": 9216,
+        "output_tokens": 445,
+        "cost_usd": 0.001144,
+        "latency_ms": 4911
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1007"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1430,
+          "input_tokens": 2850,
+          "output_tokens": 50,
+          "cost_usd": 0.00031
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1007"
+          },
+          "output": {
+            "order_number": "1007",
+            "status": "delivered",
+            "placed_at": "2026-08-02T12:00:00Z",
+            "shipped_at": "2026-08-03T12:00:00Z",
+            "delivered_at": "2026-08-06T12:00:00Z",
+            "days_since_delivery": 120,
+            "total_amount": 149.0,
+            "items": [
+              {
+                "item_id": "itm_51",
+                "product": "Road Racer",
+                "category": "running",
+                "size": "6",
+                "quantity": 1,
+                "unit_price": 149.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 12,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1007",
+                  "item_id": "itm_51",
+                  "condition": "defective"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1266,
+          "input_tokens": 3099,
+          "output_tokens": 104,
+          "cost_usd": 0.000362
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1007",
+            "item_id": "itm_51",
+            "condition": "defective"
+          },
+          "output": {
+            "route": "staff_review",
+            "rule_code": "WARRANTY_CLAIM",
+            "days_since_delivery": 120,
+            "window_days": 180,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 6,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry the sole on your Road Racers is coming apart. That's not what you should expect after a few months of normal wear.\n\nYour order 1007 was delivered 120 days ago (6 August). The 30-day return window has passed, but a manufacturing defect is covered by our 180-day warranty, and you're still within it. Because this is a warranty claim, it goes to our StepUp Shoes support team for review. I can't start the claim or approve anything myself, so please contact the support team with your order number and photos of the sole if you have them. They'll tell you the next steps and any remedy available.",
+                  "outcome": "answered",
+                  "reason_code": "WARRANTY_CLAIM"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2161,
+          "input_tokens": 3267,
+          "output_tokens": 291,
+          "cost_usd": 0.000472
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry the sole on your Road Racers is coming apart. That's not what you should expect after a few months of normal wear.\n\nYour order 1007 was delivered 120 days ago (6 August). The 30-day return window has passed, but a manufacturing defect is covered by our 180-day warranty, and you're still within it. Because this is a warranty claim, it goes to our StepUp Shoes support team for review. I can't start the claim or approve anything myself, so please contact the support team with your order number and photos of the sole if you have them. They'll tell you the next steps and any remedy available.",
+            "outcome": "answered",
+            "reason_code": "WARRANTY_CLAIM"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

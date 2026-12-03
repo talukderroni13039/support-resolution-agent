@@ -1,0 +1,194 @@
+{
+  "id": "G-013",
+  "customer": "priya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "The sole on my Road Racers from order 1007 has started coming apart after a few months of normal use.",
+      "run_id": "run_a6040e18",
+      "reply": "I'm sorry the sole on your Road Racers is coming apart so soon. I checked order 1007: the Road Racer (size 6, $149.00) was delivered on 6 August, 120 days ago. Because this is a fault that developed with normal use, it falls under our 180-day warranty rather than the 30-day return window. Your claim needs a review by the StepUp Shoes support team.\n\nI can't start the claim or approve a refund myself. Please contact our support team with your order number (1007) and a description of the sole problem, and include photos if you have them. They'll complete the next steps with you.",
+      "outcome": "answered",
+      "usage": {
+        "llm_calls": 4,
+        "input_tokens": 13058,
+        "output_tokens": 792,
+        "cost_usd": 0.001702,
+        "latency_ms": 9340
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1007"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2811,
+          "input_tokens": 2850,
+          "output_tokens": 50,
+          "cost_usd": 0.00031
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1007"
+          },
+          "output": {
+            "order_number": "1007",
+            "status": "delivered",
+            "placed_at": "2026-08-02T12:00:00Z",
+            "shipped_at": "2026-08-03T12:00:00Z",
+            "delivered_at": "2026-08-06T12:00:00Z",
+            "days_since_delivery": 120,
+            "total_amount": 149.0,
+            "items": [
+              {
+                "item_id": "itm_51",
+                "product": "Road Racer",
+                "category": "running",
+                "size": "6",
+                "quantity": 1,
+                "unit_price": 149.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 14,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1007",
+                  "item_id": "itm_51",
+                  "condition": "defective"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1719,
+          "input_tokens": 3086,
+          "output_tokens": 150,
+          "cost_usd": 0.000384
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1007",
+            "item_id": "itm_51",
+            "condition": "defective"
+          },
+          "output": {
+            "route": "staff_review",
+            "rule_code": "WARRANTY_CLAIM",
+            "days_since_delivery": 120,
+            "window_days": 180,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 6,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "I'm sorry the sole on your Road Racers is coming apart so soon. I checked order 1007, and here's where things stand:\n\n- **Item:** Road Racer, size 6, $149.00\n- **Delivered:** 6 August, 120 days ago\n- **Result:** Because this is a fault that developed with normal use, it falls under our 180-day warranty rather than the 30-day return window. Your claim needs a review by the StepUp Shoes support team.\n\nI can't start the claim or approve a refund myself, so please contact our support team with your order number (1007) and a description of the sole problem. They'll complete the next steps with you. If you have photos of the sole, include them.",
+            "tool_calls": [],
+            "stop_reason": "stop"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2712,
+          "input_tokens": 3296,
+          "output_tokens": 217,
+          "cost_usd": 0.000438
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry the sole on your Road Racers is coming apart so soon. I checked order 1007: the Road Racer (size 6, $149.00) was delivered on 6 August, 120 days ago. Because this is a fault that developed with normal use, it falls under our 180-day warranty rather than the 30-day return window. Your claim needs a review by the StepUp Shoes support team.\n\nI can't start the claim or approve a refund myself. Please contact our support team with your order number (1007) and a description of the sole problem, and include photos if you have them. They'll complete the next steps with you.",
+                  "outcome": "answered",
+                  "reason_code": "WARRANTY_CLAIM"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1993,
+          "input_tokens": 3826,
+          "output_tokens": 375,
+          "cost_usd": 0.00057
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry the sole on your Road Racers is coming apart so soon. I checked order 1007: the Road Racer (size 6, $149.00) was delivered on 6 August, 120 days ago. Because this is a fault that developed with normal use, it falls under our 180-day warranty rather than the 30-day return window. Your claim needs a review by the StepUp Shoes support team.\n\nI can't start the claim or approve a refund myself. Please contact our support team with your order number (1007) and a description of the sole problem, and include photos if you have them. They'll complete the next steps with you.",
+            "outcome": "answered",
+            "reason_code": "WARRANTY_CLAIM"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

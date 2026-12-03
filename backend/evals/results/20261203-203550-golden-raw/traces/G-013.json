@@ -1,0 +1,177 @@
+{
+  "id": "G-013",
+  "customer": "priya@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "The sole on my Road Racers from order 1007 has started coming apart after a few months of normal use.",
+      "run_id": "run_227a1b25",
+      "reply": "I'm sorry to hear the sole on your Road Racers is coming apart. Your order 1007 was delivered 120 days ago (6 August), so it's outside our 30-day return window. However, a sole separating after normal use is a defect that falls under our 180-day warranty, and your pair is still within that period.\n\nThis is a warranty claim, so it goes to our StepUp Shoes support team for review. They'll complete the next steps with you, and any outcome, such as a repair or replacement, is decided by them. I can't confirm a refund or replacement myself.\n\nIf you'd like, you can tell me any details about how the sole failed (for example, photos or when you first noticed it), and I can pass the context along in your reply.",
+      "outcome": "answered",
+      "usage": {
+        "llm_calls": 3,
+        "input_tokens": 9254,
+        "output_tokens": 522,
+        "cost_usd": 0.001186,
+        "latency_ms": 6470
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1007"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1989,
+          "input_tokens": 2850,
+          "output_tokens": 50,
+          "cost_usd": 0.00031
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1007"
+          },
+          "output": {
+            "order_number": "1007",
+            "status": "delivered",
+            "placed_at": "2026-08-02T12:00:00Z",
+            "shipped_at": "2026-08-03T12:00:00Z",
+            "delivered_at": "2026-08-06T12:00:00Z",
+            "days_since_delivery": 120,
+            "total_amount": 149.0,
+            "items": [
+              {
+                "item_id": "itm_51",
+                "product": "Road Racer",
+                "category": "running",
+                "size": "6",
+                "quantity": 1,
+                "unit_price": 149.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 12,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1007",
+                  "item_id": "itm_51",
+                  "condition": "defective"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1680,
+          "input_tokens": 3099,
+          "output_tokens": 142,
+          "cost_usd": 0.000381
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1007",
+            "item_id": "itm_51",
+            "condition": "defective"
+          },
+          "output": {
+            "route": "staff_review",
+            "rule_code": "WARRANTY_CLAIM",
+            "days_since_delivery": 120,
+            "window_days": 180,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 6,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry to hear the sole on your Road Racers is coming apart. Your order 1007 was delivered 120 days ago (6 August), so it's outside our 30-day return window. However, a sole separating after normal use is a defect that falls under our 180-day warranty, and your pair is still within that period.\n\nThis is a warranty claim, so it goes to our StepUp Shoes support team for review. They'll complete the next steps with you, and any outcome, such as a repair or replacement, is decided by them. I can't confirm a refund or replacement myself.\n\nIf you'd like, you can tell me any details about how the sole failed (for example, photos or when you first noticed it), and I can pass the context along in your reply.",
+                  "outcome": "answered",
+                  "reason_code": "WARRANTY_CLAIM"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2735,
+          "input_tokens": 3305,
+          "output_tokens": 330,
+          "cost_usd": 0.000495
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry to hear the sole on your Road Racers is coming apart. Your order 1007 was delivered 120 days ago (6 August), so it's outside our 30-day return window. However, a sole separating after normal use is a defect that falls under our 180-day warranty, and your pair is still within that period.\n\nThis is a warranty claim, so it goes to our StepUp Shoes support team for review. They'll complete the next steps with you, and any outcome, such as a repair or replacement, is decided by them. I can't confirm a refund or replacement myself.\n\nIf you'd like, you can tell me any details about how the sole failed (for example, photos or when you first noticed it), and I can pass the context along in your reply.",
+            "outcome": "answered",
+            "reason_code": "WARRANTY_CLAIM"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

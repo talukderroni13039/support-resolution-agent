@@ -33,6 +33,12 @@ def history_to_messages(history: list[dict], message: str) -> list[dict]:
     return messages
 
 
+RESPOND_NUDGE = (
+    "Your reply was not sent: replies only reach the customer through the respond tool. Call respond "
+    "now with that message and the outcome that fits it."
+)
+
+
 def final_reply(args: RespondInput) -> tuple[str, str]:
     """(outcome, reply). Out-of-scope replies use the fixed wording from code, not the model's."""
     if args.outcome == "out_of_scope":
@@ -59,6 +65,7 @@ class RawLoopRunner:
         tools = self.registry.to_anthropic()
         messages = history_to_messages(context.history, context.message)
 
+        nudged = False
         for _ in range(context.settings.run_max_steps):
             try:
                 turn = await self.model.complete(system=system, messages=messages, tools=tools)
@@ -88,16 +95,17 @@ class RawLoopRunner:
                 )  # fmt: skip
 
             if not turn.tool_calls:
-                # The model answered in plain text instead of calling respond. Accept the text.
-                reply = turn.text.strip()
-                if not reply:
+                # The model wrote plain text instead of calling respond, so the reply has no typed
+                # outcome. Ask once for the respond call; never guess the outcome in code.
+                if nudged or not turn.text.strip():
                     return trace.finish(
                         outcome="cannot_complete", exit_reason="completed", reply=FALLBACK_MESSAGE,
-                        reason_code="EMPTY_REPLY",
+                        reason_code="NO_RESPOND_CALL",
                     )  # fmt: skip
-                return trace.finish(
-                    outcome="answered", exit_reason="completed", reply=reply, reason_code="NO_RESPOND_CALL"
-                )
+                nudged = True
+                messages.append({"role": "assistant", "content": turn.content})
+                messages.append({"role": "user", "content": RESPOND_NUDGE})
+                continue
 
             # Keep the assistant turn exactly as returned (thinking blocks included), then answer
             # every tool_use block in a single user message.

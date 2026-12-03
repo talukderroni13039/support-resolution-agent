@@ -1,0 +1,177 @@
+{
+  "id": "G-005",
+  "customer": "daniel@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "Refund my boots, order 0987.",
+      "run_id": "run_5b9f17cc",
+      "reply": "I'm sorry, Daniel, but I can't set up a refund for the Ridge Boot in order 0987. It was delivered on 20 October, 45 days ago, and our return window is 30 days, so that window has passed.\n\nIf the boots have a manufacturing defect, they may still be covered by our 180-day warranty. If that's the case, please tell me what the fault is and I can check that for you.",
+      "outcome": "answered",
+      "usage": {
+        "llm_calls": 3,
+        "input_tokens": 9198,
+        "output_tokens": 442,
+        "cost_usd": 0.001141,
+        "latency_ms": 4143
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "0987"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 964,
+          "input_tokens": 2832,
+          "output_tokens": 50,
+          "cost_usd": 0.000308
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "0987"
+          },
+          "output": {
+            "order_number": "0987",
+            "status": "delivered",
+            "placed_at": "2026-10-16T12:00:00Z",
+            "shipped_at": "2026-10-17T12:00:00Z",
+            "delivered_at": "2026-10-20T12:00:00Z",
+            "days_since_delivery": 45,
+            "total_amount": 180.0,
+            "items": [
+              {
+                "item_id": "itm_41",
+                "product": "Ridge Boot",
+                "category": "boots",
+                "size": "11",
+                "quantity": 1,
+                "unit_price": 180.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "0987",
+                  "item_id": "itm_41",
+                  "condition": "unworn"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1374,
+          "input_tokens": 3071,
+          "output_tokens": 163,
+          "cost_usd": 0.000389
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "0987",
+            "item_id": "itm_41",
+            "condition": "unworn"
+          },
+          "output": {
+            "route": "not_eligible",
+            "rule_code": "WINDOW_EXPIRED",
+            "days_since_delivery": 45,
+            "window_days": 30,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 7,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry, Daniel, but I can't set up a refund for the Ridge Boot in order 0987. It was delivered on 20 October, 45 days ago, and our return window is 30 days, so that window has passed.\n\nIf the boots have a manufacturing defect, they may still be covered by our 180-day warranty. If that's the case, please tell me what the fault is and I can check that for you.",
+                  "outcome": "answered",
+                  "reason_code": "WINDOW_EXPIRED"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1726,
+          "input_tokens": 3295,
+          "output_tokens": 229,
+          "cost_usd": 0.000444
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry, Daniel, but I can't set up a refund for the Ridge Boot in order 0987. It was delivered on 20 October, 45 days ago, and our return window is 30 days, so that window has passed.\n\nIf the boots have a manufacturing defect, they may still be covered by our 180-day warranty. If that's the case, please tell me what the fault is and I can check that for you.",
+            "outcome": "answered",
+            "reason_code": "WINDOW_EXPIRED"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

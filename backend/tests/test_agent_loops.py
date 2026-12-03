@@ -104,11 +104,20 @@ async def test_out_of_scope_uses_the_fixed_refusal_from_code(run_script):
     assert "Paris" not in run.reply
 
 
-async def test_plain_text_reply_is_accepted(run_script):
+async def test_plain_text_reply_is_nudged_into_a_respond_call(run_script):
+    run = await run_script(
+        ["Which order do you mean?", [respond("needs_clarification", "Which order do you mean?")]]
+    )
+    assert (run.outcome, run.exit_reason) == ("needs_clarification", "completed")
+    assert run.reply == "Which order do you mean?"
+    assert run.llm_calls == 2
+
+
+async def test_plain_text_twice_ends_with_the_fallback_not_a_guessed_outcome(run_script):
     run = await run_script(["Happy to help with your order."])
-    assert (run.outcome, run.exit_reason) == ("answered", "completed")
-    assert run.reply == "Happy to help with your order."
-    assert run.reason_code == "NO_RESPOND_CALL"
+    assert (run.outcome, run.exit_reason) == ("cannot_complete", "completed")
+    assert run.reply == FALLBACK_MESSAGE
+    assert run.llm_calls == 2
 
 
 async def test_tool_error_is_returned_to_the_model_and_the_run_continues(run_script):

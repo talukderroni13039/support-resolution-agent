@@ -144,20 +144,21 @@ class FrameworkRunner:
         trace = TraceRecorder(runner=self.name, model=self.model_name)
         executor = ToolExecutor(self.registry, context, trace)
         respond_spec = self.registry.get(RESPOND_TOOL_NAME)
-        agent: Agent[None, RespondInput | str] = Agent(
+        agent: Agent[None, RespondInput] = Agent(
             self._model,
             instructions=build_system_prompt(
                 context.customer_name, context.clock.now().date(), context.settings
             ),
             tools=[self._tool(spec, executor) for spec in self.registry.all() if not spec.is_terminal],
-            # The typed terminal tool. Plain text is also accepted, as in the raw loop.
+            # The typed terminal tool is the only way to finish. If the model writes plain text, the
+            # framework asks once for the respond call (the raw loop does the same by hand).
             output_type=[
                 ToolOutput(
                     RespondInput,
                     name=RESPOND_TOOL_NAME,
                     description=respond_spec.description if respond_spec else None,
+                    max_retries=1,
                 ),
-                str,
             ],
         )
 
@@ -223,13 +224,6 @@ class FrameworkRunner:
             outcome, reply = final_reply(output)
             return trace.finish(
                 outcome=outcome, exit_reason="completed", reply=reply, reason_code=output.reason_code
-            )
-        if isinstance(output, str) and output.strip():
-            return trace.finish(
-                outcome="answered",
-                exit_reason="completed",
-                reply=output.strip(),
-                reason_code="NO_RESPOND_CALL",
             )
         return trace.finish(
             outcome="cannot_complete",
