@@ -1,0 +1,37 @@
+# Notes for coding agents
+
+Build reference: `support-resolution-agent-spec.md`. Follow its section 17 build rules. Week 1 is
+done; build one bootcamp week at a time and do not start a later week's scope early.
+
+## Commands (PowerShell, from `backend/`)
+
+```powershell
+uv sync
+uv run pytest                                              # no API calls
+uv run ruff check . ; uv run ruff format .
+uv run python scripts/seed_data.py                         # wipes and reseeds data/app.db
+uv run python -m src.cli chat --customer maya@example.com "..."
+uv run python -m evals.run --dataset golden --runner both  # real API calls, about $0.03
+uv run python -m src.cli usage                             # recorded spend
+```
+
+Frontend, from `frontend/`: `npm start`, `npm run build`,
+`npm test -- --watch=false --browsers=ChromeHeadless`.
+
+## Rules that are easy to break
+
+- **Business rules live in code.** `orders/services/eligibility_service.py` is pure functions. Never
+  move a rule into the prompt. Tools are thin adapters over services; routers hold no logic.
+- **Both runners share everything except the loop.** A new tool goes in `agent/tools/` and
+  `build_registry()`; it then works in `RawLoopRunner` and `FrameworkRunner`. Tests in
+  `tests/test_agent_loops.py` run each script through both.
+- **Tools never take a customer ID from the model.** The customer comes from `RunContext`.
+- **Never guess an outcome.** A run ends through `respond`, or with the fallback.
+- **The API key** is read only from the repo-root `.env`. Never print, log, or commit it.
+  `.env.example` is the only env file in git.
+- **Eval numbers** in any document are copied from `backend/evals/results/`. Never hand-edit a
+  result file. Commit every run, including the bad ones.
+- **`claude-haiku-5-5` rejects `temperature`.** Depth is `LLM_EFFORT`. See `DECISIONS.md`.
+- Default tests must make no API calls: use `tests/fakes.py` (scripted models) and the fixtures in
+  `tests/conftest.py` (fixed clock, in-memory seeded database).
+- Record deviations from the spec in `DECISIONS.md`, dated with the real date.

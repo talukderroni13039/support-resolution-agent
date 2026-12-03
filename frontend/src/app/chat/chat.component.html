@@ -1,0 +1,140 @@
+<section class="chat" [class.with-trace]="trace()">
+  <div class="panel conversation">
+    <header class="toolbar">
+      <label class="signed-in">
+        <span>Signed in as</span>
+        <select
+          data-testid="customer-select"
+          [ngModel]="customerId()"
+          (ngModelChange)="selectCustomer($event)"
+          [disabled]="sending() || customers().length === 0"
+        >
+          @for (customer of customers(); track customer.id) {
+            <option [value]="customer.id">{{ customer.name }} ({{ customer.email }})</option>
+          }
+        </select>
+      </label>
+      <button type="button" class="ghost" data-testid="new-chat" (click)="newChat()" [disabled]="sending()">
+        New chat
+      </button>
+    </header>
+
+    @if (error()) {
+      <div class="error" role="alert" data-testid="error">
+        <span>{{ error() }}</span>
+        <button type="button" class="link" (click)="error.set(null)">Dismiss</button>
+      </div>
+    }
+
+    <div class="thread" #thread data-testid="thread">
+      @if (loading()) {
+        <p class="hint">Loading…</p>
+      } @else if (messages().length === 0) {
+        <div class="empty" data-testid="empty-chat">
+          <h2>How can we help?</h2>
+          <p>Ask about an order, a return, a refund, or a store policy.</p>
+          <ul>
+            <li>“Where is my order?”</li>
+            <li>“Can I return my shoes?”</li>
+            <li>“What is your return policy for sale items?”</li>
+          </ul>
+        </div>
+      }
+
+      @for (message of messages(); track message.id) {
+        <article class="message" [class.customer]="message.role === 'customer'" [attr.data-role]="message.role">
+          <div class="bubble" [innerHTML]="message.content | richText"></div>
+          @if (message.role === 'assistant') {
+            <footer class="meta">
+              @if (message.response_type) {
+                <span class="tag" [attr.data-type]="message.response_type">{{ label(message.response_type) }}</span>
+              }
+              @if (message.run_id && usageByRun()[message.run_id]; as usage) {
+                <span>{{ usage.llm_calls }} model calls · {{ usage.latency_ms / 1000 | number: '1.1-1' }}s · ${{
+                    usage.cost_usd | number: '1.4-4'
+                  }}</span>
+              }
+              @if (message.run_id; as runId) {
+                <button type="button" class="link" data-testid="trace-button" (click)="openTrace(runId)">
+                  {{ trace()?.run_id === runId ? 'Hide trace' : traceLoading() === runId ? 'Loading…' : 'View trace' }}
+                </button>
+              }
+            </footer>
+          }
+        </article>
+      }
+
+      @if (sending()) {
+        <article class="message" data-testid="thinking">
+          <div class="bubble thinking">Looking that up…</div>
+        </article>
+      }
+    </div>
+
+    <form class="composer" (ngSubmit)="send()">
+      <textarea
+        name="draft"
+        data-testid="message-input"
+        rows="2"
+        placeholder="Type your message"
+        [(ngModel)]="draft"
+        [maxlength]="maxChars"
+        [disabled]="sending() || !customerId()"
+        (keydown.enter)="onEnter($event)"
+      ></textarea>
+      <button type="submit" data-testid="send" [disabled]="sending() || !draft.trim() || !customerId()">
+        {{ sending() ? 'Sending…' : 'Send' }}
+      </button>
+    </form>
+  </div>
+
+  @if (trace(); as run) {
+    <aside class="panel trace" data-testid="trace-panel">
+      <header class="toolbar">
+        <div>
+          <h2>Step trace</h2>
+          <p class="hint">
+            {{ run.run_id }} · runner <strong>{{ run.runner }}</strong> · {{ run.model }}
+          </p>
+        </div>
+        <button type="button" class="ghost" (click)="closeTrace()">Close</button>
+      </header>
+      <dl class="totals">
+        <div><dt>Outcome</dt><dd>{{ run.outcome ?? '—' }}</dd></div>
+        <div><dt>Exit</dt><dd>{{ run.exit_reason }}</dd></div>
+        <div><dt>Model calls</dt><dd>{{ run.usage.llm_calls }}</dd></div>
+        <div><dt>Tokens in / out</dt><dd>{{ run.usage.input_tokens }} / {{ run.usage.output_tokens }}</dd></div>
+        <div><dt>Cost</dt><dd>${{ run.usage.cost_usd | number: '1.5-5' }}</dd></div>
+        <div><dt>Latency</dt><dd>{{ run.usage.latency_ms }} ms</dd></div>
+      </dl>
+      <ol class="steps">
+        @for (step of run.steps; track step.step) {
+          <li class="step" [class.failed]="step.status !== 'ok'" [attr.data-type]="step.type">
+            <div class="step-head">
+              <span class="index">{{ step.step }}</span>
+              <span class="kind">{{ step.type === 'model_call' ? 'Model' : 'Tool' }}</span>
+              <code>{{ step.name }}</code>
+              <span class="grow"></span>
+              @if (step.type === 'model_call') {
+                <span class="hint">{{ step.input_tokens }} in / {{ step.output_tokens }} out</span>
+              }
+              @if (step.latency_ms !== null) {
+                <span class="hint">{{ step.latency_ms }} ms</span>
+              }
+              @if (step.status !== 'ok') {
+                <span class="tag" data-type="error">{{ step.error ?? step.status }}</span>
+              }
+            </div>
+            <details>
+              <summary>{{ step.type === 'model_call' ? 'Model output' : 'Input and output' }}</summary>
+              @if (step.type === 'tool_call') {
+                <pre>{{ step.input | json }}</pre>
+              }
+              <pre>{{ step.output | json }}</pre>
+            </details>
+          </li>
+        }
+      </ol>
+    </aside>
+  }
+</section>
