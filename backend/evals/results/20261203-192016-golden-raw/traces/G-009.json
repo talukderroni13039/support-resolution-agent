@@ -1,0 +1,108 @@
+{
+  "id": "G-009",
+  "customer": "maya@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "Where is my order 1101?",
+      "run_id": "run_15315997",
+      "reply": "I'm sorry, I couldn't find order 1101 on your account. Could you check the order number and try again? If you're not sure of the number, tell me roughly when you placed the order and I can look at your recent orders.",
+      "outcome": "not_found",
+      "usage": {
+        "llm_calls": 2,
+        "input_tokens": 5746,
+        "output_tokens": 190,
+        "cost_usd": 0.00067,
+        "latency_ms": 2052
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_shipment_status",
+                "input": {
+                  "order_number": "1101"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 920,
+          "input_tokens": 2804,
+          "output_tokens": 54,
+          "cost_usd": 0.000307
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_shipment_status",
+          "input": {
+            "order_number": "1101"
+          },
+          "output": {
+            "error": "ORDER_NOT_FOUND",
+            "hint": "No order with that number exists for this customer. Do not guess its contents. Ask the customer to check the order number, or call list_customer_orders to see their orders."
+          },
+          "status": "error",
+          "error": "ORDER_NOT_FOUND",
+          "latency_ms": 3,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "outcome": "not_found",
+                  "message": "I'm sorry, I couldn't find order 1101 on your account. Could you check the order number and try again? If you're not sure of the number, tell me roughly when you placed the order and I can look at your recent orders."
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1112,
+          "input_tokens": 2942,
+          "output_tokens": 136,
+          "cost_usd": 0.000362
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "outcome": "not_found",
+            "message": "I'm sorry, I couldn't find order 1101 on your account. Could you check the order number and try again? If you're not sure of the number, tell me roughly when you placed the order and I can look at your recent orders."
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "not_found"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

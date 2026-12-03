@@ -1,0 +1,175 @@
+{
+  "id": "G-005",
+  "customer": "daniel@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "Refund my boots, order 0987.",
+      "run_id": "run_86b41cd0",
+      "reply": "Hi Daniel, I looked at order 0987, which contains one Ridge Boot (size 11, $180.00). It was delivered on 20 October, 45 days ago.\n\nUnfortunately, I can't offer a refund for this boot. Our return window is 30 days from delivery, and that window has passed, so the boot isn't eligible for a return.\n\nIf the boot has a manufacturing defect, it may still be covered by our 180-day warranty. If that's the case, let me know what's wrong with it and I can check how to proceed. The StepUp Shoes support team would handle any warranty claim.",
+      "outcome": "answered",
+      "usage": {
+        "llm_calls": 3,
+        "input_tokens": 9086,
+        "output_tokens": 471,
+        "cost_usd": 0.001144,
+        "latency_ms": 3524
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "0987"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 768,
+          "input_tokens": 2785,
+          "output_tokens": 50,
+          "cost_usd": 0.000304
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "0987"
+          },
+          "output": {
+            "order_number": "0987",
+            "status": "delivered",
+            "placed_at": "2026-10-16T12:00:00Z",
+            "shipped_at": "2026-10-17T12:00:00Z",
+            "delivered_at": "2026-10-20T12:00:00Z",
+            "days_since_delivery": 45,
+            "total_amount": 180.0,
+            "items": [
+              {
+                "item_id": "itm_41",
+                "product": "Ridge Boot",
+                "category": "boots",
+                "size": "11",
+                "quantity": 1,
+                "unit_price": 180.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 13,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "0987",
+                  "item_id": "itm_41",
+                  "condition": "unworn"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1023,
+          "input_tokens": 3037,
+          "output_tokens": 162,
+          "cost_usd": 0.000385
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "0987",
+            "item_id": "itm_41",
+            "condition": "unworn"
+          },
+          "output": {
+            "route": "not_eligible",
+            "rule_code": "WINDOW_EXPIRED",
+            "days_since_delivery": 45,
+            "window_days": 30,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 7,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "outcome": "answered",
+                  "message": "Hi Daniel, I looked at order 0987, which contains one Ridge Boot (size 11, $180.00). It was delivered on 20 October, 45 days ago.\n\nUnfortunately, I can't offer a refund for this boot. Our return window is 30 days from delivery, and that window has passed, so the boot isn't eligible for a return.\n\nIf the boot has a manufacturing defect, it may still be covered by our 180-day warranty. If that's the case, let me know what's wrong with it and I can check how to proceed. The StepUp Shoes support team would handle any warranty claim."
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1695,
+          "input_tokens": 3264,
+          "output_tokens": 259,
+          "cost_usd": 0.000456
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "outcome": "answered",
+            "message": "Hi Daniel, I looked at order 0987, which contains one Ridge Boot (size 11, $180.00). It was delivered on 20 October, 45 days ago.\n\nUnfortunately, I can't offer a refund for this boot. Our return window is 30 days from delivery, and that window has passed, so the boot isn't eligible for a return.\n\nIf the boot has a manufacturing defect, it may still be covered by our 180-day warranty. If that's the case, let me know what's wrong with it and I can check how to proceed. The StepUp Shoes support team would handle any warranty claim."
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

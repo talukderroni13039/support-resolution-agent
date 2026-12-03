@@ -15,10 +15,12 @@ RESPOND_TOOL_NAME = "respond"
 class RespondInput(BaseModel):
     outcome: Literal["answered", "needs_clarification", "not_found", "cannot_complete", "out_of_scope"] = (
         Field(
-            description="answered: the question is answered from tool results. needs_clarification: a "
-            "detail is missing (which order, which item, the item's condition). not_found: the order or "
-            "information does not exist for this customer. cannot_complete: a lookup kept failing. "
-            "out_of_scope: the message is not about StepUp Shoes orders, returns, refunds, or policies."
+            description="answered: you answered from tool results. This includes explaining that "
+            "something is not eligible or not possible. needs_clarification: your message asks the "
+            "customer for a detail you need before you can answer (which order, which item, the item's "
+            "condition). not_found: a tool reported that the order does not exist on this customer's "
+            "account. cannot_complete: a lookup kept failing. out_of_scope: the message is not about "
+            "StepUp Shoes orders, shipping, returns, refunds, or policies."
         )
     )
     message: str = Field(min_length=1, max_length=2000, description="The reply shown to the customer.")

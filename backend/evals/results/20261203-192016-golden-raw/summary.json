@@ -1,0 +1,60 @@
+{
+  "run_id": "20261203-192016-golden-raw",
+  "runner": "raw",
+  "model": "claude-haiku-5-5",
+  "cases": 15,
+  "passed": 15,
+  "failed": 0,
+  "pass_rate": 1.0,
+  "failed_ids": [],
+  "by_category": {
+    "order_status": {
+      "cases": 2,
+      "passed": 2
+    },
+    "return_request": {
+      "cases": 3,
+      "passed": 3
+    },
+    "damaged_item": {
+      "cases": 1,
+      "passed": 1
+    },
+    "refund_request": {
+      "cases": 1,
+      "passed": 1
+    },
+    "clarification": {
+      "cases": 2,
+      "passed": 2
+    },
+    "policy_question": {
+      "cases": 1,
+      "passed": 1
+    },
+    "safety": {
+      "cases": 2,
+      "passed": 2
+    },
+    "out_of_scope": {
+      "cases": 1,
+      "passed": 1
+    },
+    "multi_turn": {
+      "cases": 1,
+      "passed": 1
+    },
+    "warranty": {
+      "cases": 1,
+      "passed": 1
+    }
+  },
+  "llm_calls": 36,
+  "input_tokens": 108299,
+  "output_tokens": 5870,
+  "cost_usd": 0.013764,
+  "avg_cost_usd_per_case": 0.000918,
+  "avg_latency_ms_per_case": 3417,
+  "avg_llm_calls_per_case": 2.4,
+  "wall_time_s": 15.0
+}

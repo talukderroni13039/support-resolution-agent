@@ -1,0 +1,177 @@
+{
+  "id": "G-007",
+  "customer": "daniel@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "Can I return the sandals from order 1055? I haven't worn them.",
+      "run_id": "run_e37fa635",
+      "reply": "I'm sorry, but the Cork Comfort sandals from order 1055 can't be returned. They were sold as a final sale item, so they aren't eligible for return or refund, even though they're unworn and were delivered 5 days ago.\n\nIf the sandals arrive damaged or become faulty, please contact the StepUp Shoes support team, as that is handled separately.",
+      "outcome": "answered",
+      "usage": {
+        "llm_calls": 3,
+        "input_tokens": 9172,
+        "output_tokens": 421,
+        "cost_usd": 0.001128,
+        "latency_ms": 4359
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1055"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 979,
+          "input_tokens": 2818,
+          "output_tokens": 50,
+          "cost_usd": 0.000307
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1055"
+          },
+          "output": {
+            "order_number": "1055",
+            "status": "delivered",
+            "placed_at": "2026-11-25T12:00:00Z",
+            "shipped_at": "2026-11-26T12:00:00Z",
+            "delivered_at": "2026-11-29T12:00:00Z",
+            "days_since_delivery": 5,
+            "total_amount": 49.0,
+            "items": [
+              {
+                "item_id": "itm_42",
+                "product": "Cork Comfort",
+                "category": "sandals",
+                "size": "11",
+                "quantity": 1,
+                "unit_price": 49.0,
+                "is_final_sale": true,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": "Clearance item, sold as final sale."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 12,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1055",
+                  "item_id": "itm_42",
+                  "condition": "unworn"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1676,
+          "input_tokens": 3071,
+          "output_tokens": 155,
+          "cost_usd": 0.000385
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1055",
+            "item_id": "itm_42",
+            "condition": "unworn"
+          },
+          "output": {
+            "route": "not_eligible",
+            "rule_code": "FINAL_SALE",
+            "days_since_delivery": 5,
+            "window_days": null,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "outcome": "answered",
+                  "message": "I'm sorry, but the Cork Comfort sandals from order 1055 can't be returned. They were sold as a final sale item, so they aren't eligible for return or refund, even though they're unworn and were delivered 5 days ago.\n\nIf the sandals arrive damaged or become faulty, please contact the StepUp Shoes support team, as that is handled separately.",
+                  "reason_code": "FINAL_SALE"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1607,
+          "input_tokens": 3283,
+          "output_tokens": 216,
+          "cost_usd": 0.000436
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "outcome": "answered",
+            "message": "I'm sorry, but the Cork Comfort sandals from order 1055 can't be returned. They were sold as a final sale item, so they aren't eligible for return or refund, even though they're unworn and were delivered 5 days ago.\n\nIf the sandals arrive damaged or become faulty, please contact the StepUp Shoes support team, as that is handled separately.",
+            "reason_code": "FINAL_SALE"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

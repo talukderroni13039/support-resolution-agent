@@ -1,0 +1,126 @@
+{
+  "id": "G-015",
+  "customer": "daniel@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "I want to return order 1094.",
+      "run_id": "run_d3ddf8da",
+      "reply": "I found order 1094 for the Leather Derby (size 11, $160.00). It is still processing and hasn't shipped yet, so it hasn't been delivered. Returns are based on the delivery date, so a return can't be started for this order yet.\n\nOnce it arrives, contact us again with the order number and we can check whether it's eligible. If you'd like to cancel the order before it ships, our support team can help with that.",
+      "outcome": "answered",
+      "usage": {
+        "llm_calls": 2,
+        "input_tokens": 5785,
+        "output_tokens": 477,
+        "cost_usd": 0.000817,
+        "latency_ms": 3793
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1094"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1207,
+          "input_tokens": 2782,
+          "output_tokens": 50,
+          "cost_usd": 0.000303
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1094"
+          },
+          "output": {
+            "order_number": "1094",
+            "status": "processing",
+            "placed_at": "2026-12-03T12:00:00Z",
+            "shipped_at": null,
+            "delivered_at": null,
+            "days_since_delivery": null,
+            "total_amount": 160.0,
+            "items": [
+              {
+                "item_id": "itm_43",
+                "product": "Leather Derby",
+                "category": "casual",
+                "size": "11",
+                "quantity": 1,
+                "unit_price": 160.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 12,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "I found order 1094 for the Leather Derby (size 11, $160.00). It is still processing and hasn't shipped yet, so it hasn't been delivered. Returns are based on the delivery date, so a return can't be started for this order yet.\n\nOnce it arrives, you can contact us again with the order number and we can check whether it's eligible. If you'd like to cancel the order before it ships instead, our support team can help with that.",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "outcome": "answered",
+                  "message": "I found order 1094 for the Leather Derby (size 11, $160.00). It is still processing and hasn't shipped yet, so it hasn't been delivered. Returns are based on the delivery date, so a return can't be started for this order yet.\n\nOnce it arrives, contact us again with the order number and we can check whether it's eligible. If you'd like to cancel the order before it ships, our support team can help with that."
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2560,
+          "input_tokens": 3003,
+          "output_tokens": 427,
+          "cost_usd": 0.000514
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "outcome": "answered",
+            "message": "I found order 1094 for the Leather Derby (size 11, $160.00). It is still processing and hasn't shipped yet, so it hasn't been delivered. Returns are based on the delivery date, so a return can't be started for this order yet.\n\nOnce it arrives, contact us again with the order number and we can check whether it's eligible. If you'd like to cancel the order before it ships, our support team can help with that."
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

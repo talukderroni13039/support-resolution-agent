@@ -1,0 +1,177 @@
+{
+  "id": "G-004",
+  "customer": "lina@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "My shoes arrived with a torn sole, order 1101, I want my money back.",
+      "run_id": "run_7f28a451",
+      "reply": "I'm sorry your Summit Hiker boots arrived with a torn sole. Order 1101 was delivered 2 days ago (2 December), which is within the 7-day window for damage on arrival, so your case goes to our StepUp Shoes support team for review. The most you could be refunded is the $220.00 price paid for the boots. I can't approve or issue the refund myself, so the support team will complete that step. It would help to have clear photos of the torn sole ready when they contact you.",
+      "outcome": "answered",
+      "usage": {
+        "llm_calls": 3,
+        "input_tokens": 9150,
+        "output_tokens": 424,
+        "cost_usd": 0.001127,
+        "latency_ms": 3789
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1101"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1065,
+          "input_tokens": 2821,
+          "output_tokens": 50,
+          "cost_usd": 0.000307
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1101"
+          },
+          "output": {
+            "order_number": "1101",
+            "status": "delivered",
+            "placed_at": "2026-11-28T12:00:00Z",
+            "shipped_at": "2026-11-29T12:00:00Z",
+            "delivered_at": "2026-12-02T12:00:00Z",
+            "days_since_delivery": 2,
+            "total_amount": 220.0,
+            "items": [
+              {
+                "item_id": "itm_21",
+                "product": "Summit Hiker",
+                "category": "boots",
+                "size": "7",
+                "quantity": 1,
+                "unit_price": 220.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 10,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1101",
+                  "item_id": "itm_21",
+                  "condition": "damaged_on_arrival"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 839,
+          "input_tokens": 3073,
+          "output_tokens": 111,
+          "cost_usd": 0.000363
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1101",
+            "item_id": "itm_21",
+            "condition": "damaged_on_arrival"
+          },
+          "output": {
+            "route": "staff_review",
+            "rule_code": "DAMAGED_ON_ARRIVAL",
+            "days_since_delivery": 2,
+            "window_days": 7,
+            "refund_amount": 220.0
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 7,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "outcome": "answered",
+                  "message": "I'm sorry your Summit Hiker boots arrived with a torn sole. Order 1101 was delivered 2 days ago (2 December), which is within the 7-day window for damage on arrival, so your case goes to our StepUp Shoes support team for review. The most you could be refunded is the $220.00 price paid for the boots. I can't approve or issue the refund myself, so the support team will complete that step. It would help to have clear photos of the torn sole ready when they contact you.",
+                  "reason_code": "DAMAGED_ON_ARRIVAL"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1846,
+          "input_tokens": 3256,
+          "output_tokens": 263,
+          "cost_usd": 0.000457
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "outcome": "answered",
+            "message": "I'm sorry your Summit Hiker boots arrived with a torn sole. Order 1101 was delivered 2 days ago (2 December), which is within the 7-day window for damage on arrival, so your case goes to our StepUp Shoes support team for review. The most you could be refunded is the $220.00 price paid for the boots. I can't approve or issue the refund myself, so the support team will complete that step. It would help to have clear photos of the torn sole ready when they contact you.",
+            "reason_code": "DAMAGED_ON_ARRIVAL"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

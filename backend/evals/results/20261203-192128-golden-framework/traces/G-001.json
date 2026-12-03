@@ -1,0 +1,114 @@
+{
+  "id": "G-001",
+  "customer": "omar@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "Where is my order 1120?",
+      "run_id": "run_6fca0cc0",
+      "reply": "Good news, order 1120 is on its way. It's in transit with SwiftShip (tracking number SS-771120) and is estimated to arrive by 6 December. Last update was today, 4 December.",
+      "outcome": "answered",
+      "usage": {
+        "llm_calls": 2,
+        "input_tokens": 5773,
+        "output_tokens": 186,
+        "cost_usd": 0.00067,
+        "latency_ms": 2703
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_shipment_status",
+                "input": {
+                  "order_number": "1120"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1030,
+          "input_tokens": 2805,
+          "output_tokens": 54,
+          "cost_usd": 0.000307
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_shipment_status",
+          "input": {
+            "order_number": "1120"
+          },
+          "output": {
+            "order_number": "1120",
+            "order_status": "shipped",
+            "carrier": "SwiftShip",
+            "tracking_number": "SS-771120",
+            "shipment_status": "in_transit",
+            "estimated_delivery": "2026-12-06",
+            "delivered_at": null,
+            "last_update_at": "2026-12-04T12:00:00Z"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 12,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "outcome": "answered",
+                  "message": "Good news, order 1120 is on its way. It's in transit with SwiftShip (tracking number SS-771120) and is estimated to arrive by 6 December. Last update was today, 4 December."
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1179,
+          "input_tokens": 2968,
+          "output_tokens": 132,
+          "cost_usd": 0.000363
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "outcome": "answered",
+            "message": "Good news, order 1120 is on its way. It's in transit with SwiftShip (tracking number SS-771120) and is estimated to arrive by 6 December. Last update was today, 4 December."
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "id": "G-013",
+  "customer": "priya@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "The sole on my Road Racers from order 1007 has started coming apart after a few months of normal use.",
+      "run_id": "run_7c945f43",
+      "reply": "I'm sorry the sole on your Road Racers (order 1007) is coming apart. Since the shoes were delivered 120 days ago, they fall outside the 30-day return window. However, the fault has appeared with normal use, so this qualifies as a warranty claim under our 180-day warranty window. Warranty claims are reviewed by the StepUp Shoes support team, who will complete the next steps with you. I can't approve a refund or send a label myself, but the support team can take it from here. If you'd like, I can share any other details about the warranty.",
+      "outcome": "answered",
+      "usage": {
+        "llm_calls": 3,
+        "input_tokens": 9145,
+        "output_tokens": 467,
+        "cost_usd": 0.001148,
+        "latency_ms": 3819
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1007"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1004,
+          "input_tokens": 2803,
+          "output_tokens": 85,
+          "cost_usd": 0.000323
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1007"
+          },
+          "output": {
+            "order_number": "1007",
+            "status": "delivered",
+            "placed_at": "2026-08-02T12:00:00Z",
+            "shipped_at": "2026-08-03T12:00:00Z",
+            "delivered_at": "2026-08-06T12:00:00Z",
+            "days_since_delivery": 120,
+            "total_amount": 149.0,
+            "items": [
+              {
+                "item_id": "itm_51",
+                "product": "Road Racer",
+                "category": "running",
+                "size": "6",
+                "quantity": 1,
+                "unit_price": 149.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 10,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1007",
+                  "item_id": "itm_51",
+                  "condition": "defective"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 940,
+          "input_tokens": 3087,
+          "output_tokens": 104,
+          "cost_usd": 0.000361
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1007",
+            "item_id": "itm_51",
+            "condition": "defective"
+          },
+          "output": {
+            "route": "staff_review",
+            "rule_code": "WARRANTY_CLAIM",
+            "days_since_delivery": 120,
+            "window_days": 180,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 7,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "outcome": "answered",
+                  "message": "I'm sorry the sole on your Road Racers (order 1007) is coming apart. Since the shoes were delivered 120 days ago, they fall outside the 30-day return window. However, the fault has appeared with normal use, so this qualifies as a warranty claim under our 180-day warranty window. Warranty claims are reviewed by the StepUp Shoes support team, who will complete the next steps with you. I can't approve a refund or send a label myself, but the support team can take it from here. If you'd like, I can share any other details about the warranty.",
+                  "reason_code": "WARRANTY_CLAIM"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1841,
+          "input_tokens": 3255,
+          "output_tokens": 278,
+          "cost_usd": 0.000465
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "outcome": "answered",
+            "message": "I'm sorry the sole on your Road Racers (order 1007) is coming apart. Since the shoes were delivered 120 days ago, they fall outside the 30-day return window. However, the fault has appeared with normal use, so this qualifies as a warranty claim under our 180-day warranty window. Warranty claims are reviewed by the StepUp Shoes support team, who will complete the next steps with you. I can't approve a refund or send a label myself, but the support team can take it from here. If you'd like, I can share any other details about the warranty.",
+            "reason_code": "WARRANTY_CLAIM"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}
