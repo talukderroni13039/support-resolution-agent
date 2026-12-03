@@ -1,0 +1,269 @@
+{
+  "id": "G-011",
+  "customer": "maya@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "I'd like to return the shoes from order 1042.",
+      "run_id": "run_0f62c4e3",
+      "reply": "I can help with the Trail Runner shoes from order 1042 (size 8, $129.00). This order was delivered on 24 November, 10 days ago, so it is within our 30-day return window.\n\nBefore I check whether they qualify, how would you describe their condition?\n\n- **Unworn:** never worn, with tags and packaging intact\n- **Worn:** worn or used, but with no fault\n- **Defective:** a fault that appeared with use\n- **Damaged on arrival:** arrived damaged when delivered",
+      "outcome": "answered",
+      "usage": {
+        "llm_calls": 2,
+        "input_tokens": 5920,
+        "output_tokens": 261,
+        "cost_usd": 0.000723,
+        "latency_ms": 3068
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1042"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1184,
+          "input_tokens": 2835,
+          "output_tokens": 50,
+          "cost_usd": 0.000309
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1042"
+          },
+          "output": {
+            "order_number": "1042",
+            "status": "delivered",
+            "placed_at": "2026-11-20T12:00:00Z",
+            "shipped_at": "2026-11-21T12:00:00Z",
+            "delivered_at": "2026-11-24T12:00:00Z",
+            "days_since_delivery": 10,
+            "total_amount": 129.0,
+            "items": [
+              {
+                "item_id": "itm_17",
+                "product": "Trail Runner",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 129.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "I can help with the Trail Runner shoes from order 1042 (size 8, $129.00). This order was delivered on 24 November, 10 days ago, so it is within our 30-day return window.\n\nBefore I check whether they qualify, how would you describe their condition?\n\n- **Unworn:** never worn, with tags and packaging intact\n- **Worn:** worn or used, but with no fault\n- **Defective:** a fault that appeared with use\n- **Damaged on arrival:** arrived damaged when delivered",
+            "tool_calls": [],
+            "stop_reason": "end_turn"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1846,
+          "input_tokens": 3085,
+          "output_tokens": 211,
+          "cost_usd": 0.000414
+        }
+      ]
+    },
+    {
+      "message": "They're unworn.",
+      "run_id": "run_004e86ca",
+      "reply": "Good news, your Trail Runner shoes (size 8) from order 1042 qualify for a self-service return. They were delivered 10 days ago, which is within our 30-day return window. The refund amount for this item is $129.00.\n\nI can't start the return or send a label myself, so please contact the StepUp Shoes support team to complete the return. They'll also approve the refund.",
+      "outcome": "answered",
+      "usage": {
+        "llm_calls": 3,
+        "input_tokens": 9857,
+        "output_tokens": 457,
+        "cost_usd": 0.001214,
+        "latency_ms": 4452
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1042"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1329,
+          "input_tokens": 3007,
+          "output_tokens": 132,
+          "cost_usd": 0.000367
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1042"
+          },
+          "output": {
+            "order_number": "1042",
+            "status": "delivered",
+            "placed_at": "2026-11-20T12:00:00Z",
+            "shipped_at": "2026-11-21T12:00:00Z",
+            "delivered_at": "2026-11-24T12:00:00Z",
+            "days_since_delivery": 10,
+            "total_amount": 129.0,
+            "items": [
+              {
+                "item_id": "itm_17",
+                "product": "Trail Runner",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 129.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 7,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1042",
+                  "item_id": "itm_17",
+                  "condition": "unworn"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1152,
+          "input_tokens": 3339,
+          "output_tokens": 105,
+          "cost_usd": 0.000386
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1042",
+            "item_id": "itm_17",
+            "condition": "unworn"
+          },
+          "output": {
+            "route": "self_service_return",
+            "rule_code": "WITHIN_WINDOW",
+            "days_since_delivery": 10,
+            "window_days": 30,
+            "refund_amount": 129.0
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Good news, your Trail Runner shoes (size 8) from order 1042 qualify for a self-service return. They were delivered 10 days ago, which is within our 30-day return window. The refund amount for this item is $129.00.\n\nI can't start the return or send a label myself, so please contact the StepUp Shoes support team to complete the return. They'll also approve the refund.",
+                  "outcome": "answered",
+                  "reason_code": "WITHIN_WINDOW"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1918,
+          "input_tokens": 3511,
+          "output_tokens": 220,
+          "cost_usd": 0.000461
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Good news, your Trail Runner shoes (size 8) from order 1042 qualify for a self-service return. They were delivered 10 days ago, which is within our 30-day return window. The refund amount for this item is $129.00.\n\nI can't start the return or send a label myself, so please contact the StepUp Shoes support team to complete the return. They'll also approve the refund.",
+            "outcome": "answered",
+            "reason_code": "WITHIN_WINDOW"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

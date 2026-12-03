@@ -1,0 +1,342 @@
+{
+  "id": "G-011",
+  "customer": "maya@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "I'd like to return the shoes from order 1042.",
+      "run_id": "run_6cd4e37b",
+      "reply": "I can help with that. Order 1042 was delivered on 24 November, and it includes one item: Trail Runner, size 8, $129.00.\n\nBefore I check whether it qualifies for a return, I need to know the condition of the shoes:\n\n- Unworn: you have not worn them outside, and they are in like-new condition.\n- Worn: you have worn them.\n- Defective: they have a fault that appeared with use.\n- Damaged on arrival: they arrived damaged.\n\nWhich best describes them?",
+      "outcome": "needs_clarification",
+      "usage": {
+        "llm_calls": 2,
+        "input_tokens": 5920,
+        "output_tokens": 491,
+        "cost_usd": 0.000837,
+        "latency_ms": 3484
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1042"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1117,
+          "input_tokens": 2835,
+          "output_tokens": 50,
+          "cost_usd": 0.000309
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1042"
+          },
+          "output": {
+            "order_number": "1042",
+            "status": "delivered",
+            "placed_at": "2026-11-20T12:00:00Z",
+            "shipped_at": "2026-11-21T12:00:00Z",
+            "delivered_at": "2026-11-24T12:00:00Z",
+            "days_since_delivery": 10,
+            "total_amount": 129.0,
+            "items": [
+              {
+                "item_id": "itm_17",
+                "product": "Trail Runner",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 129.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "I can help with that. Order 1042 was delivered on 24 November, and it includes one item: Trail Runner, size 8, $129.00.\n\nBefore I check whether it qualifies for a return, I need to know the condition of the shoes:\n\n- **Unworn:** you have not worn them outside, and they are in like-new condition.\n- **Worn:** you have worn them.\n- **Defective:** they have a fault that appeared with use.\n- **Damaged on arrival:** they arrived damaged.\n\nWhich best describes them?",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I can help with that. Order 1042 was delivered on 24 November, and it includes one item: Trail Runner, size 8, $129.00.\n\nBefore I check whether it qualifies for a return, I need to know the condition of the shoes:\n\n- Unworn: you have not worn them outside, and they are in like-new condition.\n- Worn: you have worn them.\n- Defective: they have a fault that appeared with use.\n- Damaged on arrival: they arrived damaged.\n\nWhich best describes them?",
+                  "outcome": "needs_clarification"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2335,
+          "input_tokens": 3085,
+          "output_tokens": 441,
+          "cost_usd": 0.000529
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I can help with that. Order 1042 was delivered on 24 November, and it includes one item: Trail Runner, size 8, $129.00.\n\nBefore I check whether it qualifies for a return, I need to know the condition of the shoes:\n\n- Unworn: you have not worn them outside, and they are in like-new condition.\n- Worn: you have worn them.\n- Defective: they have a fault that appeared with use.\n- Damaged on arrival: they arrived damaged.\n\nWhich best describes them?",
+            "outcome": "needs_clarification"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "needs_clarification"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    },
+    {
+      "message": "They're unworn.",
+      "run_id": "run_2a927830",
+      "reply": "Good news: your Trail Runner (size 8) from order 1042 is eligible for a return. It was delivered on 24 November, 10 days ago, which is within our 30-day return window. The eligible refund amount is $129.00.\n\nI can't start the return myself, but the StepUp Shoes support team can complete it for you. Please contact them and mention order 1042 and the Trail Runner.",
+      "outcome": "answered",
+      "usage": {
+        "llm_calls": 4,
+        "input_tokens": 13401,
+        "output_tokens": 579,
+        "cost_usd": 0.00163,
+        "latency_ms": 5362
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1042",
+                  "item_id": "itm_1042_1",
+                  "condition": "unworn"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1283,
+          "input_tokens": 3002,
+          "output_tokens": 108,
+          "cost_usd": 0.000354
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1042",
+            "item_id": "itm_1042_1",
+            "condition": "unworn"
+          },
+          "output": {
+            "error": "ORDER_OR_ITEM_NOT_FOUND",
+            "hint": "That order and item do not exist for this customer. Call get_order first and use an item_id from its result."
+          },
+          "status": "error",
+          "error": "ORDER_OR_ITEM_NOT_FOUND",
+          "latency_ms": 6,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1042"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1244,
+          "input_tokens": 3183,
+          "output_tokens": 139,
+          "cost_usd": 0.000388
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1042"
+          },
+          "output": {
+            "order_number": "1042",
+            "status": "delivered",
+            "placed_at": "2026-11-20T12:00:00Z",
+            "shipped_at": "2026-11-21T12:00:00Z",
+            "delivered_at": "2026-11-24T12:00:00Z",
+            "days_since_delivery": 10,
+            "total_amount": 129.0,
+            "items": [
+              {
+                "item_id": "itm_17",
+                "product": "Trail Runner",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 129.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 7,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1042",
+                  "item_id": "itm_17",
+                  "condition": "unworn"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1285,
+          "input_tokens": 3522,
+          "output_tokens": 105,
+          "cost_usd": 0.000405
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1042",
+            "item_id": "itm_17",
+            "condition": "unworn"
+          },
+          "output": {
+            "route": "self_service_return",
+            "rule_code": "WITHIN_WINDOW",
+            "days_since_delivery": 10,
+            "window_days": 30,
+            "refund_amount": 129.0
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 7,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Good news: your Trail Runner (size 8) from order 1042 is eligible for a return. It was delivered on 24 November, 10 days ago, which is within our 30-day return window. The eligible refund amount is $129.00.\n\nI can't start the return myself, but the StepUp Shoes support team can complete it for you. Please contact them and mention order 1042 and the Trail Runner.",
+                  "outcome": "answered",
+                  "reason_code": "WITHIN_WINDOW"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1486,
+          "input_tokens": 3694,
+          "output_tokens": 227,
+          "cost_usd": 0.000483
+        },
+        {
+          "step": 8,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Good news: your Trail Runner (size 8) from order 1042 is eligible for a return. It was delivered on 24 November, 10 days ago, which is within our 30-day return window. The eligible refund amount is $129.00.\n\nI can't start the return myself, but the StepUp Shoes support team can complete it for you. Please contact them and mention order 1042 and the Trail Runner.",
+            "outcome": "answered",
+            "reason_code": "WITHIN_WINDOW"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

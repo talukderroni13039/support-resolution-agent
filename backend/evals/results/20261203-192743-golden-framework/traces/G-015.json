@@ -1,0 +1,128 @@
+{
+  "id": "G-015",
+  "customer": "daniel@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "I want to return order 1094.",
+      "run_id": "run_de64ab9e",
+      "reply": "I found order 1094 for one Leather Derby (size 11), priced at $160.00. It's still processing and hasn't shipped yet, so it hasn't been delivered and isn't eligible for a return right now.\n\nOnce it arrives, let me know and I'll check whether it qualifies for a return. If you'd like to cancel before it ships, the StepUp Shoes support team can help with that.",
+      "outcome": "answered",
+      "usage": {
+        "llm_calls": 2,
+        "input_tokens": 5869,
+        "output_tokens": 596,
+        "cost_usd": 0.000885,
+        "latency_ms": 3592
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1094"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 702,
+          "input_tokens": 2829,
+          "output_tokens": 50,
+          "cost_usd": 0.000308
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1094"
+          },
+          "output": {
+            "order_number": "1094",
+            "status": "processing",
+            "placed_at": "2026-12-03T12:00:00Z",
+            "shipped_at": null,
+            "delivered_at": null,
+            "days_since_delivery": null,
+            "total_amount": 160.0,
+            "items": [
+              {
+                "item_id": "itm_43",
+                "product": "Leather Derby",
+                "category": "casual",
+                "size": "11",
+                "quantity": 1,
+                "unit_price": 160.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 12,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "I found order 1094 for one Leather Derby (size 11), priced at $160.00. It's still processing and hasn't shipped yet, so it hasn't been delivered and isn't eligible for a return right now.\n\nOnce it arrives, you can ask about a return then, and I'll check it against our return rules. If you'd like to cancel the order before it ships, the StepUp Shoes support team can help with that.",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I found order 1094 for one Leather Derby (size 11), priced at $160.00. It's still processing and hasn't shipped yet, so it hasn't been delivered and isn't eligible for a return right now.\n\nOnce it arrives, let me know and I'll check whether it qualifies for a return. If you'd like to cancel before it ships, the StepUp Shoes support team can help with that.",
+                  "outcome": "answered",
+                  "reason_code": "NOT_DELIVERED"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2819,
+          "input_tokens": 3040,
+          "output_tokens": 546,
+          "cost_usd": 0.000577
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I found order 1094 for one Leather Derby (size 11), priced at $160.00. It's still processing and hasn't shipped yet, so it hasn't been delivered and isn't eligible for a return right now.\n\nOnce it arrives, let me know and I'll check whether it qualifies for a return. If you'd like to cancel before it ships, the StepUp Shoes support team can help with that.",
+            "outcome": "answered",
+            "reason_code": "NOT_DELIVERED"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

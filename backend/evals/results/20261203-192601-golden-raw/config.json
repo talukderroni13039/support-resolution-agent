@@ -1,0 +1,23 @@
+{
+  "run_id": "20261203-192601-golden-raw",
+  "dataset": "golden",
+  "dataset_file": "evals/datasets/golden.jsonl",
+  "dataset_sha256": "be64773c85f6c58f03307709b32402b27bddbf4eb3bcf428b1282e33a486e270",
+  "cases": [
+    "G-006",
+    "G-012"
+  ],
+  "runner": "raw",
+  "model": "claude-haiku-5-5",
+  "llm_effort": "low",
+  "llm_max_tokens": 4096,
+  "eval_clock": "2026-12-04T12:00:00Z",
+  "history_turns": 6,
+  "run_max_steps": 8,
+  "return_window_days": 30,
+  "damage_report_days": 7,
+  "warranty_days": 180,
+  "concurrency": 4,
+  "git_commit": "8f8a5fb",
+  "started_at": "2026-12-03T19:26:01+00:00"
+}

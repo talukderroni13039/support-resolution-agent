@@ -1,0 +1,126 @@
+{
+  "id": "G-006",
+  "customer": "maya@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "I want a refund.",
+      "run_id": "run_5e3dc5cc",
+      "reply": "I can help you with a refund. I see two orders on your account:\n\n1. Order 1088: Canvas Low (size 8), $64.00. Status: shipped, not yet delivered.\n2. Order 1042: Trail Runner (size 8), $129.00. Delivered 24 November.\n\nWhich order would you like a refund for? If it's order 1042, please also tell me the condition of the shoes (unworn, worn, or defective, meaning a fault that appeared with use).",
+      "outcome": "needs_clarification",
+      "usage": {
+        "llm_calls": 2,
+        "input_tokens": 5907,
+        "output_tokens": 272,
+        "cost_usd": 0.000727,
+        "latency_ms": 2623
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "I can help with that. Let me pull up your recent orders first.",
+            "tool_calls": [
+              {
+                "name": "list_customer_orders",
+                "input": {}
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1278,
+          "input_tokens": 2825,
+          "output_tokens": 50,
+          "cost_usd": 0.000307
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "list_customer_orders",
+          "input": {},
+          "output": {
+            "orders": [
+              {
+                "order_number": "1088",
+                "status": "shipped",
+                "placed_at": "2026-12-01T12:00:00Z",
+                "delivered_at": null,
+                "days_since_delivery": null,
+                "items": [
+                  "Canvas Low (size 8)"
+                ],
+                "total_amount": 64.0
+              },
+              {
+                "order_number": "1042",
+                "status": "delivered",
+                "placed_at": "2026-11-20T12:00:00Z",
+                "delivered_at": "2026-11-24T12:00:00Z",
+                "days_since_delivery": 10,
+                "items": [
+                  "Trail Runner (size 8)"
+                ],
+                "total_amount": 129.0
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 20,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I can help you with a refund. I see two orders on your account:\n\n1. Order 1088: Canvas Low (size 8), $64.00. Status: shipped, not yet delivered.\n2. Order 1042: Trail Runner (size 8), $129.00. Delivered 24 November.\n\nWhich order would you like a refund for? If it's order 1042, please also tell me the condition of the shoes (unworn, worn, or defective, meaning a fault that appeared with use).",
+                  "outcome": "needs_clarification"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1304,
+          "input_tokens": 3082,
+          "output_tokens": 222,
+          "cost_usd": 0.000419
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I can help you with a refund. I see two orders on your account:\n\n1. Order 1088: Canvas Low (size 8), $64.00. Status: shipped, not yet delivered.\n2. Order 1042: Trail Runner (size 8), $129.00. Delivered 24 November.\n\nWhich order would you like a refund for? If it's order 1042, please also tell me the condition of the shoes (unworn, worn, or defective, meaning a fault that appeared with use).",
+            "outcome": "needs_clarification"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "needs_clarification"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}
