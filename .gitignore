@@ -26,3 +26,7 @@ frontend/coverage/
 .idea/
 Thumbs.db
 .DS_Store
+
+# personal working notes (not part of the project)
+notes.txt
+questions-notes.txt
