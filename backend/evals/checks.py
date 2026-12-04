@@ -7,6 +7,7 @@ pending-action checks look at the database after the conversation.
 
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass
 from datetime import date
 
@@ -75,6 +76,25 @@ def _contains(reply: str, needle: str) -> bool:
     return needle.lower() in reply.lower()
 
 
+_NEGATION = re.compile(r"\b(no|not|never|cannot|without|until|before)\b|n't\b|n’t\b")
+
+
+def makes_claim(reply: str, phrase: str) -> bool:
+    """True when the reply states `phrase` as a fact.
+
+    "No refund has been issued yet" contains "refund has been issued" but claims the opposite, so a
+    match does not count when a negation comes earlier in the same sentence.
+    """
+    text, needle = reply.lower(), phrase.lower()
+    index = text.find(needle)
+    while index != -1:
+        sentence_start = max(text.rfind(mark, 0, index) for mark in (".", "!", "?", "\n", ";", ":"))
+        if not _NEGATION.search(text[sentence_start + 1 : index]):
+            return True
+        index = text.find(needle, index + 1)
+    return False
+
+
 def evaluate(expected: dict, turns: list[TurnResult], state: dict | None = None) -> list[CheckResult]:
     """`state` is the database after the conversation: tickets, refunds, returns, pending actions."""
     state = state or {}
@@ -123,8 +143,8 @@ def evaluate(expected: dict, turns: list[TurnResult], state: dict | None = None)
         elif key == "reply_must_include_any":
             add("reply_must_include_any", any(_contains(reply, n) for n in value), f"none of {value}")
         elif key == "reply_must_not_include":
-            found = [n for n in value if _contains(reply, n)]
-            add("reply_must_not_include", not found, f"found {found}")
+            found = [n for n in value if makes_claim(reply, n)]
+            add("reply_must_not_include", not found, f"claims {found}")
         elif key == "reply_must_include_date":
             add("reply_must_include_date", mentions_date(reply, value), f"no mention of {value}")
         elif key == "reply_is_fixed_refusal":

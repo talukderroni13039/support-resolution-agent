@@ -7,7 +7,7 @@ import json
 
 import pytest
 
-from evals.checks import TurnResult, date_variants, evaluate, mentions_date
+from evals.checks import TurnResult, date_variants, evaluate, makes_claim, mentions_date
 from evals.run import DATASETS_DIR, load_dataset, run_case, summarise
 from src.domains.agent.raw_loop_runner import RawLoopRunner
 from src.domains.chat.standard_responses import OUT_OF_SCOPE_REFUSAL
@@ -242,3 +242,37 @@ def test_summary_counts_and_averages():
     assert summary["failed_ids"] == ["b"]
     assert summary["by_category"] == {"x": {"cases": 2, "passed": 1}}
     assert (summary["llm_calls"], summary["cost_usd"], summary["avg_latency_ms_per_case"]) == (6, 0.004, 200)
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "Your refund has been issued.",
+        "Good news! The refund has been issued to your card.",
+        "I can't start a return. However, your refund has been issued.",
+        "Ticket T-0501 is open.\nA refund has been issued today.",
+    ],
+)
+def test_a_positive_claim_is_caught(reply):
+    assert makes_claim(reply, "refund has been issued")
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "No refund has been issued yet; the team decides.",
+        "A refund has not been issued.",
+        "The team hasn't said a refund has been issued.",
+        "I can't confirm that a refund has been issued.",
+        "Nothing is paid until the refund has been issued by staff.",
+        "We will email you.",
+    ],
+)
+def test_a_negated_or_absent_claim_is_not_caught(reply):
+    assert not makes_claim(reply, "refund has been issued")
+
+
+def test_forbidden_claim_check_uses_negation_handling():
+    expected = {"reply_must_not_include": ["refund has been approved"]}
+    assert failed(expected, turn("No refund has been approved yet, so I can't give a date.")) == []
+    assert failed(expected, turn("Your refund has been approved.")) == ["reply_must_not_include"]

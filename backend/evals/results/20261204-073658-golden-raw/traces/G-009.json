@@ -1,0 +1,108 @@
+{
+  "id": "G-009",
+  "customer": "maya@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "Where is my order 1101?",
+      "run_id": "run_3969089d",
+      "reply": "I'm sorry, I couldn't find order 1101 on your account. Could you check the order number and try again? If it's from a confirmation email, the number is usually in the subject line or near the top of the email.",
+      "outcome": "not_found",
+      "usage": {
+        "llm_calls": 2,
+        "input_tokens": 8604,
+        "output_tokens": 186,
+        "cost_usd": 0.000953,
+        "latency_ms": 2057
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_shipment_status",
+                "input": {
+                  "order_number": "1101"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 797,
+          "input_tokens": 4233,
+          "output_tokens": 54,
+          "cost_usd": 0.00045
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_shipment_status",
+          "input": {
+            "order_number": "1101"
+          },
+          "output": {
+            "error": "ORDER_NOT_FOUND",
+            "hint": "No order with that number exists for this customer. Do not guess its contents. Ask the customer to check the order number, or call list_customer_orders to see their orders."
+          },
+          "status": "error",
+          "error": "ORDER_NOT_FOUND",
+          "latency_ms": 6,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry, I couldn't find order 1101 on your account. Could you check the order number and try again? If it's from a confirmation email, the number is usually in the subject line or near the top of the email.",
+                  "outcome": "not_found"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1186,
+          "input_tokens": 4371,
+          "output_tokens": 132,
+          "cost_usd": 0.000503
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry, I couldn't find order 1101 on your account. Could you check the order number and try again? If it's from a confirmation email, the number is usually in the subject line or near the top of the email.",
+            "outcome": "not_found"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "not_found"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}
