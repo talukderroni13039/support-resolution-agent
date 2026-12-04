@@ -1,7 +1,10 @@
 # support-resolution-agent
 
-RiseUp 2027 Engineering Bootcamp project. **Status: Week 1 (Frameworks) complete.** Week 2 adds the
-harness (write actions, tickets, guardrails); Week 3 adds the full evals.
+RiseUp 2027 Engineering Bootcamp project. **Status: Week 1 (Frameworks) complete, plus the ticket
+features from Week 2** (confirmed returns, refund requests, staff approval), pulled forward on
+2026-12-04. The rest of the Week 2 harness (query analysis, output validation, cost and time caps,
+retries, fault injection) and the Week 3 evals are still to come. The pure Week 1 state is the git
+tag `week1-frameworks`.
 
 ## The problem
 
@@ -10,8 +13,9 @@ harness (write actions, tickets, guardrails); Week 3 adds the full evals.
 person look up the order, check the facts, find the policy, apply it, and write a reply.
 
 The **Support Resolution Agent** is a chat assistant that does that work in seconds. It looks up the
-customer's order, applies the store's rules, and explains the answer. From Week 2 it will also start
-eligible returns itself and prepare anything involving money for a staff member to approve.
+customer's order, applies the store's rules, and explains the answer. It starts an eligible return
+itself once the customer confirms, and prepares anything involving money as a ticket for a staff
+member to approve. It never moves money itself.
 
 **Why an agent and not one LLM call:** "Can I return my shoes?" depends on facts the model does not
 have and must fetch in an order that depends on what it finds: which order, whether and when it was
@@ -19,20 +23,17 @@ delivered, whether the item was final sale, its condition, and which policy appl
 order leads to an eligibility check, an order in transit leads to tracking, a damaged item leads to
 staff review. That is a loop with tools, not a prompt.
 
-**Users:** the customer (chats), support staff (approve what the agent prepares, from Week 2), and
+**Users:** the customer (chats), support staff (approve, edit, or reject what the agent prepares), and
 the support lead (owns the policy files and limits).
 
 ### Five example inputs
 
-Week 1 ends at answering questions and deciding eligibility. Rows 2 and 4 show the Week 1 behaviour
-and what Week 2 adds.
-
-| # | Customer says | Week 1 behaviour |
+| # | Customer says | Behaviour |
 |---|---|---|
 | 1 | "Where is my order 1120?" | Looks up the shipment; replies with status and expected delivery date. |
-| 2 | "I want to return my running shoes, order 1042. They're unworn." | Delivered 10 days ago, inside 30 days: says it qualifies for a self-service return and why. *Week 2: asks to confirm, then starts the return.* |
+| 2 | "I want to return my running shoes, order 1042. They're unworn." | Delivered 10 days ago, inside 30 days: prepares the return and asks to confirm. On "yes" code starts the return, records a label email, and creates a ticket marked `resolved_by_bot`. |
 | 3 | "Refund my boots, order 0987." | Delivered 45 days ago: explains the 30-day window and offers the warranty route if defective. |
-| 4 | "My shoes arrived with a torn sole, order 1101, I want my money back." | Damaged within 7 days: says it goes to staff review with a proposed refund of the price paid. Never says a refund was issued. *Week 2: creates the staff ticket.* |
+| 4 | "My shoes arrived with a torn sole, order 1101, I want my money back." | Damaged within 7 days: creates a `needs_staff` ticket proposing a refund of the price paid and gives the reference. Staff review within 2 business days. No refund exists until staff approve. |
 | 5 | "I want a refund." | No order named and the customer has two: lists them and asks which one. |
 
 Not in scope: real payments, email, or carrier APIs (all mocked), sign-in, product recommendations,
@@ -60,16 +61,23 @@ uploads, languages other than English.
    ▼                    ▼                         ▼                      ▼
  list_customer_orders  get_shipment_status   search_policy          respond(outcome, message)
  get_order             (mock carrier)        get_policy             ends the run with a typed outcome
+ start_return      staged; runs only after the customer says yes (decided in code, no model call)
+ request_refund    creates a needs_staff ticket; staff approve -> mock refund + mock email
+ escalate_to_staff creates a needs_staff ticket with no money action
  check_return_eligibility ──► eligibility_service: pure functions, spec section 4
    │
    ▼
  SQLite: customers, products, orders, order_items, shipments, policy_articles, policy_sections (+FTS5),
-         conversations, messages, agent_runs
+         conversations, messages, agent_runs, pending_actions, tickets, ticket_events,
+         returns, refunds, outbound_messages
 ```
 
 **The model proposes, code decides.** The model chooses tools and writes the reply. Code validates
 tool arguments, restricts every order lookup to the signed-in customer, computes eligibility from
-dates and flags, supplies the fixed out-of-scope refusal, and enforces the step limit.
+dates and flags, supplies the fixed out-of-scope refusal, and enforces the step limit. For actions,
+code re-checks the rules before staging a return or creating a refund ticket, holds the return until
+the customer confirms, caps a refund at the price paid, re-checks again when staff approve, and sets
+the run's outcome from what the tools actually did rather than from what the model says.
 
 Every run records an ordered trace: each model call with tokens, cost, and latency, and each tool
 call with its input, output, and status. The CLI prints it, the API returns it from
@@ -99,6 +107,8 @@ demo data has aged (it wipes existing chats).
 # One message from the CLI, with the step trace (no frontend needed)
 uv run python -m src.cli chat --customer maya@example.com "I want to return my running shoes"
 uv run python -m src.cli chat --customer omar@example.com --runner raw "Where is my order 1120?"
+# Several messages run in one conversation, so a return can be confirmed
+uv run python -m src.cli chat --customer maya@example.com "Return order 1042, unworn" "yes"
 
 # The API, with Swagger at http://localhost:8000/docs
 uv run uvicorn src.main:app --reload
@@ -118,8 +128,10 @@ npm install
 npm start                                # http://localhost:4200
 ```
 
-The Chat tab lets you pick a seeded customer, chat, reload to restore the conversation, and open
-the step trace for any reply. The Staff tab is a placeholder until Week 2.
+The Chat tab lets you pick a seeded customer, chat, confirm or cancel a prepared return, reload to
+restore the conversation, and open the step trace for any reply. The Staff tab lists tickets by
+status and lets staff read the agent's summary, proposal, order facts, and draft reply, then
+approve, edit, or reject. Refunds and emails are mock records in the database.
 
 ## Run the evals
 
@@ -132,14 +144,27 @@ uv run python -m evals.run --dataset golden --case G-003     # one case
 
 Each case gets a fresh in-memory database seeded at a fixed clock (2026-12-04), runs through the same
 chat pipeline as the API, and is checked by code: outcome, tools called and their order, the rule
-code returned by `check_return_eligibility`, and required or forbidden text in the reply. A case
+code returned by `check_return_eligibility`, required or forbidden text in the reply, and the
+database afterwards (tickets, returns started, refunds issued, pending actions). A case
 passes only if every check passes. Results are saved to `backend/evals/results/<run_id>/`
 (`config.json`, `per_case.jsonl`, `summary.json`, `traces/`) and committed. The command prints the
-spend when it finishes. A full run on both runners is about 75 model calls and $0.03.
+spend when it finishes. A full run on both runners is about 118 model calls and $0.06.
 
 ### Results
 
-15 cases. "First" is the first run ever; "final" is the last run after four fixes. Copied from
+**Current golden set: 19 cases** (with tickets, confirmation, and staff-review flows).
+
+| Run | Raw | Framework | Run IDs |
+|---|---|---|---|
+| First run with the ticket features | 16/19 | 17/19 | `20261204-063855-golden-raw`, `20261204-063927-golden-framework` |
+| Final | 19/19 | 19/19 | `20261204-065352-golden-raw`, `20261204-065422-golden-framework` |
+
+Final runs: 59 and 57 model calls; $0.03069 (raw) and $0.02958 (framework); average latency per case
+4,179 ms and 4,160 ms. The final configuration passed 19/19 on two consecutive full runs per runner,
+and the configuration before the last prompt change passed on three. Two of the three first-run
+failures were a mistake in my eval check, not in the agent; `DECISIONS.md` explains.
+
+**Week 1 golden set (tag `week1-frameworks`):** 15 cases. "First" is the first run ever; "final" is the last run after four fixes. Copied from
 `20261203-191323-golden-raw`, `20261203-191344-golden-framework`, `20261203-203550-golden-raw`, and
 `20261203-203614-golden-framework`.
 
@@ -171,11 +196,11 @@ the runs that failed.
 
 ```powershell
 cd backend
-uv run pytest            # 155 tests, no API calls (scripted model, fixed clock, in-memory database)
+uv run pytest            # 227 tests, no API calls (scripted model, fixed clock, in-memory database)
 uv run ruff check .
 
 cd ..\frontend
-npm test -- --watch=false --browsers=ChromeHeadless    # 15 tests; needs Chrome
+npm test -- --watch=false --browsers=ChromeHeadless    # 26 tests; needs Chrome
 npm run build
 ```
 
@@ -187,9 +212,11 @@ backend/
   src/main.py  api_router.py  cli.py  seeding.py
   src/core/        config, database, clock, api_response (envelope), exceptions, dependencies
   src/domains/
-    chat/          routers, schemas, prompts, standard_responses, services (chat_service = the pipeline)
+    chat/          routers, schemas, prompts, standard_responses, services (chat_service = the pipeline,
+                   confirmation = yes / no decided in code)
     agent/         runner (Protocol), raw_loop_runner, framework_runner, tool_registry, tool_executor,
-                   trace, tools/ (order, shipment, policy, respond)
+                   trace, tools/ (order, shipment, policy, action, respond)
+    tickets/       models, staff routers, services (action_service, ticket_service, approval_service)
     orders/        models, repositories, services (eligibility_service = the business rules)
     policies/      models, loader, services (policy_search_service)
   src/llm/         chat_model (Anthropic), cost_tracker (prices + usage ledger), budget_guard
@@ -198,7 +225,7 @@ backend/
   evals/           run.py, checks.py, datasets/golden.jsonl, results/ (committed)
   spikes/          the two framework spikes and their raw output
   tests/
-frontend/          Angular 19: Chat tab, Staff tab placeholder
+frontend/          Angular 19: Chat tab, Staff tab
 ```
 
 ## Decisions

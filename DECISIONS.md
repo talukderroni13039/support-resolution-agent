@@ -148,6 +148,70 @@ What I learned:
 - Change D costs an extra model call when the nudge fires (G-006 on the framework used 3 calls
   instead of 2 in `20261203-203614-golden-framework`).
 
+## 2026-12-04 — Ticket features pulled forward from Week 2
+
+**Asked for by the developer** after testing the Chat tab by hand: the Week 1 replies ("the support
+team will complete that step") felt unfinished with no ticket behind them. This breaks the spec's
+"one week at a time" rule on purpose. The Week 1 state is tagged `week1-frameworks`.
+
+**Built now:** `start_return` with customer confirmation, `request_refund`, `escalate_to_staff`,
+tickets with an audit trail, mock returns / refunds / emails, staff list / detail / approve / reject,
+the Staff tab, and Confirm / Cancel in the Chat tab.
+**Still Week 2:** query analysis and rewrite, output validation, cost and time caps, retries with
+backoff, fault injection, context compaction, loop detection, and tests for the seeded injections.
+
+Decisions inside this work:
+
+- **Yes / no is decided in code, with no model call.** With no query analysis yet, a short exact
+  phrase list (`chat/services/confirmation.py`) confirms or cancels a pending return. Anything else
+  goes to the agent and the pending action stays. Week 2's analyzer can replace the phrase list.
+- **The outcome comes from what the tools did.** Each action tool records an effect on the run
+  context. The pipeline sets `confirmation_requested` or `ticket_created` from those effects and
+  downgrades the outcome when the model claims an action that did not happen. It also appends the
+  ticket reference if the reply left it out.
+- **Every action re-checks the rules.** `start_return` and `request_refund` run the eligibility
+  function themselves, so a wrong or manipulated tool call is refused with an actionable error.
+  Confirmation re-checks again, and so does staff approval (amount within the price paid, item not
+  already refunded).
+- **`request_refund` takes a `condition` argument** that spec section 5.1 does not list, because the
+  rules cannot be re-checked without it. `amount` is optional and defaults to the price paid.
+- **Staff review time is 2 business days** (the developer's decision), written into the refunds,
+  damaged-item, warranty, and lost-package policies. Refund payout after approval stays at 5 to 7
+  business days. I read "2 working days for refund or review" as the review time; change the policy
+  files if the payout was meant.
+- **A damaged item is sent back with a prepaid label after approval.** The spec does not say. I
+  proposed it and wrote it into `damaged-or-defective.md`; it is the developer's to overrule.
+- **A draft reply is written by code**, not by the model, from a template. The spec has the agent
+  draft it; a template is deterministic and staff can edit it. Revisit in Week 2.
+- **The CLI now runs through the chat pipeline** and accepts several messages, so a return can be
+  confirmed headless.
+
+Golden set: 19 cases (15 before). G-003, G-004, G-012, and G-013 are back to the spec's expectations;
+new cases cover a staged-only return, the timing follow-up, and a lost-package escalation.
+
+| Step | Raw | Framework | Run IDs |
+|---|---|---|---|
+| First run | 16/19 | 17/19 | `20261204-063855-golden-raw`, `20261204-063927-golden-framework` |
+| Fixed the eval phrases; `ticket_created` only for a newly created ticket | 19/19 × 3 | 19/19 × 3 | `…064134…` to `…064430…` |
+| Prompt: earlier turns are text only, their actions did happen | 19/19 × 2 | 19/19 × 2 | `…065250…` to `…065422…` |
+
+What went wrong and what it taught:
+
+- **Two first-run failures were my eval's fault.** The forbidden phrase "refund has been issued"
+  matched the correct sentence "No refund has been issued yet". The phrases are now positive claims
+  only. A check that fails a correct agent is as much a bug as one that passes a wrong agent.
+- **G-018 on the raw loop was a real code bug.** A follow-up question made the agent call
+  `request_refund` again; it got the existing ticket back, and my code reported `ticket_created` a
+  second time. The effect now carries a `created` flag.
+- **The evals missed a bad reply that the live API walk-through caught.** On "When will I get my
+  money?" the agent said "I need to correct my last message, I hadn't actually checked your order",
+  which was false, and repeated the refund request. All checks passed because nothing looked at that.
+  Cause: earlier turns are replayed as text, so the model cannot see its earlier tool calls. A prompt
+  line fixed it (6 of 6 repeats then answered with one policy lookup), but the real gap is that no
+  eval judges reply quality. That is Week 3's LLM judge.
+- The dev server kept serving a stale bundle after a build error while files were half-written, so
+  my first browser check showed the old UI. Restarting it fixed it; the code was fine.
+
 ## 2026-12-04 — Week 1 reflection
 
 - The eligibility decision was never wrong in any run: every failure was about which tool to call

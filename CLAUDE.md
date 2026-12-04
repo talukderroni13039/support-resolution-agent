@@ -1,7 +1,9 @@
 # Notes for coding agents
 
 Build reference: `support-resolution-agent-spec.md`. Follow its section 17 build rules. Week 1 is
-done; build one bootcamp week at a time and do not start a later week's scope early.
+done (tag `week1-frameworks`), and the ticket features from Week 2 were pulled forward at the
+developer's request; see `DECISIONS.md` for what is and is not built. Otherwise build one bootcamp
+week at a time and do not start a later week's scope early.
 
 ## Commands (PowerShell, from `backend/`)
 
@@ -26,7 +28,10 @@ Frontend, from `frontend/`: `npm start`, `npm run build`,
   `build_registry()`; it then works in `RawLoopRunner` and `FrameworkRunner`. Tests in
   `tests/test_agent_loops.py` run each script through both.
 - **Tools never take a customer ID from the model.** The customer comes from `RunContext`.
-- **Never guess an outcome.** A run ends through `respond`, or with the fallback.
+- **Never guess an outcome.** A run ends through `respond`, or with the fallback. For actions the
+  outcome is set in `chat_service` from `RunContext.effects`, not from the model's label.
+- **The agent never moves money.** `request_refund` only creates a ticket; a `Refund` row is written
+  only by `approval_service.approve`. Every action re-checks eligibility in code.
 - **The API key** is read only from the repo-root `.env`. Never print, log, or commit it.
   `.env.example` is the only env file in git.
 - **Eval numbers** in any document are copied from `backend/evals/results/`. Never hand-edit a
