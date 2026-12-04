@@ -314,6 +314,7 @@ def test_second_request_for_the_same_item_reuses_the_open_ticket(client, db, scr
     chat(client, sid, "torn sole", scripted, DAMAGE_SCRIPT)
     reply = chat(client, sid, "torn sole again", scripted, DAMAGE_SCRIPT)
     assert reply["ticket"]["ticket_number"] == "T-0501"
+    assert reply["outcome"] == "answered"  # nothing new was created, so this is not ticket_created
     assert count(db, Ticket) == 1
 
 

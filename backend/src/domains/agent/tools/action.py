@@ -83,13 +83,14 @@ def request_refund(ctx: RunContext, args: RequestRefundInput) -> dict:
         )  # fmt: skip
     except ActionError as exc:
         raise _as_tool_error(exc) from exc
-    ctx.effects.append({"type": "ticket", "ticket_number": ticket.ticket_number})
+    ctx.effects.append({"type": "ticket", "ticket_number": ticket.ticket_number, "created": created})
     return {
         "status": "ticket_created" if created else "ticket_already_open",
         "ticket_number": ticket.ticket_number,
         "ticket_status": ticket.status,
         "proposed_refund": (ticket.proposed_action or {}).get("amount"),
-        "note": "No refund has been issued. Staff review the ticket, usually within "
+        "note": ("" if created else "This ticket was already open; do not present it as new. ")
+        + "No refund has been issued. Staff review the ticket, usually within "
         f"{STAFF_REVIEW_BUSINESS_DAYS} business days, and email the customer. Give the customer the "
         "ticket number.",
     }
@@ -101,7 +102,7 @@ def escalate_to_staff(ctx: RunContext, args: EscalateInput) -> dict:
         customer_id=ctx.customer_id, customer_name=ctx.customer_name, conversation_id=ctx.conversation_id,
         category=args.category, summary=args.summary, order_number=args.order_number,
     )  # fmt: skip
-    ctx.effects.append({"type": "ticket", "ticket_number": ticket.ticket_number})
+    ctx.effects.append({"type": "ticket", "ticket_number": ticket.ticket_number, "created": True})
     return {
         "status": "ticket_created",
         "ticket_number": ticket.ticket_number,

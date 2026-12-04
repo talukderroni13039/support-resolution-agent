@@ -206,6 +206,7 @@ def _apply_effects(db: Session, clock: Clock, conversation_id: str, run: AgentRu
         e["type"] == "pending_action" and e["id"] == pending.id for e in effects
     )
     ticket_numbers = [e["ticket_number"] for e in effects if e["type"] == "ticket"]
+    created_now = any(e["type"] == "ticket" and e.get("created") for e in effects)
     ticket = ticket_service.get_by_number(db, ticket_numbers[-1]) if ticket_numbers else None
 
     if run.exit_reason == "completed":
@@ -213,7 +214,7 @@ def _apply_effects(db: Session, clock: Clock, conversation_id: str, run: AgentRu
             run.outcome = "confirmation_requested"
             if "?" not in run.reply:
                 run.reply = f"{run.reply}\n\nShall I go ahead? Reply yes to confirm or no to cancel."
-        elif ticket is not None:
+        elif ticket is not None and created_now:
             run.outcome = "ticket_created"
             if ticket.ticket_number not in run.reply:
                 run.reply = f"{run.reply}\n\nYour reference is {ticket.ticket_number}."
