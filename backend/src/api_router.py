@@ -1,4 +1,4 @@
-"""All routes under /api/v1. Staff ticket routes arrive in Week 2."""
+"""All routes under /api/v1."""
 
 from __future__ import annotations
 
@@ -17,10 +17,12 @@ from src.domains.chat.routers import router as chat_router
 from src.domains.chat.services import chat_service
 from src.domains.orders import repositories as order_repositories
 from src.domains.orders.models import Customer
+from src.domains.tickets.routers import router as staff_router
 from src.seeding import reset_and_seed
 
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(chat_router)
+api_router.include_router(staff_router)
 
 
 @api_router.get("/demo/customers", tags=["demo"])

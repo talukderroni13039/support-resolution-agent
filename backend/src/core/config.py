@@ -44,6 +44,7 @@ class Settings:
     return_window_days: int
     damage_report_days: int
     warranty_days: int
+    pending_action_ttl_minutes: int
     database_url: str
     cors_origins: list[str]
 
@@ -70,6 +71,7 @@ def load_settings() -> Settings:
         return_window_days=int(os.getenv("RETURN_WINDOW_DAYS", "30")),
         damage_report_days=int(os.getenv("DAMAGE_REPORT_DAYS", "7")),
         warranty_days=int(os.getenv("WARRANTY_DAYS", "180")),
+        pending_action_ttl_minutes=int(os.getenv("PENDING_ACTION_TTL_MINUTES", "30")),
         database_url=_resolve_sqlite_url(os.getenv("DATABASE_URL", "sqlite:///./data/app.db")),
         cors_origins=[o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:4200").split(",") if o],
     )

@@ -15,17 +15,21 @@ import sys
 from src.core.clock import SystemClock
 from src.core.config import get_settings
 from src.core.database import create_all, get_engine, get_session_factory
+from src.core.exceptions import ApiError
 from src.domains.agent.factory import RUNNER_NAMES, build_runner
-from src.domains.agent.runner import RunContext
 from src.domains.agent.trace import format_trace
+from src.domains.chat.services import chat_service
 from src.domains.orders import repositories
 from src.llm.budget_guard import LLMError
 from src.llm.cost_tracker import UsageLedger
 
 
 async def chat(args: argparse.Namespace) -> int:
+    """Send one or more messages in a single conversation, through the same pipeline as the API."""
     settings = get_settings()
     create_all(get_engine())
+    clock = SystemClock()
+    exit_code = 0
     with get_session_factory()() as db:
         customer = repositories.get_customer_by_email(db, args.customer)
         if customer is None:
@@ -37,26 +41,33 @@ async def chat(args: argparse.Namespace) -> int:
         except LLMError as exc:
             print(f"{exc.code}: {exc.message}")
             return 1
-        context = RunContext(
-            customer_id=customer.id,
-            customer_name=customer.name,
-            message=args.message,
-            db=db,
-            clock=SystemClock(),
-            settings=settings,
-        )
+        session = chat_service.start_session(db, customer.id, clock)
         try:
-            run = await runner.run(context)
+            for message in args.message:
+                print(f"\nCustomer ({customer.email}): {message}")
+                try:
+                    data = await chat_service.handle_message(
+                        db, runner, clock, settings, session["session_id"], message, include_trace=True
+                    )
+                except ApiError as exc:
+                    print(f"{exc.code}: {exc.message}")
+                    return 2
+                print(f"Agent: {data['reply']}\n")
+                if data["pending_action"]:
+                    print(f"  pending action: {data['pending_action']['summary']} (reply yes or no)")
+                if data["ticket"]:
+                    print(f"  ticket: {data['ticket']['ticket_number']} [{data['ticket']['status']}]")
+                if data["run_id"] is None:
+                    print(f"  resolved in code, no model call  outcome={data['outcome']}")
+                elif args.json:
+                    print(json.dumps(data["trace"], indent=2, ensure_ascii=False))
+                elif not args.no_trace:
+                    print(format_trace(chat_service.get_run(db, data["run_id"])))
+                if data["exit_reason"] != "completed":
+                    exit_code = 2
         finally:
             await runner.aclose()
-
-    print(f"\nCustomer ({customer.email}): {args.message}")
-    print(f"Agent: {run.reply}\n")
-    if args.json:
-        print(json.dumps(run.steps, indent=2, ensure_ascii=False))
-    elif not args.no_trace:
-        print(format_trace(run))
-    return 0 if run.exit_reason == "completed" else 2
+    return exit_code
 
 
 def usage(_: argparse.Namespace) -> int:
@@ -78,7 +89,7 @@ def main() -> int:
     chat_parser = sub.add_parser(
         "chat", help="Run one customer message through the agent and print the trace"
     )
-    chat_parser.add_argument("message")
+    chat_parser.add_argument("message", nargs="+", help="One or more messages, sent in order in one chat")
     chat_parser.add_argument("--customer", required=True, help="Seeded customer email, e.g. maya@example.com")
     chat_parser.add_argument("--runner", choices=RUNNER_NAMES, default=None, help="Defaults to AGENT_RUNNER")
     chat_parser.add_argument("--no-trace", action="store_true")

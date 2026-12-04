@@ -52,13 +52,15 @@ def test_seed_dates_are_relative_to_the_clock(run_tool):
 # --- registry ----------------------------------------------------------------------------------
 
 
-def test_week_1_registry_has_read_tools_and_respond_only():
+def test_registry_has_read_tools_action_tools_and_respond():
     registry = build_registry()
     assert set(registry.names()) == {
         "list_customer_orders", "get_order", "get_shipment_status", "search_policy", "get_policy",
-        "check_return_eligibility", "respond",
+        "check_return_eligibility", "start_return", "request_refund", "escalate_to_staff", "respond",
     }  # fmt: skip
-    assert not any(spec.is_write for spec in registry.all())
+    assert {spec.name for spec in registry.all() if spec.is_write} == {
+        "start_return", "request_refund", "escalate_to_staff",
+    }  # fmt: skip
 
 
 def test_tool_schemas_come_from_pydantic_and_take_no_customer_id():

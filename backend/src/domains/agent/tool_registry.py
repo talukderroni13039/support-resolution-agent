@@ -1,5 +1,5 @@
 """Tool definitions: a name, a description written for the model, a Pydantic input schema, a handler,
-and an `is_write` flag (spec section 5.1). Week 1 registers the read tools and `respond`.
+and an `is_write` flag (spec section 5.1).
 """
 
 from __future__ import annotations
@@ -80,6 +80,6 @@ class ToolRegistry:
 
 
 def build_registry() -> ToolRegistry:
-    from src.domains.agent.tools import order, policy, respond, shipment
+    from src.domains.agent.tools import action, order, policy, respond, shipment
 
-    return ToolRegistry([*order.TOOLS, *shipment.TOOLS, *policy.TOOLS, *respond.TOOLS])
+    return ToolRegistry([*order.TOOLS, *shipment.TOOLS, *policy.TOOLS, *action.TOOLS, *respond.TOOLS])

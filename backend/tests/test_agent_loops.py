@@ -185,15 +185,15 @@ async def test_raw_loop_invalid_respond_arguments_are_corrected_on_the_next_turn
     assert (run.outcome, run.reply) == ("answered", "Here you go.")
 
 
-async def test_raw_loop_system_prompt_has_the_date_and_the_tools_have_no_write_actions(make_context):
+async def test_raw_loop_system_prompt_has_the_date_and_all_tools_are_offered(make_context):
     model = ScriptedChatModel([[respond("answered", "ok")]])
     await RawLoopRunner(model).run(make_context())
     request = model.requests[0]
     assert "4 December 2026" in request["system"]
     assert "Maya Patel" in request["system"]
-    assert {t["name"] for t in request["tools"]}.isdisjoint(
-        {"start_return", "request_refund", "escalate_to_staff"}
-    )
+    assert {"get_order", "start_return", "request_refund", "escalate_to_staff", "respond"} <= {
+        t["name"] for t in request["tools"]
+    }
 
 
 async def test_raw_loop_model_error_stops_cleanly(make_context):

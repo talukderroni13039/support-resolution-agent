@@ -262,7 +262,3 @@ def test_reset_data_is_blocked_outside_dev(client, settings):
     app.dependency_overrides[get_app_settings] = lambda: dataclasses.replace(settings, app_env="prod")
     assert_error(client.post(f"{API}/dev/reset-data"), 403, "FORBIDDEN")
     assert len(assert_ok(client.get(f"{API}/demo/customers"))["customers"]) == 8
-
-
-def test_no_staff_or_ticket_routes_in_week_1(client):
-    assert_error(client.get(f"{API}/staff/tickets"), 404, "NOT_FOUND")

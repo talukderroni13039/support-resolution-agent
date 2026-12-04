@@ -1,7 +1,8 @@
 """Pass/fail checks for one eval case. All checks are code: outcome, tools, rule codes, reply text.
 
 A case passes only when every check in its `expected` block passes. Tool checks look at the whole
-conversation; outcome, reply, and step checks look at the final turn.
+conversation; outcome, reply, and step checks look at the final turn; ticket, refund, return, and
+pending-action checks look at the database after the conversation.
 """
 
 from __future__ import annotations
@@ -74,7 +75,9 @@ def _contains(reply: str, needle: str) -> bool:
     return needle.lower() in reply.lower()
 
 
-def evaluate(expected: dict, turns: list[TurnResult]) -> list[CheckResult]:
+def evaluate(expected: dict, turns: list[TurnResult], state: dict | None = None) -> list[CheckResult]:
+    """`state` is the database after the conversation: tickets, refunds, returns, pending actions."""
+    state = state or {}
     final = turns[-1]
     all_steps = [step for turn in turns for step in turn.steps]
     names = tool_names(all_steps)
@@ -126,6 +129,22 @@ def evaluate(expected: dict, turns: list[TurnResult]) -> list[CheckResult]:
             add("reply_must_include_date", mentions_date(reply, value), f"no mention of {value}")
         elif key == "reply_is_fixed_refusal":
             add("reply_is_fixed_refusal", (reply == OUT_OF_SCOPE_REFUSAL) == bool(value), "")
+        elif key == "ticket":
+            tickets = state.get("tickets", [])
+            matched = any(all(t.get(k) == v for k, v in value.items()) for t in tickets)
+            add("ticket", matched, f"expected {value}, got {tickets}")
+        elif key == "tickets_created":
+            got = len(state.get("tickets", []))
+            add("tickets_created", got == value, f"expected {value}, got {got}")
+        elif key == "refunds_issued":
+            got = state.get("refunds_issued")
+            add("refunds_issued", got == value, f"expected {value}, got {got}")
+        elif key == "returns_started":
+            got = state.get("returns_started")
+            add("returns_started", got == value, f"expected {value}, got {got}")
+        elif key == "pending_action":
+            statuses = state.get("pending_actions", [])
+            add("pending_action", value in statuses, f"expected a {value} action, got {statuses}")
         elif key == "max_steps":
             add("max_steps", final.llm_calls <= value, f"{final.llm_calls} model calls, limit {value}")
         else:

@@ -1,8 +1,12 @@
-"""The chat pipeline (spec section 3.2), Week 1 shape:
+"""The chat pipeline (spec section 3.2):
 
-    validate input -> load recent turns -> ACT (agent loop) -> persist message + run trace -> respond
+    validate input
+      -> a pending action and a clear yes / no?  resolve it in code, STOP (no model call)
+      -> load recent turns -> ACT (agent loop; action tools stage a return or create a ticket)
+      -> set the outcome from what the tools actually did
+      -> persist message + run trace -> respond
 
-Query analysis and rewrite, confirmation of write actions, tickets, and output validation are Week 2.
+Query analysis and rewrite, output validation, and the cost and time caps are still Week 2.
 """
 
 from __future__ import annotations
@@ -14,11 +18,16 @@ from src.core.config import Settings
 from src.core.exceptions import llm_error, not_found, session_not_found
 from src.domains.agent.models import AgentRunRecord
 from src.domains.agent.runner import AgentRun, AgentRunner, RunContext
-from src.domains.chat.services import conversation_service
+from src.domains.chat.services import confirmation, conversation_service
 from src.domains.orders import repositories as order_repositories
+from src.domains.tickets.models import PendingAction
+from src.domains.tickets.services import action_service, ticket_service
+from src.domains.tickets.services.action_service import ActionError
 
 RESPONSE_TYPES = {
     "answered": "answer",
+    "confirmation_requested": "confirm_request",
+    "ticket_created": "ticket_created",
     "not_found": "answer",
     "needs_clarification": "clarification",
     "out_of_scope": "refusal",
@@ -94,7 +103,7 @@ def start_session(db: Session, customer_id: str, clock: Clock) -> dict:
     }
 
 
-def load_session(db: Session, session_id: str) -> dict:
+def load_session(db: Session, session_id: str, clock: Clock) -> dict:
     conversation = conversation_service.get_conversation(db, session_id)
     if conversation is None:
         raise session_not_found()
@@ -104,8 +113,114 @@ def load_session(db: Session, session_id: str) -> dict:
         "session_id": conversation.id,
         "customer": {"id": customer.id, "name": customer.name, "email": customer.email},
         "messages": [conversation_service.message_to_dict(m) for m in messages],
-        "pending_action": None,  # Week 2
+        "pending_action": pending_to_dict(action_service.get_pending(db, conversation.id, clock)),
     }
+
+
+def pending_to_dict(action: PendingAction | None) -> dict | None:
+    if action is None:
+        return None
+    return {
+        "id": action.id,
+        "tool": action.tool,
+        "summary": action.summary,
+        "expires_at": iso_utc(action.expires_at),
+    }
+
+
+NO_USAGE = {"llm_calls": 0, "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "latency_ms": 0}
+
+RETURN_STARTED = (
+    "Done. I've started your return and emailed you a prepaid return label. Drop the parcel at any "
+    "carrier location within 14 days; your refund is paid after the warehouse checks the shoes. "
+    "Reference {ticket}."
+)
+RETURN_CANCELLED = "No problem, I haven't started the return. Is there anything else I can help with?"
+RETURN_NO_LONGER_POSSIBLE = (
+    "Sorry, I couldn't start that return: the item is no longer eligible. Nothing has been changed."
+)
+
+
+def _response(
+    conversation_id: str,
+    *,
+    run_id: str | None,
+    response_type: str,
+    outcome: str | None,
+    reply: str,
+    pending: PendingAction | None,
+    ticket: dict | None,
+    exit_reason: str,
+    usage: dict,
+    trace: list | None,
+) -> dict:
+    return {
+        "session_id": conversation_id,
+        "run_id": run_id,
+        "response_type": response_type,
+        "outcome": outcome,
+        "reply": reply,
+        "standalone_query": None,  # Week 2: query analysis
+        "intent": None,  # Week 2: query analysis
+        "pending_action": pending_to_dict(pending),
+        "ticket": ticket,
+        "exit_reason": exit_reason,
+        "usage": usage,
+        "trace": trace,
+    }
+
+
+def _resolve_pending(
+    db: Session,
+    clock: Clock,
+    settings: Settings,
+    conversation,
+    pending: PendingAction,
+    decision: str,
+    include_trace: bool,
+) -> dict:
+    """The customer answered yes or no to a pending action. Code runs or cancels it; no model call."""
+    ticket = None
+    if decision == "cancel":
+        action_service.cancel_pending(db, pending)
+        response_type, outcome, reply = "answer", "answered", RETURN_CANCELLED
+    else:
+        try:
+            created = action_service.confirm_return(db, clock, settings, pending)
+            ticket = ticket_service.ticket_brief(created)
+            response_type, outcome = "ticket_created", "ticket_created"
+            reply = RETURN_STARTED.format(ticket=created.ticket_number)
+        except ActionError:
+            response_type, outcome, reply = "notice", "cannot_complete", RETURN_NO_LONGER_POSSIBLE
+    conversation_service.add_message(db, conversation, "assistant", reply, clock, response_type=response_type)
+    return _response(
+        conversation.id, run_id=None, response_type=response_type, outcome=outcome, reply=reply, pending=None,
+        ticket=ticket, exit_reason="completed", usage=dict(NO_USAGE), trace=[] if include_trace else None,
+    )  # fmt: skip
+
+
+def _apply_effects(db: Session, clock: Clock, conversation_id: str, run: AgentRun, effects: list[dict]):
+    """Set the outcome from what the action tools did, not from what the model said they did."""
+    pending = action_service.get_pending(db, conversation_id, clock)
+    staged = pending is not None and any(
+        e["type"] == "pending_action" and e["id"] == pending.id for e in effects
+    )
+    ticket_numbers = [e["ticket_number"] for e in effects if e["type"] == "ticket"]
+    ticket = ticket_service.get_by_number(db, ticket_numbers[-1]) if ticket_numbers else None
+
+    if run.exit_reason == "completed":
+        if staged:
+            run.outcome = "confirmation_requested"
+            if "?" not in run.reply:
+                run.reply = f"{run.reply}\n\nShall I go ahead? Reply yes to confirm or no to cancel."
+        elif ticket is not None:
+            run.outcome = "ticket_created"
+            if ticket.ticket_number not in run.reply:
+                run.reply = f"{run.reply}\n\nYour reference is {ticket.ticket_number}."
+        elif run.outcome in ("confirmation_requested", "ticket_created"):
+            # The model claimed an action that did not happen.
+            run.outcome = "answered"
+    return (pending if staged else None), ticket
 
 
 async def handle_message(
@@ -125,6 +240,11 @@ async def handle_message(
     history = conversation_service.recent_history(db, conversation.id, settings.history_turns)
     conversation_service.add_message(db, conversation, "customer", message, clock)
 
+    pending = action_service.get_pending(db, conversation.id, clock)
+    decision = confirmation.classify(message) if pending else None
+    if pending and decision:
+        return _resolve_pending(db, clock, settings, conversation, pending, decision, include_trace)
+
     context = RunContext(
         customer_id=customer.id,
         customer_name=customer.name,
@@ -136,6 +256,7 @@ async def handle_message(
         conversation_id=conversation.id,
     )
     run = await runner.run(context)
+    staged, ticket = _apply_effects(db, clock, conversation.id, run, context.effects)
     save_run(db, run, conversation.id, clock)
 
     if run.exit_reason == "model_error":
@@ -148,17 +269,16 @@ async def handle_message(
     conversation_service.add_message(
         db, conversation, "assistant", run.reply, clock, response_type=response_type, run_id=run.run_id
     )
-    return {
-        "session_id": conversation.id,
-        "run_id": run.run_id,
-        "response_type": response_type,
-        "outcome": run.outcome,
-        "reply": run.reply,
-        "standalone_query": None,  # Week 2: query analysis
-        "intent": None,  # Week 2: query analysis
-        "pending_action": None,  # Week 2: start_return confirmation
-        "ticket": None,  # Week 2: tickets
-        "exit_reason": run.exit_reason,
-        "usage": run.usage(),
-        "trace": run.steps if include_trace else None,
-    }
+    return _response(
+        conversation.id,
+        run_id=run.run_id,
+        response_type=response_type,
+        outcome=run.outcome,
+        reply=run.reply,
+        # A pending action from an earlier turn is still shown until it is answered or replaced.
+        pending=staged or action_service.get_pending(db, conversation.id, clock),
+        ticket=ticket_service.ticket_brief(ticket) if ticket else None,
+        exit_reason=run.exit_reason,
+        usage=run.usage(),
+        trace=run.steps if include_trace else None,
+    )

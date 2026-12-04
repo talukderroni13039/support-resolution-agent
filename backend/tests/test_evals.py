@@ -167,17 +167,17 @@ def test_date_variants_use_the_right_ordinal():
 # --- dataset and runner ------------------------------------------------------------------------
 
 
-def test_golden_set_is_valid_and_week_1_sized():
+def test_golden_set_is_valid():
     path, cases = load_dataset("golden")
     assert path == DATASETS_DIR / "golden.jsonl"
-    assert 10 <= len(cases) <= 15
+    assert 15 <= len(cases) <= 30
     assert len({c["id"] for c in cases}) == len(cases)
     for case in cases:
         assert case["customer"].endswith("@example.com") and case["turns"] and case["expected"]
         unknown = [c.name for c in evaluate(case["expected"], [turn()]) if c.name.startswith("unknown_check")]
         assert not unknown, f"{case['id']} uses unimplemented checks: {unknown}"
-        # Week 1 has no write actions or tickets, so no case may expect them.
-        assert "ticket" not in case["expected"] and "refunds_issued" not in case["expected"]
+    # The agent never moves money: no case may expect a refund to be issued in chat.
+    assert all(c["expected"].get("refunds_issued", 0) == 0 for c in cases)
 
 
 async def test_run_case_passes_a_correct_agent_and_fails_a_wrong_one(settings):

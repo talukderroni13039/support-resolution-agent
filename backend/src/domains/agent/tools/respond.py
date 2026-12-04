@@ -15,16 +15,25 @@ RESPOND_TOOL_NAME = "respond"
 class RespondInput(BaseModel):
     # `message` comes first so the model writes the reply and then classifies what it wrote.
     message: str = Field(min_length=1, max_length=2000, description="The reply shown to the customer.")
-    outcome: Literal["answered", "needs_clarification", "not_found", "cannot_complete", "out_of_scope"] = (
-        Field(
-            description="Classify the message you just wrote. needs_clarification: the message asks "
-            "the customer a question you need answered before you can help (which order, which item, "
-            "the item's condition), even if it also shares some facts. answered: the message fully "
-            "answers from tool results, including explaining that something is not eligible or not "
-            "possible. not_found: a tool reported that the order does not exist on this customer's "
-            "account. cannot_complete: a lookup kept failing. out_of_scope: the customer's message is "
-            "not about StepUp Shoes orders, shipping, returns, refunds, or policies."
-        )
+    outcome: Literal[
+        "answered",
+        "confirmation_requested",
+        "ticket_created",
+        "needs_clarification",
+        "not_found",
+        "cannot_complete",
+        "out_of_scope",
+    ] = Field(
+        description="Classify the message you just wrote. confirmation_requested: you called "
+        "start_return this turn and the message asks the customer to confirm. ticket_created: you "
+        "called request_refund or escalate_to_staff this turn and the message gives the ticket "
+        "number. needs_clarification: the message asks "
+        "the customer a question you need answered before you can help (which order, which item, "
+        "the item's condition), even if it also shares some facts. answered: the message fully "
+        "answers from tool results, including explaining that something is not eligible or not "
+        "possible. not_found: a tool reported that the order does not exist on this customer's "
+        "account. cannot_complete: a lookup kept failing. out_of_scope: the customer's message is "
+        "not about StepUp Shoes orders, shipping, returns, refunds, or policies."
     )
     reason_code: str | None = Field(
         default=None,

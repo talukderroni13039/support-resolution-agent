@@ -10,12 +10,22 @@ from sqlalchemy.orm import Session
 from src.core.clock import Clock
 from src.core.config import Settings
 
-# Week 1 outcomes. `confirmation_requested` and `ticket_created` arrive with write actions in Week 2.
-# `out_of_scope` is a Week 1 addition: with no query analysis yet, the model flags it and code
-# supplies the fixed refusal (see DECISIONS.md).
-Outcome = Literal["answered", "needs_clarification", "not_found", "cannot_complete", "out_of_scope"]
+# The typed outcomes of spec section 5.2, plus `out_of_scope`: with no query analysis yet, the model
+# flags an off-topic message and code supplies the fixed refusal (see DECISIONS.md).
+# `confirmation_requested` and `ticket_created` are set by code from what the action tools did.
+Outcome = Literal[
+    "answered",
+    "confirmation_requested",
+    "ticket_created",
+    "needs_clarification",
+    "not_found",
+    "cannot_complete",
+    "out_of_scope",
+]
 OUTCOMES: tuple[str, ...] = (
     "answered",
+    "confirmation_requested",
+    "ticket_created",
     "needs_clarification",
     "not_found",
     "cannot_complete",
@@ -37,6 +47,8 @@ class RunContext:
     settings: Settings
     history: list[dict] = field(default_factory=list)  # [{"role": "customer"|"assistant", "content": str}]
     conversation_id: str | None = None
+    # What the action tools did in this run, e.g. {"type": "ticket", "ticket_number": "T-0501"}.
+    effects: list[dict] = field(default_factory=list)
 
 
 @dataclass

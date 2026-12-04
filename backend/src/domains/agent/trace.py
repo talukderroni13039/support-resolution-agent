@@ -94,10 +94,11 @@ class TraceRecorder:
         )
 
 
-def format_trace(run: AgentRun) -> str:
-    """Human-readable trace for the CLI."""
-    lines = [f"run {run.run_id}  runner={run.runner}  model={run.model}"]
-    for step in run.steps:
+def format_trace(run: dict) -> str:
+    """Human-readable trace for the CLI. Takes a stored run (`chat_service.run_to_dict`)."""
+    usage = run["usage"]
+    lines = [f"run {run['run_id']}  runner={run['runner']}  model={run['model']}"]
+    for step in run["steps"]:
         head = f"  [{step['step']}] {step['type']:<10} {step['name']}"
         if step["type"] == "model_call":
             out = step["output"]
@@ -114,7 +115,8 @@ def format_trace(run: AgentRun) -> str:
             lines.append(f"        input:  {json.dumps(step['input'], ensure_ascii=False)}")
             lines.append(f"        output: {json.dumps(step['output'], ensure_ascii=False)[:600]}")
     lines.append(
-        f"  outcome={run.outcome}  exit={run.exit_reason}  llm_calls={run.llm_calls}  "
-        f"tokens in/out={run.input_tokens}/{run.output_tokens}  cost=${run.cost_usd:.6f}  {run.latency_ms}ms"
+        f"  outcome={run['outcome']}  exit={run['exit_reason']}  llm_calls={usage['llm_calls']}  "
+        f"tokens in/out={usage['input_tokens']}/{usage['output_tokens']}  cost=${usage['cost_usd']:.6f}  "
+        f"{usage['latency_ms']}ms"
     )
     return "\n".join(lines)

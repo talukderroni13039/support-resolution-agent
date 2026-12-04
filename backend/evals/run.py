@@ -21,6 +21,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from evals.checks import TurnResult, evaluate, tool_names
@@ -32,6 +33,7 @@ from src.domains.agent.factory import RUNNER_NAMES, build_runner
 from src.domains.agent.runner import AgentRunner
 from src.domains.chat.services import chat_service
 from src.domains.orders import repositories
+from src.domains.tickets.models import PendingAction, Refund, ReturnRecord, Ticket
 from src.llm.budget_guard import LLMError
 from src.llm.cost_tracker import UsageLedger
 from src.seeding import seed_database
@@ -53,6 +55,24 @@ def load_dataset(name: str) -> tuple[Path, list[dict]]:
     return path, cases
 
 
+def snapshot_state(db: Session) -> dict:
+    """What the conversation left in the database. Checked by code, never read from the reply."""
+    return {
+        "tickets": [
+            {
+                "ticket_number": t.ticket_number,
+                "type": t.type,
+                "status": t.status,
+                "proposed_refund": (t.proposed_action or {}).get("amount"),
+            }
+            for t in db.scalars(select(Ticket).order_by(Ticket.ticket_number))
+        ],
+        "refunds_issued": db.scalar(select(func.count()).select_from(Refund)) or 0,
+        "returns_started": db.scalar(select(func.count()).select_from(ReturnRecord)) or 0,
+        "pending_actions": [a.status for a in db.scalars(select(PendingAction))],
+    }
+
+
 async def run_case(case: dict, runner: AgentRunner, settings: Settings) -> tuple[dict, list[dict]]:
     """Run one case end to end. Returns (per-case row, raw trace per turn)."""
     clock = FixedClock(EVAL_CLOCK)
@@ -62,6 +82,7 @@ async def run_case(case: dict, runner: AgentRunner, settings: Settings) -> tuple
     turns: list[TurnResult] = []
     traces: list[dict] = []
     error: str | None = None
+    state: dict = {}
     usage = {"llm_calls": 0, "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
     try:
         with Session(engine, expire_on_commit=False) as db:
@@ -77,7 +98,7 @@ async def run_case(case: dict, runner: AgentRunner, settings: Settings) -> tuple
                         reply=data["reply"],
                         outcome=data["outcome"],
                         exit_reason=data["exit_reason"],
-                        steps=data["trace"],
+                        steps=data["trace"] or [],
                         llm_calls=data["usage"]["llm_calls"],
                     )
                 )
@@ -88,11 +109,12 @@ async def run_case(case: dict, runner: AgentRunner, settings: Settings) -> tuple
                         "reply": data["reply"],
                         "outcome": data["outcome"],
                         "usage": data["usage"],
-                        "steps": data["trace"],
+                        "steps": data["trace"] or [],
                     }
                 )
                 for key in usage:
                     usage[key] += data["usage"][key]
+            state = snapshot_state(db)
     except (ApiError, LLMError) as exc:
         error = f"{exc.code}: {exc.message}"
     except Exception as exc:  # noqa: BLE001 - one broken case must not stop the run
@@ -103,7 +125,7 @@ async def run_case(case: dict, runner: AgentRunner, settings: Settings) -> tuple
     if error or not turns or len(turns) < len(case["turns"]):
         checks = [{"name": "ran_without_error", "passed": False, "detail": error or "no turns completed"}]
     else:
-        checks = [c.to_dict() for c in evaluate(case["expected"], turns)]
+        checks = [c.to_dict() for c in evaluate(case["expected"], turns, state)]
     passed = all(c["passed"] for c in checks)
     final = turns[-1] if turns else None
     row = {
@@ -117,6 +139,7 @@ async def run_case(case: dict, runner: AgentRunner, settings: Settings) -> tuple
         "reply": final.reply if final else None,
         "tools_called": tool_names([s for t in turns for s in t.steps]),
         "turns": len(turns),
+        "state": state,
         "llm_calls": usage["llm_calls"],
         "input_tokens": usage["input_tokens"],
         "output_tokens": usage["output_tokens"],

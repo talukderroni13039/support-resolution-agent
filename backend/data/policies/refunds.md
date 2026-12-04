@@ -5,7 +5,7 @@ Category: refunds
 Refunds go back to the original payment method. After a refund is approved it usually appears within 5 to 7 business days, depending on your bank.
 
 ## Who approves a refund
-Every refund is reviewed and approved by a member of the StepUp Shoes support team. The chat assistant can explain what you qualify for and pass the details to the team, but it never issues a refund itself.
+Every refund is reviewed and approved by a member of the StepUp Shoes support team. The chat assistant can explain what you qualify for and open a ticket for the team, but it never issues a refund itself. The team reviews a ticket within 2 business days and emails you the decision.
 
 ## Refund amount
 A refund is never more than the price you paid for the item. Original shipping charges are refunded only when the item arrived damaged or the wrong item was sent.

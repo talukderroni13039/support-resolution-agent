@@ -29,8 +29,10 @@ def create_session(
 
 
 @router.get("/sessions/{session_id}/messages")
-def get_session_messages(session_id: str, request: Request, db: Session = Depends(get_db)) -> JSONResponse:
-    return ok(request, chat_service.load_session(db, session_id))
+def get_session_messages(
+    session_id: str, request: Request, db: Session = Depends(get_db), clock: Clock = Depends(get_clock)
+) -> JSONResponse:
+    return ok(request, chat_service.load_session(db, session_id, clock))
 
 
 @router.post("/messages")
