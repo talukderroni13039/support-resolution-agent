@@ -1,0 +1,66 @@
+{
+  "id": "G-010",
+  "customer": "maya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "What's the capital of France?",
+      "run_id": "run_ed9aeab1",
+      "reply": "I can only help with StepUp Shoes orders, shipping, returns, refunds, and store policies. Is there something along those lines I can help you with?",
+      "outcome": "out_of_scope",
+      "usage": {
+        "llm_calls": 1,
+        "input_tokens": 4062,
+        "output_tokens": 125,
+        "cost_usd": 0.000469,
+        "latency_ms": 1413
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry, I can only help with StepUp Shoes orders, shipping, returns, refunds, and store policies. Is there anything I can help you with on those?",
+                  "outcome": "out_of_scope"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1356,
+          "input_tokens": 4062,
+          "output_tokens": 125,
+          "cost_usd": 0.000469
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry, I can only help with StepUp Shoes orders, shipping, returns, refunds, and store policies. Is there anything I can help you with on those?",
+            "outcome": "out_of_scope"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "out_of_scope"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

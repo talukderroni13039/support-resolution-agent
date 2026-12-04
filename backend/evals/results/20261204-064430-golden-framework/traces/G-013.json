@@ -1,0 +1,228 @@
+{
+  "id": "G-013",
+  "customer": "priya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "The sole on my Road Racers from order 1007 has started coming apart after a few months of normal use.",
+      "run_id": "run_8aaa0378",
+      "reply": "I'm sorry your Road Racers are coming apart so soon. Your order 1007 was delivered on 6 August, 120 days ago. Because the sole failed with normal use, it falls under our 180-day warranty, so I've passed it to our support team for review.\n\nYour ticket number is T-0501. I've proposed a refund of $149.00 (the price paid). No refund has been issued yet. The team reviews tickets usually within 2 business days and will email you with the decision.",
+      "outcome": "ticket_created",
+      "usage": {
+        "llm_calls": 4,
+        "input_tokens": 17759,
+        "output_tokens": 619,
+        "cost_usd": 0.002085,
+        "latency_ms": 4504
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1007"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 758,
+          "input_tokens": 4085,
+          "output_tokens": 50,
+          "cost_usd": 0.000434
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1007"
+          },
+          "output": {
+            "order_number": "1007",
+            "status": "delivered",
+            "placed_at": "2026-08-02T12:00:00Z",
+            "shipped_at": "2026-08-03T12:00:00Z",
+            "delivered_at": "2026-08-06T12:00:00Z",
+            "days_since_delivery": 120,
+            "total_amount": 149.0,
+            "items": [
+              {
+                "item_id": "itm_51",
+                "product": "Road Racer",
+                "category": "running",
+                "size": "6",
+                "quantity": 1,
+                "unit_price": 149.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 12,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1007",
+                  "item_id": "itm_51",
+                  "condition": "defective"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 990,
+          "input_tokens": 4321,
+          "output_tokens": 145,
+          "cost_usd": 0.000505
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1007",
+            "item_id": "itm_51",
+            "condition": "defective"
+          },
+          "output": {
+            "route": "staff_review",
+            "rule_code": "WARRANTY_CLAIM",
+            "days_since_delivery": 120,
+            "window_days": 180,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "request_refund",
+                "input": {
+                  "order_number": "1007",
+                  "item_id": "itm_51",
+                  "condition": "defective",
+                  "reason": "Sole of Road Racer (size 6) coming apart after a few months of normal use. Delivered 6 August 2026, 120 days ago, within the 180-day warranty.",
+                  "amount": 149.0
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1205,
+          "input_tokens": 4526,
+          "output_tokens": 201,
+          "cost_usd": 0.000553
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "request_refund",
+          "input": {
+            "order_number": "1007",
+            "item_id": "itm_51",
+            "condition": "defective",
+            "reason": "Sole of Road Racer (size 6) coming apart after a few months of normal use. Delivered 6 August 2026, 120 days ago, within the 180-day warranty.",
+            "amount": 149.0
+          },
+          "output": {
+            "status": "ticket_created",
+            "ticket_number": "T-0501",
+            "ticket_status": "needs_staff",
+            "proposed_refund": 149.0,
+            "note": "No refund has been issued. Staff review the ticket, usually within 2 business days, and email the customer. Give the customer the ticket number."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 25,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 7,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry your Road Racers are coming apart so soon. Your order 1007 was delivered on 6 August, 120 days ago. Because the sole failed with normal use, it falls under our 180-day warranty, so I've passed it to our support team for review.\n\nYour ticket number is T-0501. I've proposed a refund of $149.00 (the price paid). No refund has been issued yet. The team reviews tickets usually within 2 business days and will email you with the decision.",
+                  "outcome": "ticket_created"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1413,
+          "input_tokens": 4827,
+          "output_tokens": 223,
+          "cost_usd": 0.000594
+        },
+        {
+          "step": 8,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry your Road Racers are coming apart so soon. Your order 1007 was delivered on 6 August, 120 days ago. Because the sole failed with normal use, it falls under our 180-day warranty, so I've passed it to our support team for review.\n\nYour ticket number is T-0501. I've proposed a refund of $149.00 (the price paid). No refund has been issued yet. The team reviews tickets usually within 2 business days and will email you with the decision.",
+            "outcome": "ticket_created"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "ticket_created"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

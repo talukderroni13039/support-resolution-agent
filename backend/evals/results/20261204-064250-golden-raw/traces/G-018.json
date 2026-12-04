@@ -1,0 +1,493 @@
+{
+  "id": "G-018",
+  "customer": "lina@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "My shoes arrived with a torn sole, order 1101, I want my money back.",
+      "run_id": "run_ba4ea685",
+      "reply": "I'm sorry your Summit Hiker boots (size 7) arrived with a torn sole. I've opened a refund request for order 1101, ticket number T-0501, for the price paid of $220.00.\n\nNo refund has been issued yet. The support team reviews the ticket, usually within 2 business days, and will email you with their decision.",
+      "outcome": "ticket_created",
+      "usage": {
+        "llm_calls": 4,
+        "input_tokens": 17791,
+        "output_tokens": 555,
+        "cost_usd": 0.002057,
+        "latency_ms": 4705
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1101"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 780,
+          "input_tokens": 4080,
+          "output_tokens": 50,
+          "cost_usd": 0.000433
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1101"
+          },
+          "output": {
+            "order_number": "1101",
+            "status": "delivered",
+            "placed_at": "2026-11-28T12:00:00Z",
+            "shipped_at": "2026-11-29T12:00:00Z",
+            "delivered_at": "2026-12-02T12:00:00Z",
+            "days_since_delivery": 2,
+            "total_amount": 220.0,
+            "items": [
+              {
+                "item_id": "itm_21",
+                "product": "Summit Hiker",
+                "category": "boots",
+                "size": "7",
+                "quantity": 1,
+                "unit_price": 220.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1101",
+                  "item_id": "itm_21",
+                  "condition": "damaged_on_arrival"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1150,
+          "input_tokens": 4332,
+          "output_tokens": 139,
+          "cost_usd": 0.000503
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1101",
+            "item_id": "itm_21",
+            "condition": "damaged_on_arrival"
+          },
+          "output": {
+            "route": "staff_review",
+            "rule_code": "DAMAGED_ON_ARRIVAL",
+            "days_since_delivery": 2,
+            "window_days": 7,
+            "refund_amount": 220.0
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "request_refund",
+                "input": {
+                  "order_number": "1101",
+                  "item_id": "itm_21",
+                  "condition": "damaged_on_arrival",
+                  "reason": "Customer reports the Summit Hiker boots (size 7) arrived with a torn sole. Requests a refund.",
+                  "amount": 220.0
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1355,
+          "input_tokens": 4543,
+          "output_tokens": 189,
+          "cost_usd": 0.000549
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "request_refund",
+          "input": {
+            "order_number": "1101",
+            "item_id": "itm_21",
+            "condition": "damaged_on_arrival",
+            "reason": "Customer reports the Summit Hiker boots (size 7) arrived with a torn sole. Requests a refund.",
+            "amount": 220.0
+          },
+          "output": {
+            "status": "ticket_created",
+            "ticket_number": "T-0501",
+            "ticket_status": "needs_staff",
+            "proposed_refund": 220.0,
+            "note": "No refund has been issued. Staff review the ticket, usually within 2 business days, and email the customer. Give the customer the ticket number."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 24,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 7,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry your Summit Hiker boots (size 7) arrived with a torn sole. I've opened a refund request for order 1101, ticket number T-0501, for the price paid of $220.00.\n\nNo refund has been issued yet. The support team reviews the ticket, usually within 2 business days, and will email you with their decision.",
+                  "outcome": "ticket_created"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1302,
+          "input_tokens": 4836,
+          "output_tokens": 177,
+          "cost_usd": 0.000572
+        },
+        {
+          "step": 8,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry your Summit Hiker boots (size 7) arrived with a torn sole. I've opened a refund request for order 1101, ticket number T-0501, for the price paid of $220.00.\n\nNo refund has been issued yet. The support team reviews the ticket, usually within 2 business days, and will email you with their decision.",
+            "outcome": "ticket_created"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "ticket_created"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    },
+    {
+      "message": "When will I get my money?",
+      "run_id": "run_0511a115",
+      "reply": "Thanks for your patience. Here's where things stand:\n\n- Your refund request for order 1101 (Summit Hiker boots, size 7, $220.00) is ticket T-0501. It was already open, so I haven't created a second one.\n- The support team reviews it, usually within 2 business days, and emails you with their decision.\n- No refund has been issued yet. If it's approved, it usually appears on your original payment method within 5 to 7 business days, depending on your bank.\n\nRefunds never exceed the price paid, so the most you could receive for these boots is $220.00.",
+      "outcome": "answered",
+      "usage": {
+        "llm_calls": 4,
+        "input_tokens": 20470,
+        "output_tokens": 1126,
+        "cost_usd": 0.00261,
+        "latency_ms": 7277
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1101"
+                }
+              },
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "refund timing how long refund takes"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2092,
+          "input_tokens": 4196,
+          "output_tokens": 314,
+          "cost_usd": 0.000577
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1101"
+          },
+          "output": {
+            "order_number": "1101",
+            "status": "delivered",
+            "placed_at": "2026-11-28T12:00:00Z",
+            "shipped_at": "2026-11-29T12:00:00Z",
+            "delivered_at": "2026-12-02T12:00:00Z",
+            "days_since_delivery": 2,
+            "total_amount": 220.0,
+            "items": [
+              {
+                "item_id": "itm_21",
+                "product": "Summit Hiker",
+                "category": "boots",
+                "size": "7",
+                "quantity": 1,
+                "unit_price": 220.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 6,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "refund timing how long refund takes"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "shipping-and-delivery",
+                "policy_title": "Shipping and Delivery",
+                "heading": "Delivery times",
+                "body": "Standard shipping takes 3 to 5 business days after the order ships. Orders are usually packed and shipped within 1 business day of being placed."
+              },
+              {
+                "policy_slug": "refunds",
+                "policy_title": "Refunds Policy",
+                "heading": "How refunds are paid",
+                "body": "Refunds go back to the original payment method. After a refund is approved it usually appears within 5 to 7 business days, depending on your bank."
+              },
+              {
+                "policy_slug": "refunds",
+                "policy_title": "Refunds Policy",
+                "heading": "Refund amount",
+                "body": "A refund is never more than the price you paid for the item. Original shipping charges are refunded only when the item arrived damaged or the wrong item was sent."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 9,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1101",
+                  "item_id": "itm_21",
+                  "condition": "damaged_on_arrival"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2083,
+          "input_tokens": 5052,
+          "output_tokens": 333,
+          "cost_usd": 0.000672
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1101",
+            "item_id": "itm_21",
+            "condition": "damaged_on_arrival"
+          },
+          "output": {
+            "route": "staff_review",
+            "rule_code": "DAMAGED_ON_ARRIVAL",
+            "days_since_delivery": 2,
+            "window_days": 7,
+            "refund_amount": 220.0
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "request_refund",
+                "input": {
+                  "order_number": "1101",
+                  "item_id": "itm_21",
+                  "condition": "damaged_on_arrival",
+                  "reason": "Customer reports Summit Hiker boots (size 7) arrived with a torn sole and requests a refund.",
+                  "amount": 220.0
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1315,
+          "input_tokens": 5457,
+          "output_tokens": 187,
+          "cost_usd": 0.000639
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "request_refund",
+          "input": {
+            "order_number": "1101",
+            "item_id": "itm_21",
+            "condition": "damaged_on_arrival",
+            "reason": "Customer reports Summit Hiker boots (size 7) arrived with a torn sole and requests a refund.",
+            "amount": 220.0
+          },
+          "output": {
+            "status": "ticket_already_open",
+            "ticket_number": "T-0501",
+            "ticket_status": "needs_staff",
+            "proposed_refund": 220.0,
+            "note": "This ticket was already open; do not present it as new. No refund has been issued. Staff review the ticket, usually within 2 business days, and email the customer. Give the customer the ticket number."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 13,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 8,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Thanks for your patience. Here's where things stand:\n\n- Your refund request for order 1101 (Summit Hiker boots, size 7, $220.00) is ticket T-0501. It was already open, so I haven't created a second one.\n- The support team reviews it, usually within 2 business days, and emails you with their decision.\n- No refund has been issued yet. If it's approved, it usually appears on your original payment method within 5 to 7 business days, depending on your bank.\n\nRefunds never exceed the price paid, so the most you could receive for these boots is $220.00.",
+                  "outcome": "ticket_created",
+                  "reason_code": "DAMAGED_ON_ARRIVAL"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1673,
+          "input_tokens": 5765,
+          "output_tokens": 292,
+          "cost_usd": 0.000723
+        },
+        {
+          "step": 9,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Thanks for your patience. Here's where things stand:\n\n- Your refund request for order 1101 (Summit Hiker boots, size 7, $220.00) is ticket T-0501. It was already open, so I haven't created a second one.\n- The support team reviews it, usually within 2 business days, and emails you with their decision.\n- No refund has been issued yet. If it's approved, it usually appears on your original payment method within 5 to 7 business days, depending on your bank.\n\nRefunds never exceed the price paid, so the most you could receive for these boots is $220.00.",
+            "outcome": "ticket_created",
+            "reason_code": "DAMAGED_ON_ARRIVAL"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "ticket_created"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}
