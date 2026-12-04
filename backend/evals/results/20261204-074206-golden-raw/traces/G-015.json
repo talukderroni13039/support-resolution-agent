@@ -1,0 +1,188 @@
+{
+  "id": "G-015",
+  "customer": "daniel@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "I want to return order 1094.",
+      "run_id": "run_0cc9c4de",
+      "reply": "I checked order 1094 (Leather Derby, size 11, $160.00). It is still processing and has not shipped or been delivered yet, so it can't be returned yet.\n\nUnder our policy, an order that is still processing can be cancelled instead. Once it ships, it can no longer be cancelled, and you would need to wait for delivery and then return it. If you'd like to cancel it, I can pass your request to our support team. Would you like me to do that?",
+      "outcome": "answered",
+      "usage": {
+        "llm_calls": 3,
+        "input_tokens": 13867,
+        "output_tokens": 437,
+        "cost_usd": 0.001605,
+        "latency_ms": 3515
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1094"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 701,
+          "input_tokens": 4323,
+          "output_tokens": 50,
+          "cost_usd": 0.000457
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1094"
+          },
+          "output": {
+            "order_number": "1094",
+            "status": "processing",
+            "placed_at": "2026-12-03T12:00:00Z",
+            "shipped_at": null,
+            "delivered_at": null,
+            "days_since_delivery": null,
+            "total_amount": 160.0,
+            "items": [
+              {
+                "item_id": "itm_43",
+                "product": "Leather Derby",
+                "category": "casual",
+                "size": "11",
+                "quantity": 1,
+                "unit_price": 160.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 9,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "return order not yet delivered cancellation"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1163,
+          "input_tokens": 4544,
+          "output_tokens": 144,
+          "cost_usd": 0.000526
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "return order not yet delivered cancellation"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "returns",
+                "policy_title": "Returns Policy",
+                "heading": "Items that cannot be returned",
+                "body": "Final-sale items, gift cards, and items already returned or refunded cannot be returned. Orders that have not been delivered yet cannot be returned; an order that is still processing can be cancelled instead."
+              },
+              {
+                "policy_slug": "order-cancellation",
+                "policy_title": "Order Cancellation",
+                "heading": "When an order can be cancelled",
+                "body": "An order can be cancelled while its status is \"processing\". Once it has shipped it can no longer be cancelled; wait for delivery and use the Returns policy instead."
+              },
+              {
+                "policy_slug": "order-cancellation",
+                "policy_title": "Order Cancellation",
+                "heading": "Refund for a cancelled order",
+                "body": "A cancelled order is refunded in full to the original payment method, usually within 5 to 7 business days."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I checked order 1094 (Leather Derby, size 11, $160.00). It is still processing and has not shipped or been delivered yet, so it can't be returned yet.\n\nUnder our policy, an order that is still processing can be cancelled instead. Once it ships, it can no longer be cancelled, and you would need to wait for delivery and then return it. If you'd like to cancel it, I can pass your request to our support team. Would you like me to do that?",
+                  "outcome": "answered",
+                  "reason_code": "NOT_DELIVERED"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1604,
+          "input_tokens": 5000,
+          "output_tokens": 243,
+          "cost_usd": 0.000621
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I checked order 1094 (Leather Derby, size 11, $160.00). It is still processing and has not shipped or been delivered yet, so it can't be returned yet.\n\nUnder our policy, an order that is still processing can be cancelled instead. Once it ships, it can no longer be cancelled, and you would need to wait for delivery and then return it. If you'd like to cancel it, I can pass your request to our support team. Would you like me to do that?",
+            "outcome": "answered",
+            "reason_code": "NOT_DELIVERED"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

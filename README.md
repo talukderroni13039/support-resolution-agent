@@ -13,9 +13,18 @@ tag `week1-frameworks`.
 person look up the order, check the facts, find the policy, apply it, and write a reply.
 
 The **Support Resolution Agent** is a chat assistant that does that work in seconds. It looks up the
-customer's order, applies the store's rules, and explains the answer. It starts an eligible return
-itself once the customer confirms, and prepares anything involving money as a ticket for a staff
-member to approve. It never moves money itself.
+customer's order, applies the store's rules, and explains the answer. When a return or refund
+qualifies, it creates a ticket for a staff member to review. It never moves money itself, and no
+ticket is closed by the bot.
+
+**One workflow for every return and refund:**
+
+```
+chat: rules checked -> ticket (needs_staff)
+staff review:  approve -> prepaid label emailed (awaiting_return)      reject -> decline email (rejected)
+shoes arrive:  as described -> refund recorded + confirmation email (refunded)
+               not as described -> no refund (rejected)      never received -> no refund (closed)
+```
 
 **Why an agent and not one LLM call:** "Can I return my shoes?" depends on facts the model does not
 have and must fetch in an order that depends on what it finds: which order, whether and when it was
@@ -31,9 +40,9 @@ the support lead (owns the policy files and limits).
 | # | Customer says | Behaviour |
 |---|---|---|
 | 1 | "Where is my order 1120?" | Looks up the shipment; replies with status and expected delivery date. |
-| 2 | "I want to return my running shoes, order 1042. They're unworn." | Delivered 10 days ago, inside 30 days: prepares the return and asks to confirm. On "yes" code starts the return, records a label email, and creates a ticket marked `resolved_by_bot`. |
+| 2 | "I want to return my running shoes, order 1042. They're unworn." | Delivered 10 days ago, inside 30 days: asks to confirm. On "yes" code creates a `needs_staff` return ticket and gives the reference. Staff approve (label emailed), then record the shoes arriving (refund paid). |
 | 3 | "Refund my boots, order 0987." | Delivered 45 days ago: explains the 30-day window and offers the warranty route if defective. |
-| 4 | "My shoes arrived with a torn sole, order 1101, I want my money back." | Damaged within 7 days: creates a `needs_staff` ticket proposing a refund of the price paid and gives the reference. Staff review within 2 business days. No refund exists until staff approve. |
+| 4 | "My shoes arrived with a torn sole, order 1101, I want my money back." | Damaged within 7 days: creates a `needs_staff` ticket proposing a refund of the price paid and gives the reference. Staff review within 2 business days. The refund is paid only after staff approve and the pair is received. |
 | 5 | "I want a refund." | No order named and the customer has two: lists them and asks which one. |
 
 Not in scope: real payments, email, or carrier APIs (all mocked), sign-in, product recommendations,
@@ -61,8 +70,8 @@ uploads, languages other than English.
    ▼                    ▼                         ▼                      ▼
  list_customer_orders  get_shipment_status   search_policy          respond(outcome, message)
  get_order             (mock carrier)        get_policy             ends the run with a typed outcome
- start_return      staged; runs only after the customer says yes (decided in code, no model call)
- request_refund    creates a needs_staff ticket; staff approve -> mock refund + mock email
+ start_return      staged; on the customer's yes (decided in code, no model call) -> needs_staff ticket
+ request_refund    creates a needs_staff ticket for a damage or warranty claim
  escalate_to_staff creates a needs_staff ticket with no money action
  check_return_eligibility ──► eligibility_service: pure functions, spec section 4
    │
@@ -131,10 +140,10 @@ npm start                                # http://localhost:4200
 The Chat tab lets you pick a seeded customer, chat, confirm or cancel a prepared return, reload to
 restore the conversation, and open the step trace for any reply. The Staff tab lists tickets by
 status and lets staff read the agent's summary, proposal, order facts, and draft reply, then
-approve, edit, or reject. For a return the bot started, the "Returns to inspect" filter shows it
-waiting for its parcel, and staff record what the warehouse found: received as described (the
-refund of the price paid is recorded), not as described (declined, no refund), or not received
-(closed, no refund). Refunds and emails are mock records in the database.
+approve, edit, or reject (step 1). Approved tickets move to "Waiting for shoes", where staff
+record what arrived (step 2): shoes OK (the refund is recorded and a confirmation is emailed), not
+as described (no refund), or never received (closed). Refunds and emails are mock records in the
+database.
 
 ## Run the evals
 
@@ -160,12 +169,14 @@ spend when it finishes. A full run on both runners is about 118 model calls and 
 | Run | Raw | Framework | Run IDs |
 |---|---|---|---|
 | First run with the ticket features | 16/19 | 17/19 | `20261204-063855-golden-raw`, `20261204-063927-golden-framework` |
-| Final | 19/19 | 19/19 | `20261204-065352-golden-raw`, `20261204-065422-golden-framework` |
+| Bot-resolved returns (superseded design) | 19/19 | 19/19 | `20261204-065352-golden-raw`, `20261204-065422-golden-framework` |
+| Single workflow, first two runs | 18/19, 19/19 | 19/19, 18/19 | `20261204-073551-golden-raw` to `20261204-073729-golden-framework` |
+| **Final (single workflow)** | **19/19** | **19/19** | `20261204-074206-golden-raw`, `20261204-074229-golden-framework` |
 
-Final runs: 59 and 57 model calls; $0.03069 (raw) and $0.02958 (framework); average latency per case
-4,179 ms and 4,160 ms. The final configuration passed 19/19 on two consecutive full runs per runner,
-and the configuration before the last prompt change passed on three. Two of the three first-run
-failures were a mistake in my eval check, not in the agent; `DECISIONS.md` explains.
+Final runs: 59 model calls each; $0.03187 (raw) and $0.03201 (framework); average latency per case
+3,781 ms and 3,907 ms. The final configuration passed 19/19 on three consecutive full runs per
+runner. Of the failures along the way, three were mistakes in my eval check and three were real
+agent or code problems; `DECISIONS.md` explains each.
 
 **Week 1 golden set (tag `week1-frameworks`):** 15 cases. "First" is the first run ever; "final" is the last run after four fixes. Copied from
 `20261203-191323-golden-raw`, `20261203-191344-golden-framework`, `20261203-203550-golden-raw`, and
@@ -199,11 +210,11 @@ the runs that failed.
 
 ```powershell
 cd backend
-uv run pytest            # 237 tests, no API calls (scripted model, fixed clock, in-memory database)
+uv run pytest            # 252 tests, no API calls (scripted model, fixed clock, in-memory database)
 uv run ruff check .
 
 cd ..\frontend
-npm test -- --watch=false --browsers=ChromeHeadless    # 30 tests; needs Chrome
+npm test -- --watch=false --browsers=ChromeHeadless    # 29 tests; needs Chrome
 npm run build
 ```
 

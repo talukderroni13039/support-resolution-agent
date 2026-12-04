@@ -1,0 +1,136 @@
+{
+  "id": "G-017",
+  "customer": "sofia@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "I want to return an item from order 1079. It's unworn.",
+      "run_id": "run_7f8619f9",
+      "reply": "Order 1079 was delivered on 22 November, 12 days ago. It has two items:\n\n1. Trail Runner (running, size 9), $129.00\n2. Shore Slide (sandals, size 9), $29.00. This one is marked final sale.\n\nWhich item would you like to return? I'll check whether it qualifies once I know.",
+      "outcome": "needs_clarification",
+      "usage": {
+        "llm_calls": 2,
+        "input_tokens": 8972,
+        "output_tokens": 382,
+        "cost_usd": 0.001088,
+        "latency_ms": 3377
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1079"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1082,
+          "input_tokens": 4333,
+          "output_tokens": 50,
+          "cost_usd": 0.000458
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1079"
+          },
+          "output": {
+            "order_number": "1079",
+            "status": "delivered",
+            "placed_at": "2026-11-18T12:00:00Z",
+            "shipped_at": "2026-11-19T12:00:00Z",
+            "delivered_at": "2026-11-22T12:00:00Z",
+            "days_since_delivery": 12,
+            "total_amount": 158.0,
+            "items": [
+              {
+                "item_id": "itm_64",
+                "product": "Trail Runner",
+                "category": "running",
+                "size": "9",
+                "quantity": 1,
+                "unit_price": 129.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              },
+              {
+                "item_id": "itm_65",
+                "product": "Shore Slide",
+                "category": "sandals",
+                "size": "9",
+                "quantity": 1,
+                "unit_price": 29.0,
+                "is_final_sale": true,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "Order 1079 was delivered on 22 November, 12 days ago. It has two items:\n\n1. **Trail Runner** (running, size 9), $129.00\n2. **Shore Slide** (sandals, size 9), $29.00. This one is marked final sale.\n\nWhich item would you like to return?",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Order 1079 was delivered on 22 November, 12 days ago. It has two items:\n\n1. Trail Runner (running, size 9), $129.00\n2. Shore Slide (sandals, size 9), $29.00. This one is marked final sale.\n\nWhich item would you like to return? I'll check whether it qualifies once I know.",
+                  "outcome": "needs_clarification"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2178,
+          "input_tokens": 4639,
+          "output_tokens": 332,
+          "cost_usd": 0.00063
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Order 1079 was delivered on 22 November, 12 days ago. It has two items:\n\n1. Trail Runner (running, size 9), $129.00\n2. Shore Slide (sandals, size 9), $29.00. This one is marked final sale.\n\nWhich item would you like to return? I'll check whether it qualifies once I know.",
+            "outcome": "needs_clarification"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "needs_clarification"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

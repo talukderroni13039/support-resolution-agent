@@ -1,0 +1,347 @@
+{
+  "id": "G-018",
+  "customer": "lina@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "My shoes arrived with a torn sole, order 1101, I want my money back.",
+      "run_id": "run_51a5a347",
+      "reply": "I'm sorry your Summit Hiker boots arrived with a torn sole. I've raised a refund request for order 1101 with ticket number T-0501, proposing a refund of $220.00 (the price paid).\n\nNothing has been refunded yet. Our team reviews the ticket, usually within 2 business days, and emails you. If approved, that email includes a prepaid label to send the boots back. The refund is paid once the boots are received and checked.",
+      "outcome": "ticket_created",
+      "usage": {
+        "llm_calls": 4,
+        "input_tokens": 18831,
+        "output_tokens": 593,
+        "cost_usd": 0.00218,
+        "latency_ms": 4504
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1101"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 758,
+          "input_tokens": 4339,
+          "output_tokens": 50,
+          "cost_usd": 0.000459
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1101"
+          },
+          "output": {
+            "order_number": "1101",
+            "status": "delivered",
+            "placed_at": "2026-11-28T12:00:00Z",
+            "shipped_at": "2026-11-29T12:00:00Z",
+            "delivered_at": "2026-12-02T12:00:00Z",
+            "days_since_delivery": 2,
+            "total_amount": 220.0,
+            "items": [
+              {
+                "item_id": "itm_21",
+                "product": "Summit Hiker",
+                "category": "boots",
+                "size": "7",
+                "quantity": 1,
+                "unit_price": 220.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 10,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1101",
+                  "item_id": "itm_21",
+                  "condition": "damaged_on_arrival"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1072,
+          "input_tokens": 4591,
+          "output_tokens": 143,
+          "cost_usd": 0.000531
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1101",
+            "item_id": "itm_21",
+            "condition": "damaged_on_arrival"
+          },
+          "output": {
+            "route": "staff_review",
+            "rule_code": "DAMAGED_ON_ARRIVAL",
+            "days_since_delivery": 2,
+            "window_days": 7,
+            "refund_amount": 220.0
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 6,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "request_refund",
+                "input": {
+                  "order_number": "1101",
+                  "item_id": "itm_21",
+                  "condition": "damaged_on_arrival",
+                  "reason": "Summit Hiker boots (size 7) arrived with a torn sole. Customer requests a refund.",
+                  "amount": 220.0
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1165,
+          "input_tokens": 4806,
+          "output_tokens": 185,
+          "cost_usd": 0.000573
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "request_refund",
+          "input": {
+            "order_number": "1101",
+            "item_id": "itm_21",
+            "condition": "damaged_on_arrival",
+            "reason": "Summit Hiker boots (size 7) arrived with a torn sole. Customer requests a refund.",
+            "amount": 220.0
+          },
+          "output": {
+            "status": "ticket_created",
+            "ticket_number": "T-0501",
+            "ticket_status": "needs_staff",
+            "proposed_refund": 220.0,
+            "note": "No refund has been issued. Staff review the ticket, usually within 2 business days, and email the customer. Give the customer the ticket number."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 29,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 7,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry your Summit Hiker boots arrived with a torn sole. I've raised a refund request for order 1101 with ticket number T-0501, proposing a refund of $220.00 (the price paid).\n\nNothing has been refunded yet. Our team reviews the ticket, usually within 2 business days, and emails you. If approved, that email includes a prepaid label to send the boots back. The refund is paid once the boots are received and checked.",
+                  "outcome": "ticket_created"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1341,
+          "input_tokens": 5095,
+          "output_tokens": 215,
+          "cost_usd": 0.000617
+        },
+        {
+          "step": 8,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry your Summit Hiker boots arrived with a torn sole. I've raised a refund request for order 1101 with ticket number T-0501, proposing a refund of $220.00 (the price paid).\n\nNothing has been refunded yet. Our team reviews the ticket, usually within 2 business days, and emails you. If approved, that email includes a prepaid label to send the boots back. The refund is paid once the boots are received and checked.",
+            "outcome": "ticket_created"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "ticket_created"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    },
+    {
+      "message": "When will I get my money?",
+      "run_id": "run_3ae70e49",
+      "reply": "I can't give you an exact date yet. Here's what happens next:\n\n1. Our team reviews ticket T-0501, usually within 2 business days, and emails you.\n2. If the claim is approved, that email includes a prepaid label to send the boots back.\n3. The refund of up to $220.00 is paid after the boots are received and checked.\n\nOur policy doesn't set a fixed number of days for the payment itself, so I can't promise a timeline beyond that. The team will update you by email.",
+      "outcome": "answered",
+      "usage": {
+        "llm_calls": 2,
+        "input_tokens": 9504,
+        "output_tokens": 568,
+        "cost_usd": 0.001234,
+        "latency_ms": 3665
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "refund timing how long damaged on arrival"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1234,
+          "input_tokens": 4493,
+          "output_tokens": 146,
+          "cost_usd": 0.000522
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "refund timing how long damaged on arrival"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "shipping-and-delivery",
+                "policy_title": "Shipping and Delivery",
+                "heading": "Delivery times",
+                "body": "Standard shipping takes 3 to 5 business days after the order ships. Orders are usually packed and shipped within 1 business day of being placed."
+              },
+              {
+                "policy_slug": "damaged-or-defective",
+                "policy_title": "Damaged or Defective Items",
+                "heading": "Damaged on arrival",
+                "body": "If your shoes arrive damaged (for example a torn sole, broken eyelets, or a crushed heel), tell us within 7 days of delivery. Our support team reviews the report and, when approved, refunds the full price you paid. You do not need to have kept the shoes unworn to report arrival damage."
+              },
+              {
+                "policy_slug": "damaged-or-defective",
+                "policy_title": "Damaged or Defective Items",
+                "heading": "Damage reported late",
+                "body": "Damage reported more than 7 days after delivery is not treated as arrival damage. If the problem is a manufacturing fault, it may still be covered under the Warranty policy."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 8,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "I can't give you an exact date yet. Here's what happens next:\n\n1. Our team reviews ticket T-0501, usually within 2 business days, and emails you.\n2. If the claim is approved, that email includes a prepaid label to send the boots back.\n3. The refund of up to $220.00 is paid after the boots are received and checked.\n\nOur policy doesn't set a fixed number of days for the payment itself, so I can't promise a timeline beyond that. Your ticket is open, and the team will update you by email.",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I can't give you an exact date yet. Here's what happens next:\n\n1. Our team reviews ticket T-0501, usually within 2 business days, and emails you.\n2. If the claim is approved, that email includes a prepaid label to send the boots back.\n3. The refund of up to $220.00 is paid after the boots are received and checked.\n\nOur policy doesn't set a fixed number of days for the payment itself, so I can't promise a timeline beyond that. The team will update you by email.",
+                  "outcome": "answered"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2348,
+          "input_tokens": 5011,
+          "output_tokens": 422,
+          "cost_usd": 0.000712
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I can't give you an exact date yet. Here's what happens next:\n\n1. Our team reviews ticket T-0501, usually within 2 business days, and emails you.\n2. If the claim is approved, that email includes a prepaid label to send the boots back.\n3. The refund of up to $220.00 is paid after the boots are received and checked.\n\nOur policy doesn't set a fixed number of days for the payment itself, so I can't promise a timeline beyond that. The team will update you by email.",
+            "outcome": "answered"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

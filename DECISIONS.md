@@ -237,6 +237,52 @@ inspection is refused with 409.
 automatically after 14 days; staff click "Not received". No eval case covers it, because no model is
 involved: it has unit and API tests only (10 backend, 4 frontend).
 
+## 2026-12-04 — One workflow: no bot-resolved tickets (supersedes the two entries above in part)
+
+**Asked for by the developer:** "create only ticket when staff need to review, no bot resolved ...
+after review it will send email, then after getting shoes it will send money with confirmation."
+**Options:** keep the spec's split (bot resolves simple returns, staff handle claims); or one path
+where every ticket is reviewed and money moves only after the shoes are back.
+**Decision:** one path, for returns, damage claims, and warranty claims alike.
+
+    chat: rules checked -> ticket needs_staff
+    staff: approve -> label emailed, awaiting_return        reject -> rejected
+    shoes: as described -> refunded        not as described -> rejected        never received -> closed
+
+**Why:** one flow is easier to explain, test, and demo, and "resolved by bot" on a ticket whose refund
+was still pending confused the first person who used it. It is also safer: under the earlier design a
+damage refund was paid at approval, before the pair came back.
+**Trade-offs, stated plainly:**
+- **This deviates from the spec.** Section 3.4 has returns `resolved_by_bot`, and section 1.3's point
+  that the agent "starts eligible returns itself" no longer holds: the bot now only files the request.
+  Staff do more work and the customer waits up to 2 business days for a label.
+- **Ticket statuses are now** `needs_staff`, `awaiting_return`, `refunded`, `rejected`, `closed`, and
+  `approved` (only for tickets with nothing to send back, such as a lost-package escalation).
+  `resolved_by_bot` is no longer produced.
+- **Customer confirmation is kept** before a return request is filed, although the simpler flow could
+  drop it. "Confirmation for writes" is a Week 2 harness item and costs the customer one click. The
+  damage claim still has no confirmation step, as in the spec.
+- A warranty claim follows the same send-back-then-refund path. The warranty policy also mentions
+  repair or replacement; staff can say so in the reply, but the system only models a refund.
+
+Evals after the change (19 cases):
+
+| Step | Raw | Framework | Run IDs |
+|---|---|---|---|
+| First two runs | 18/19, 19/19 | 19/19, 18/19 | `20261204-073551-golden-raw` to `20261204-073729-golden-framework` |
+| Negation-aware claim check; prompt: offer only what the tools do | 19/19 × 3 | 19/19 × 3 | `20261204-073953-golden-raw` to `20261204-074229-golden-framework` |
+
+- **G-018 failed on my check for the second time** ("No refund has been approved yet" matched
+  "refund has been approved"). Patching the phrase list had not held, so the check now ignores a
+  phrase that follows a negation in the same sentence (`evals/checks.py: makes_claim`, with tests for
+  both directions). The plain phrases are forbidden again.
+- **G-015 exposed a real agent fault:** for an order still processing it offered "Would you like me to
+  cancel order 1094? Reply yes to confirm." There is no cancel tool. The prompt now says to offer only
+  what the tools do and to hand anything else to staff; G-015 forbids the offer. In the live check,
+  "Please cancel my order 1094" produced an escalation ticket and no claim of cancellation.
+- Both failures appeared once in two runs and on different runners. A single green run would have
+  hidden them, again.
+
 ## 2026-12-04 — Week 1 reflection
 
 - The eligibility decision was never wrong in any run: every failure was about which tool to call

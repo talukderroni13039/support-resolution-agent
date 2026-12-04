@@ -1,0 +1,188 @@
+{
+  "id": "G-015",
+  "customer": "daniel@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "I want to return order 1094.",
+      "run_id": "run_ac75d866",
+      "reply": "I checked order 1094. It is still processing and has not been delivered yet (one Leather Derby, size 11, $160.00). Our policy says orders that have not been delivered can't be returned. The 30-day return window starts from the delivery date, so once the order arrives you can request a return if needed. Since the order is still processing, it can be cancelled instead. I can't cancel orders myself, but I can pass a cancellation request to our support team if you'd like. Just let me know.",
+      "outcome": "answered",
+      "usage": {
+        "llm_calls": 3,
+        "input_tokens": 13922,
+        "output_tokens": 521,
+        "cost_usd": 0.001653,
+        "latency_ms": 4278
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1094"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 820,
+          "input_tokens": 4323,
+          "output_tokens": 50,
+          "cost_usd": 0.000457
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1094"
+          },
+          "output": {
+            "order_number": "1094",
+            "status": "processing",
+            "placed_at": "2026-12-03T12:00:00Z",
+            "shipped_at": null,
+            "delivered_at": null,
+            "days_since_delivery": null,
+            "total_amount": 160.0,
+            "items": [
+              {
+                "item_id": "itm_43",
+                "product": "Leather Derby",
+                "category": "casual",
+                "size": "11",
+                "quantity": 1,
+                "unit_price": 160.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "return window starts delivery date order not yet delivered"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1575,
+          "input_tokens": 4534,
+          "output_tokens": 220,
+          "cost_usd": 0.000563
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "return window starts delivery date order not yet delivered"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "returns",
+                "policy_title": "Returns Policy",
+                "heading": "Return window",
+                "body": "You can return unworn shoes within 30 days of the delivery date. The 30 days are counted from the day the order was delivered, not the day it was placed. Day 30 is still inside the window; day 31 is not."
+              },
+              {
+                "policy_slug": "returns",
+                "policy_title": "Returns Policy",
+                "heading": "Items that cannot be returned",
+                "body": "Final-sale items, gift cards, and items already returned or refunded cannot be returned. Orders that have not been delivered yet cannot be returned; an order that is still processing can be cancelled instead."
+              },
+              {
+                "policy_slug": "lost-packages",
+                "policy_title": "Lost Packages",
+                "heading": "Marked delivered but not received",
+                "body": "Check with neighbours and your building's mail room first, then contact us within 7 days of the delivery date so we can raise it with the carrier."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 9,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I checked order 1094. It is still processing and has not been delivered yet (one Leather Derby, size 11, $160.00). Our policy says orders that have not been delivered can't be returned. The 30-day return window starts from the delivery date, so once the order arrives you can request a return if needed. Since the order is still processing, it can be cancelled instead. I can't cancel orders myself, but I can pass a cancellation request to our support team if you'd like. Just let me know.",
+                  "outcome": "answered",
+                  "reason_code": "NOT_DELIVERED"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1774,
+          "input_tokens": 5065,
+          "output_tokens": 251,
+          "cost_usd": 0.000632
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I checked order 1094. It is still processing and has not been delivered yet (one Leather Derby, size 11, $160.00). Our policy says orders that have not been delivered can't be returned. The 30-day return window starts from the delivery date, so once the order arrives you can request a return if needed. Since the order is still processing, it can be cancelled instead. I can't cancel orders myself, but I can pass a cancellation request to our support team if you'd like. Just let me know.",
+            "outcome": "answered",
+            "reason_code": "NOT_DELIVERED"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

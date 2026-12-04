@@ -1,0 +1,343 @@
+{
+  "id": "G-011",
+  "customer": "maya@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "I'd like to return the shoes from order 1042.",
+      "run_id": "run_1ce74667",
+      "reply": "I found order 1042: one pair of Trail Runners, size 8, delivered on 24 November, for $129.00.\n\nBefore I check whether it qualifies, how would you describe the shoes?\n\n- Unworn: you haven't worn them outside and they're in their original condition.\n- Worn: you've worn them.\n- Defective: they have a fault that appeared with use.\n- Damaged on arrival: they were already damaged when they got to you.",
+      "outcome": "needs_clarification",
+      "usage": {
+        "llm_calls": 2,
+        "input_tokens": 8908,
+        "output_tokens": 452,
+        "cost_usd": 0.001117,
+        "latency_ms": 2931
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1042"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 746,
+          "input_tokens": 4329,
+          "output_tokens": 50,
+          "cost_usd": 0.000458
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1042"
+          },
+          "output": {
+            "order_number": "1042",
+            "status": "delivered",
+            "placed_at": "2026-11-20T12:00:00Z",
+            "shipped_at": "2026-11-21T12:00:00Z",
+            "delivered_at": "2026-11-24T12:00:00Z",
+            "days_since_delivery": 10,
+            "total_amount": 129.0,
+            "items": [
+              {
+                "item_id": "itm_17",
+                "product": "Trail Runner",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 129.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "I found order 1042: one pair of Trail Runners, size 8, delivered on 24 November, for $129.00.\n\nBefore I check whether it qualifies, how would you describe the shoes?\n\n- **Unworn:** you haven't worn them outside and they're in their original condition.\n- **Worn:** you've worn them.\n- **Defective:** they have a fault that appeared with use.\n- **Damaged on arrival:** they were already damaged when they got to you.",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I found order 1042: one pair of Trail Runners, size 8, delivered on 24 November, for $129.00.\n\nBefore I check whether it qualifies, how would you describe the shoes?\n\n- Unworn: you haven't worn them outside and they're in their original condition.\n- Worn: you've worn them.\n- Defective: they have a fault that appeared with use.\n- Damaged on arrival: they were already damaged when they got to you.",
+                  "outcome": "needs_clarification"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2166,
+          "input_tokens": 4579,
+          "output_tokens": 402,
+          "cost_usd": 0.000659
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I found order 1042: one pair of Trail Runners, size 8, delivered on 24 November, for $129.00.\n\nBefore I check whether it qualifies, how would you describe the shoes?\n\n- Unworn: you haven't worn them outside and they're in their original condition.\n- Worn: you've worn them.\n- Defective: they have a fault that appeared with use.\n- Damaged on arrival: they were already damaged when they got to you.",
+            "outcome": "needs_clarification"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "needs_clarification"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    },
+    {
+      "message": "They're unworn.",
+      "run_id": "run_f3ef7daa",
+      "reply": "Good news: the Trail Runners (size 8) from order 1042 qualify for a return. They were delivered 10 days ago, well within the 30-day return window, and they're unworn. The refund would be up to $129.00, the price paid.\n\nShall I go ahead and send the return request? Please reply yes or no. Once you confirm, it goes to our support team, who review it and email you within 2 business days. If it's approved, the email includes a prepaid label to send the shoes back. The refund is paid after the shoes are received and checked.",
+      "outcome": "confirmation_requested",
+      "usage": {
+        "llm_calls": 4,
+        "input_tokens": 19236,
+        "output_tokens": 539,
+        "cost_usd": 0.002193,
+        "latency_ms": 4182
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1042"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 722,
+          "input_tokens": 4477,
+          "output_tokens": 50,
+          "cost_usd": 0.000473
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1042"
+          },
+          "output": {
+            "order_number": "1042",
+            "status": "delivered",
+            "placed_at": "2026-11-20T12:00:00Z",
+            "shipped_at": "2026-11-21T12:00:00Z",
+            "delivered_at": "2026-11-24T12:00:00Z",
+            "days_since_delivery": 10,
+            "total_amount": 129.0,
+            "items": [
+              {
+                "item_id": "itm_17",
+                "product": "Trail Runner",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 129.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 4,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1042",
+                  "item_id": "itm_17",
+                  "condition": "unworn"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 853,
+          "input_tokens": 4727,
+          "output_tokens": 105,
+          "cost_usd": 0.000525
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1042",
+            "item_id": "itm_17",
+            "condition": "unworn"
+          },
+          "output": {
+            "route": "self_service_return",
+            "rule_code": "WITHIN_WINDOW",
+            "days_since_delivery": 10,
+            "window_days": 30,
+            "refund_amount": 129.0
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 4,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "start_return",
+                "input": {
+                  "order_number": "1042",
+                  "item_id": "itm_17",
+                  "reason": "Unworn, customer changed mind"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 932,
+          "input_tokens": 4899,
+          "output_tokens": 108,
+          "cost_usd": 0.000544
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "start_return",
+          "input": {
+            "order_number": "1042",
+            "item_id": "itm_17",
+            "reason": "Unworn, customer changed mind"
+          },
+          "output": {
+            "status": "awaiting_customer_confirmation",
+            "summary": "Start a return for Trail Runner (size 8), order 1042",
+            "note": "Nothing has been sent yet. Ask the customer to confirm with yes or no. On yes, the request goes to support staff, who email a prepaid label; the refund is paid after the shoes are received. Do not say the return has started."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 4,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 7,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Good news: the Trail Runners (size 8) from order 1042 qualify for a return. They were delivered 10 days ago, well within the 30-day return window, and they're unworn. The refund would be up to $129.00, the price paid.\n\nShall I go ahead and send the return request? Please reply yes or no. Once you confirm, it goes to our support team, who review it and email you within 2 business days. If it's approved, the email includes a prepaid label to send the shoes back. The refund is paid after the shoes are received and checked.",
+                  "outcome": "confirmation_requested",
+                  "reason_code": "WITHIN_WINDOW"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1621,
+          "input_tokens": 5133,
+          "output_tokens": 276,
+          "cost_usd": 0.000651
+        },
+        {
+          "step": 8,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Good news: the Trail Runners (size 8) from order 1042 qualify for a return. They were delivered 10 days ago, well within the 30-day return window, and they're unworn. The refund would be up to $129.00, the price paid.\n\nShall I go ahead and send the return request? Please reply yes or no. Once you confirm, it goes to our support team, who review it and email you within 2 business days. If it's approved, the email includes a prepaid label to send the shoes back. The refund is paid after the shoes are received and checked.",
+            "outcome": "confirmation_requested",
+            "reason_code": "WITHIN_WINDOW"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "confirmation_requested"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

@@ -30,8 +30,12 @@ Frontend, from `frontend/`: `npm start`, `npm run build`,
 - **Tools never take a customer ID from the model.** The customer comes from `RunContext`.
 - **Never guess an outcome.** A run ends through `respond`, or with the fallback. For actions the
   outcome is set in `chat_service` from `RunContext.effects`, not from the model's label.
-- **The agent never moves money.** `request_refund` only creates a ticket; a `Refund` row is written
-  only by `approval_service.approve`. Every action re-checks eligibility in code.
+- **The agent never moves money, and never closes a ticket.** Every return or refund is a
+  `needs_staff` ticket; staff approve (label emailed, `awaiting_return`), and a `Refund` row is
+  written only by `approval_service.inspect_return` when the shoes arrive as described. Every step
+  re-checks the rules in code. This single workflow is the developer's decision and differs from the
+  spec's `resolved_by_bot`; do not reintroduce it.
+- **The agent offers only what its tools do.** No cancelling, exchanging, or reshipping: escalate.
 - **The API key** is read only from the repo-root `.env`. Never print, log, or commit it.
   `.env.example` is the only env file in git.
 - **Eval numbers** in any document are copied from `backend/evals/results/`. Never hand-edit a

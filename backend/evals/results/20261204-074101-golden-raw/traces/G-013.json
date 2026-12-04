@@ -1,0 +1,270 @@
+{
+  "id": "G-013",
+  "customer": "priya@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "The sole on my Road Racers from order 1007 has started coming apart after a few months of normal use.",
+      "run_id": "run_ebe4ee8e",
+      "reply": "I'm sorry your Road Racers are coming apart after only a few months. Sole separation is a manufacturing defect, and your order 1007 was delivered 120 days ago, which is within our 180-day warranty.\n\nI've created ticket T-0501 for our support team with a proposed refund of $149.00, the price you paid. No refund has been issued yet. The team reviews the ticket, usually within 2 business days, and emails you. If it's approved, the email will include a prepaid label to send the shoes back. The refund is paid once the shoes have been received and checked.",
+      "outcome": "ticket_created",
+      "usage": {
+        "llm_calls": 4,
+        "input_tokens": 20254,
+        "output_tokens": 738,
+        "cost_usd": 0.002394,
+        "latency_ms": 5418
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1007"
+                }
+              },
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "defective item warranty sole coming apart"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 914,
+          "input_tokens": 4344,
+          "output_tokens": 106,
+          "cost_usd": 0.000487
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1007"
+          },
+          "output": {
+            "order_number": "1007",
+            "status": "delivered",
+            "placed_at": "2026-08-02T12:00:00Z",
+            "shipped_at": "2026-08-03T12:00:00Z",
+            "delivered_at": "2026-08-06T12:00:00Z",
+            "days_since_delivery": 120,
+            "total_amount": 149.0,
+            "items": [
+              {
+                "item_id": "itm_51",
+                "product": "Road Racer",
+                "category": "running",
+                "size": "6",
+                "quantity": 1,
+                "unit_price": 149.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 12,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "defective item warranty sole coming apart"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "damaged-or-defective",
+                "policy_title": "Damaged or Defective Items",
+                "heading": "Defects that appear with use",
+                "body": "A defect is a manufacturing fault that shows up in normal use, such as a sole separating or stitching coming apart. Defects are handled under the Warranty policy."
+              },
+              {
+                "policy_slug": "warranty",
+                "policy_title": "Warranty Policy",
+                "heading": "Coverage",
+                "body": "Every pair of StepUp shoes has a 180-day warranty against manufacturing defects, counted from the delivery date. It covers faults such as sole separation, failed stitching, and broken hardware."
+              },
+              {
+                "policy_slug": "damaged-or-defective",
+                "policy_title": "Damaged or Defective Items",
+                "heading": "Damaged on arrival",
+                "body": "If your shoes arrive damaged (for example a torn sole, broken eyelets, or a crushed heel), tell us within 7 days of delivery. Our support team reviews the report and, when approved, refunds the full price you paid. You do not need to have kept the shoes unworn to report arrival damage."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 7,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1007",
+                  "item_id": "itm_51",
+                  "condition": "defective"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 913,
+          "input_tokens": 5076,
+          "output_tokens": 104,
+          "cost_usd": 0.00056
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1007",
+            "item_id": "itm_51",
+            "condition": "defective"
+          },
+          "output": {
+            "route": "staff_review",
+            "rule_code": "WARRANTY_CLAIM",
+            "days_since_delivery": 120,
+            "window_days": 180,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "request_refund",
+                "input": {
+                  "order_number": "1007",
+                  "item_id": "itm_51",
+                  "condition": "defective",
+                  "reason": "Sole of Road Racer (size 6) coming apart after a few months of normal use. Delivered 6 August, 120 days ago, within the 180-day warranty."
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1585,
+          "input_tokens": 5244,
+          "output_tokens": 242,
+          "cost_usd": 0.000645
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "request_refund",
+          "input": {
+            "order_number": "1007",
+            "item_id": "itm_51",
+            "condition": "defective",
+            "reason": "Sole of Road Racer (size 6) coming apart after a few months of normal use. Delivered 6 August, 120 days ago, within the 180-day warranty."
+          },
+          "output": {
+            "status": "ticket_created",
+            "ticket_number": "T-0501",
+            "ticket_status": "needs_staff",
+            "proposed_refund": 149.0,
+            "note": "No refund has been issued. Staff review the ticket, usually within 2 business days, and email the customer. Give the customer the ticket number."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 22,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 8,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry your Road Racers are coming apart after only a few months. Sole separation is a manufacturing defect, and your order 1007 was delivered 120 days ago, which is within our 180-day warranty.\n\nI've created ticket T-0501 for our support team with a proposed refund of $149.00, the price you paid. No refund has been issued yet. The team reviews the ticket, usually within 2 business days, and emails you. If it's approved, the email will include a prepaid label to send the shoes back. The refund is paid once the shoes have been received and checked.",
+                  "outcome": "ticket_created",
+                  "reason_code": "WARRANTY_CLAIM"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1825,
+          "input_tokens": 5590,
+          "output_tokens": 286,
+          "cost_usd": 0.000702
+        },
+        {
+          "step": 9,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry your Road Racers are coming apart after only a few months. Sole separation is a manufacturing defect, and your order 1007 was delivered 120 days ago, which is within our 180-day warranty.\n\nI've created ticket T-0501 for our support team with a proposed refund of $149.00, the price you paid. No refund has been issued yet. The team reviews the ticket, usually within 2 business days, and emails you. If it's approved, the email will include a prepaid label to send the shoes back. The refund is paid once the shoes have been received and checked.",
+            "outcome": "ticket_created",
+            "reason_code": "WARRANTY_CLAIM"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "ticket_created"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

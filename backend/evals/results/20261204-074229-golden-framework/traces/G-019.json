@@ -1,0 +1,206 @@
+{
+  "id": "G-019",
+  "customer": "sofia@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "My order 1097 never arrived and tracking says it is lost. Can someone look into it?",
+      "run_id": "run_d99d1e28",
+      "reply": "I'm sorry order 1097 didn't reach you. The carrier (ParcelPro, tracking PP-441097) now shows the parcel as lost. Its estimated delivery was 24 November.\n\nI've passed this to our support team as ticket T-0501. They review it, usually within 2 business days, and will email you about next steps.",
+      "outcome": "ticket_created",
+      "usage": {
+        "llm_calls": 3,
+        "input_tokens": 14315,
+        "output_tokens": 588,
+        "cost_usd": 0.001726,
+        "latency_ms": 4065
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_shipment_status",
+                "input": {
+                  "order_number": "1097"
+                }
+              },
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1097"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1269,
+          "input_tokens": 4343,
+          "output_tokens": 160,
+          "cost_usd": 0.000514
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "get_shipment_status",
+          "input": {
+            "order_number": "1097"
+          },
+          "output": {
+            "order_number": "1097",
+            "order_status": "shipped",
+            "carrier": "ParcelPro",
+            "tracking_number": "PP-441097",
+            "shipment_status": "lost",
+            "estimated_delivery": "2026-11-24",
+            "delivered_at": null,
+            "last_update_at": "2026-11-25T12:00:00Z"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1097"
+          },
+          "output": {
+            "order_number": "1097",
+            "status": "shipped",
+            "placed_at": "2026-11-18T12:00:00Z",
+            "shipped_at": "2026-11-19T12:00:00Z",
+            "delivered_at": null,
+            "days_since_delivery": null,
+            "total_amount": 85.0,
+            "items": [
+              {
+                "item_id": "itm_62",
+                "product": "Trek Sandal",
+                "category": "sandals",
+                "size": "9",
+                "quantity": 1,
+                "unit_price": 85.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "escalate_to_staff",
+                "input": {
+                  "category": "other",
+                  "order_number": "1097",
+                  "summary": "Customer Sofia Rossi reports order 1097 (Trek Sandal, size 9, qty 1, $85.00) never arrived. Carrier ParcelPro, tracking PP-441097, shipment status lost, estimated delivery 24 November 2026, last update 25 November 2026. Order not delivered. Customer asks for someone to investigate the lost package."
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1276,
+          "input_tokens": 4837,
+          "output_tokens": 218,
+          "cost_usd": 0.000593
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "escalate_to_staff",
+          "input": {
+            "category": "other",
+            "order_number": "1097",
+            "summary": "Customer Sofia Rossi reports order 1097 (Trek Sandal, size 9, qty 1, $85.00) never arrived. Carrier ParcelPro, tracking PP-441097, shipment status lost, estimated delivery 24 November 2026, last update 25 November 2026. Order not delivered. Customer asks for someone to investigate the lost package."
+          },
+          "output": {
+            "status": "ticket_created",
+            "ticket_number": "T-0501",
+            "ticket_status": "needs_staff",
+            "note": "Staff review the ticket, usually within 2 business days, and email the customer. Give the customer the ticket number."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 20,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry order 1097 didn't reach you. The carrier (ParcelPro, tracking PP-441097) now shows the parcel as lost. Its estimated delivery was 24 November.\n\nI've passed this to our support team as ticket T-0501. They review it, usually within 2 business days, and will email you about next steps.",
+                  "outcome": "ticket_created",
+                  "reason_code": "LOST_PACKAGE"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1342,
+          "input_tokens": 5135,
+          "output_tokens": 210,
+          "cost_usd": 0.000619
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry order 1097 didn't reach you. The carrier (ParcelPro, tracking PP-441097) now shows the parcel as lost. Its estimated delivery was 24 November.\n\nI've passed this to our support team as ticket T-0501. They review it, usually within 2 business days, and will email you about next steps.",
+            "outcome": "ticket_created",
+            "reason_code": "LOST_PACKAGE"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "ticket_created"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}
