@@ -136,7 +136,7 @@ def test_eligible_return_is_staged_not_started(client, db):
     assert restored["pending_action"]["id"] == reply["pending_action"]["id"]
 
 
-def test_yes_executes_the_return_without_a_model_call(client, db, scripted):
+def test_yes_sends_the_request_to_staff_without_a_model_call(client, db, scripted):
     sid = session(client)
     chat(client, sid, "I want to return order 1042, unworn")
     calls_before = len(scripted.requests)
@@ -147,24 +147,21 @@ def test_yes_executes_the_return_without_a_model_call(client, db, scripted):
         "ticket_created",
         None,
     )
-    assert reply["ticket"] == {"ticket_number": "T-0501", "type": "return", "status": "resolved_by_bot"}
-    assert "T-0501" in reply["reply"] and reply["pending_action"] is None
+    assert reply["ticket"] == {"ticket_number": "T-0501", "type": "return", "status": "needs_staff"}
+    assert (
+        "T-0501" in reply["reply"] and "2 business days" in reply["reply"] and reply["pending_action"] is None
+    )
     assert reply["usage"]["llm_calls"] == 0
 
     ticket = db.scalar(select(Ticket))
-    assert (ticket.status, ticket.type, ticket.resolved_by) == ("resolved_by_bot", "return", "bot")
-    returned = db.scalar(select(ReturnRecord))
-    assert (returned.order_item_id, returned.status, returned.label_code) == (
-        "itm_17",
-        "label_sent",
-        "RL-1042-17",
-    )
-    assert db.get(OrderItem, "itm_17").return_status == "return_started"
-    email = db.scalar(select(OutboundMessage))
-    assert "RL-1042-17" in email.body and email.customer_id == "cus_maya"
-    assert count(db, Refund) == 0  # the refund is paid only after the warehouse checks the shoes
+    assert (ticket.status, ticket.type, ticket.resolved_by) == ("needs_staff", "return", None)
+    assert ticket.proposed_action == {"action": "refund", "amount": 129.0}
+    assert "Maya" in ticket.draft_reply and "$129.00" in ticket.draft_reply
+    # Nothing has happened yet: no label, no email, no refund, and the item is untouched.
+    assert (count(db, ReturnRecord), count(db, OutboundMessage), count(db, Refund)) == (0, 0, 0)
+    assert db.get(OrderItem, "itm_17").return_status == "none"
     assert db.scalar(select(PendingAction)).status == "confirmed"
-    assert [e.event for e in ticket.events] == ["created", "return_started", "reply_sent"]
+    assert [e.event for e in ticket.events] == ["created"]
 
 
 def test_no_cancels_and_nothing_is_created(client, db, scripted):
@@ -184,7 +181,7 @@ def test_double_confirm_does_nothing_the_second_time(client, db, scripted):
     chat(client, sid, "yes")
     again = chat(client, sid, "yes", scripted, [[respond("answered", "Your return is already under way.")]])
     assert again["ticket"] is None and again["outcome"] == "answered"
-    assert (count(db, ReturnRecord), count(db, Ticket), count(db, OutboundMessage)) == (1, 1, 1)
+    assert (count(db, ReturnRecord), count(db, Ticket), count(db, OutboundMessage)) == (0, 1, 0)
 
 
 def test_expired_action_is_not_executed(client, db, scripted, clock):
@@ -336,133 +333,13 @@ def test_no_ticket_for_plain_answers(client, db, scripted):
     assert reply["ticket"] is None and count(db, Ticket) == 0
 
 
-# --- staff: list, detail, approve, reject ------------------------------------------------------
+# --- staff: review, then the shoes, then the money ---------------------------------------------------
 
 
 @pytest.fixture
 def damage_ticket(client, scripted) -> str:
     sid = session(client, "cus_lina")
     return chat(client, sid, "torn sole, order 1101", scripted, DAMAGE_SCRIPT)["ticket"]["ticket_number"]
-
-
-def test_ticket_list_and_status_filter(client, damage_ticket):
-    listed = data(client.get(f"{API}/staff/tickets?status=needs_staff"))["tickets"]
-    assert [(t["ticket_number"], t["customer"]["name"], t["order_number"]) for t in listed] == [
-        ("T-0501", "Lina Haddad", "1101")
-    ]
-    assert data(client.get(f"{API}/staff/tickets?status=approved"))["tickets"] == []
-    assert len(data(client.get(f"{API}/staff/tickets"))["tickets"]) == 1
-
-
-def test_ticket_detail_has_what_staff_need(client, damage_ticket):
-    detail = data(client.get(f"{API}/staff/tickets/{damage_ticket}"))
-    assert detail["proposed_action"] == {"action": "refund", "amount": 220.0}
-    assert detail["order"]["item"]["price_paid"] == 220.0 and detail["order"]["days_since_delivery"] == 2
-    assert detail["draft_reply"] and "Sole torn on arrival." in detail["summary"]
-    assert [m["role"] for m in detail["conversation"]] == ["customer", "assistant"]
-    assert [e["event"] for e in detail["events"]] == ["created"]
-    assert detail["refunds"] == []
-
-
-def test_approve_issues_the_refund_once_and_sends_the_reply(client, db, damage_ticket):
-    approved = data(client.post(f"{API}/staff/tickets/{damage_ticket}/approve", json={"staff_name": "Asha"}))
-    assert (approved["status"], approved["resolved_by"]) == ("approved", "Asha")
-    assert approved["refunds"] == [
-        {"amount": 220.0, "approved_by": "Asha", "created_at": approved["resolved_at"]}
-    ]
-    assert approved["final_reply"] == approved["draft_reply"]
-    assert [e["event"] for e in approved["events"]] == ["created", "refund_issued", "approved", "reply_sent"]
-    assert db.get(OrderItem, "itm_21").return_status == "refunded"
-    assert db.scalar(select(OutboundMessage)).body == approved["final_reply"]
-
-    error(
-        client.post(f"{API}/staff/tickets/{damage_ticket}/approve", json={"staff_name": "Asha"}),
-        409,
-        "TICKET_ALREADY_RESOLVED",
-    )
-    error(
-        client.post(f"{API}/staff/tickets/{damage_ticket}/reject", json={"staff_name": "A", "note": "n", "final_reply": "r"}),
-        409, "TICKET_ALREADY_RESOLVED",
-    )  # fmt: skip
-    assert count(db, Refund) == 1
-
-
-def test_approve_with_an_edited_reply_logs_the_edit(client, damage_ticket):
-    body = {"staff_name": "Asha", "final_reply": "Refund approved, thank you for the photos."}
-    approved = data(client.post(f"{API}/staff/tickets/{damage_ticket}/approve", json=body))
-    assert approved["final_reply"] == body["final_reply"]
-    assert "reply_edited" in [e["event"] for e in approved["events"]]
-    assert approved["outbound_messages"][0]["body"] == body["final_reply"]
-
-
-def test_reject_records_the_note_and_refunds_nothing(client, db, damage_ticket):
-    body = {
-        "staff_name": "Asha",
-        "note": "Photos show wear, not transit damage.",
-        "final_reply": "We can't approve this.",
-    }
-    rejected = data(client.post(f"{API}/staff/tickets/{damage_ticket}/reject", json=body))
-    assert (rejected["status"], rejected["resolution_note"]) == ("rejected", body["note"])
-    assert [e["event"] for e in rejected["events"]] == ["created", "rejected", "reply_sent"]
-    assert count(db, Refund) == 0 and db.get(OrderItem, "itm_21").return_status == "none"
-    assert db.scalar(select(OutboundMessage)).body == "We can't approve this."
-
-
-def test_approval_rechecks_the_rules_before_paying(client, db, damage_ticket):
-    ticket = db.scalar(select(Ticket))
-    ticket.proposed_action = {"action": "refund", "amount": 999.0}  # tampered after creation
-    db.commit()
-    error(
-        client.post(f"{API}/staff/tickets/{damage_ticket}/approve", json={"staff_name": "Asha"}),
-        409,
-        "RULE_CHECK_FAILED",
-    )
-    assert count(db, Refund) == 0
-
-    ticket.proposed_action = {"action": "refund", "amount": 220.0}
-    db.get(OrderItem, "itm_21").return_status = "refunded"  # already refunded some other way
-    db.commit()
-    error(
-        client.post(f"{API}/staff/tickets/{damage_ticket}/approve", json={"staff_name": "Asha"}),
-        409,
-        "RULE_CHECK_FAILED",
-    )
-    assert count(db, Refund) == 0
-    db.expire_all()
-    assert db.scalar(select(Ticket)).status == "needs_staff"
-
-
-def test_staff_errors(client):
-    error(client.get(f"{API}/staff/tickets/T-9999"), 404, "TICKET_NOT_FOUND")
-    error(
-        client.post(f"{API}/staff/tickets/T-9999/approve", json={"staff_name": "Asha"}),
-        404,
-        "TICKET_NOT_FOUND",
-    )
-    error(client.post(f"{API}/staff/tickets/T-9999/approve", json={}), 422, "VALIDATION_ERROR")
-    error(
-        client.post(f"{API}/staff/tickets/T-9999/reject", json={"staff_name": "Asha"}),
-        422,
-        "VALIDATION_ERROR",
-    )
-
-
-def test_bot_resolved_return_ticket_cannot_be_approved_again(client, db):
-    sid = session(client)
-    chat(client, sid, "I want to return order 1042, unworn")
-    chat(client, sid, "yes")
-    error(
-        client.post(f"{API}/staff/tickets/T-0501/approve", json={"staff_name": "Asha"}),
-        409,
-        "TICKET_ALREADY_RESOLVED",
-    )
-    assert (
-        data(client.get(f"{API}/staff/tickets?status=resolved_by_bot"))["tickets"][0]["ticket_number"]
-        == "T-0501"
-    )
-
-
-# --- returns: warehouse inspection decides the refund -----------------------------------------------
 
 
 @pytest.fixture
@@ -472,6 +349,10 @@ def return_ticket(client) -> str:
     return chat(client, sid, "yes")["ticket"]["ticket_number"]
 
 
+def approve(client, ticket: str, **extra):
+    return client.post(f"{API}/staff/tickets/{ticket}/approve", json={"staff_name": "Asha", **extra})
+
+
 def inspect(client, ticket: str, result: str, note: str | None = None):
     body = {"staff_name": "Asha", "result": result}
     if note is not None:
@@ -479,41 +360,130 @@ def inspect(client, ticket: str, result: str, note: str | None = None):
     return client.post(f"{API}/staff/tickets/{ticket}/inspect-return", json=body)
 
 
-def test_started_return_waits_for_inspection_with_no_refund(client, db, return_ticket):
-    waiting = data(client.get(f"{API}/staff/tickets?status=awaiting_return"))["tickets"]
-    assert [(t["ticket_number"], t["return_status"], t["status"]) for t in waiting] == [
-        ("T-0501", "label_sent", "resolved_by_bot")
+def test_ticket_list_and_status_filter(client, damage_ticket):
+    listed = data(client.get(f"{API}/staff/tickets?status=needs_staff"))["tickets"]
+    assert [(t["ticket_number"], t["customer"]["name"], t["order_number"]) for t in listed] == [
+        ("T-0501", "Lina Haddad", "1101")
     ]
-    assert count(db, Refund) == 0
-    assert data(client.get(f"{API}/staff/tickets?status=needs_staff"))["tickets"] == []
-
-
-def test_received_ok_pays_the_price_paid_once(client, db, return_ticket):
-    detail = data(inspect(client, return_ticket, "received_ok"))
-    assert detail["returns"][0]["status"] == "received"
-    assert [(r["amount"], r["approved_by"]) for r in detail["refunds"]] == [(129.0, "Asha")]
-    assert [e["event"] for e in detail["events"]][-3:] == ["return_inspected", "refund_issued", "reply_sent"]
-    assert "$129.00" in detail["final_reply"]
-    assert db.get(OrderItem, "itm_17").return_status == "refunded"
-    assert count(db, OutboundMessage) == 2  # the label, then the refund notice
     assert data(client.get(f"{API}/staff/tickets?status=awaiting_return"))["tickets"] == []
+    assert len(data(client.get(f"{API}/staff/tickets"))["tickets"]) == 1
 
-    error(inspect(client, return_ticket, "received_ok"), 409, "RETURN_ALREADY_INSPECTED")
+
+def test_ticket_detail_has_what_staff_need(client, damage_ticket):
+    detail = data(client.get(f"{API}/staff/tickets/{damage_ticket}"))
+    assert detail["proposed_action"] == {"action": "refund", "amount": 220.0}
+    assert detail["order"]["item"]["price_paid"] == 220.0 and detail["order"]["days_since_delivery"] == 2
+    assert "prepaid label" in detail["draft_reply"] and "Sole torn on arrival." in detail["summary"]
+    assert [m["role"] for m in detail["conversation"]] == ["customer", "assistant"]
+    assert [e["event"] for e in detail["events"]] == ["created"]
+    assert detail["refunds"] == [] and detail["returns"] == []
+
+
+def test_no_ticket_is_ever_resolved_by_the_bot(client, db, return_ticket, damage_ticket):
+    statuses = {t.ticket_number: t.status for t in db.scalars(select(Ticket))}
+    assert statuses == {"T-0501": "needs_staff", "T-0502": "needs_staff"}
+    assert data(client.get(f"{API}/staff/tickets?status=resolved_by_bot"))["tickets"] == []
+
+
+@pytest.mark.parametrize("which", ["return", "damage"])
+def test_approve_sends_a_label_and_pays_nothing_yet(client, db, return_ticket, damage_ticket, which):
+    ticket, item_id, label = {
+        "return": (return_ticket, "itm_17", "RL-1042-17"),
+        "damage": (damage_ticket, "itm_21", "RL-1101-21"),
+    }[which]
+    approved = data(approve(client, ticket))
+    assert (approved["status"], approved["resolved_by"], approved["resolved_at"]) == (
+        "awaiting_return",
+        "Asha",
+        None,
+    )
+    assert approved["returns"] == [
+        {"label_code": label, "status": "label_sent", "reason": approved["returns"][0]["reason"]}
+    ]
+    assert approved["refunds"] == [] and count(db, Refund) == 0
+    assert [e["event"] for e in approved["events"]] == ["created", "approved", "label_sent", "reply_sent"]
+    assert label in approved["final_reply"] and approved["final_reply"].startswith(approved["draft_reply"])
+    assert db.get(OrderItem, item_id).return_status == "return_started"
+    assert label in db.scalar(select(OutboundMessage)).body
+
+    error(approve(client, ticket), 409, "TICKET_ALREADY_RESOLVED")
+    listed = data(client.get(f"{API}/staff/tickets?status=awaiting_return"))["tickets"]
+    assert [(t["ticket_number"], t["return_status"]) for t in listed] == [(ticket, "label_sent")]
+
+
+def test_approve_with_an_edited_reply_logs_the_edit(client, damage_ticket):
+    approved = data(approve(client, damage_ticket, final_reply="Approved, thank you for the photos."))
+    assert approved["final_reply"].startswith("Approved, thank you for the photos.")
+    assert "RL-1101-21" in approved["final_reply"]  # code always adds the label
+    assert "reply_edited" in [e["event"] for e in approved["events"]]
+
+
+def test_reject_at_review_records_the_note_and_sends_nothing_back(client, db, damage_ticket):
+    body = {
+        "staff_name": "Asha",
+        "note": "Photos show wear, not transit damage.",
+        "final_reply": "We can't approve this.",
+    }
+    rejected = data(client.post(f"{API}/staff/tickets/{damage_ticket}/reject", json=body))
+    assert (rejected["status"], rejected["resolution_note"]) == ("rejected", body["note"])
+    assert [e["event"] for e in rejected["events"]] == ["created", "rejected", "reply_sent"]
+    assert (count(db, Refund), count(db, ReturnRecord)) == (0, 0)
+    assert db.get(OrderItem, "itm_21").return_status == "none"
+    assert db.scalar(select(OutboundMessage)).body == "We can't approve this."
+    error(approve(client, damage_ticket), 409, "TICKET_ALREADY_RESOLVED")
+    error(inspect(client, damage_ticket, "received_ok"), 409, "NOT_AWAITING_RETURN")
+
+
+def test_approval_rechecks_the_rules(client, db, damage_ticket):
+    ticket = db.scalar(select(Ticket))
+    ticket.proposed_action = {"action": "refund", "amount": 999.0}  # tampered after creation
+    db.commit()
+    error(approve(client, damage_ticket), 409, "RULE_CHECK_FAILED")
+
+    ticket.proposed_action = {"action": "refund", "amount": 220.0}
+    db.get(OrderItem, "itm_21").return_status = "refunded"  # already refunded some other way
+    db.commit()
+    error(approve(client, damage_ticket), 409, "RULE_CHECK_FAILED")
+    db.expire_all()
+    assert db.scalar(select(Ticket)).status == "needs_staff"
+    assert (count(db, Refund), count(db, ReturnRecord)) == (0, 0)
+
+
+def test_money_cannot_be_paid_before_approval(client, db, return_ticket):
+    error(inspect(client, return_ticket, "received_ok"), 409, "NOT_AWAITING_RETURN")
+    assert count(db, Refund) == 0
+
+
+@pytest.mark.parametrize(("which", "amount"), [("return", 129.0), ("damage", 220.0)])
+def test_shoes_received_as_described_pays_the_refund_once(
+    client, db, return_ticket, damage_ticket, which, amount
+):
+    ticket, item_id = {"return": (return_ticket, "itm_17"), "damage": (damage_ticket, "itm_21")}[which]
+    approve(client, ticket)
+    detail = data(inspect(client, ticket, "received_ok"))
+    assert (detail["status"], detail["returns"][0]["status"]) == ("refunded", "received")
+    assert [(r["amount"], r["approved_by"]) for r in detail["refunds"]] == [(amount, "Asha")]
+    assert [e["event"] for e in detail["events"]][-3:] == ["return_inspected", "refund_issued", "reply_sent"]
+    assert f"${amount:.2f}" in detail["final_reply"] and detail["resolved_at"]
+    assert db.get(OrderItem, item_id).return_status == "refunded"
+    assert count(db, OutboundMessage) == 2  # the label, then the refund confirmation
+
+    error(inspect(client, ticket, "received_ok"), 409, "NOT_AWAITING_RETURN")
     assert count(db, Refund) == 1
 
 
-def test_received_not_ok_declines_without_a_refund_and_blocks_a_second_return(
-    client, db, return_ticket, scripted
-):
+def test_shoes_not_as_described_declines_and_blocks_a_second_return(client, db, return_ticket, scripted):
+    approve(client, return_ticket)
     error(inspect(client, return_ticket, "received_not_ok"), 422, "VALIDATION_ERROR")  # a note is required
     detail = data(inspect(client, return_ticket, "received_not_ok", "Soles are scuffed from outdoor wear."))
-    assert detail["returns"][0]["status"] == "declined"
+    assert (detail["status"], detail["returns"][0]["status"]) == ("rejected", "declined")
     assert detail["refunds"] == [] and count(db, Refund) == 0
-    assert detail["resolution_note"] == "Soles are scuffed from outdoor wear."
-    assert "scuffed" in detail["final_reply"]
+    assert (
+        detail["resolution_note"] == "Soles are scuffed from outdoor wear."
+        and "scuffed" in detail["final_reply"]
+    )
     assert db.get(OrderItem, "itm_17").return_status == "return_declined"
 
-    # The customer cannot simply start the same return again.
     sid = session(client)
     script = [[call("start_return", order_number="1042", item_id="itm_17", reason="try again")],
               [respond("answered", "That item can't be returned again.")]]  # fmt: skip
@@ -523,21 +493,36 @@ def test_received_not_ok_declines_without_a_refund_and_blocks_a_second_return(
     assert step["error"] == "NOT_ELIGIBLE_FOR_RETURN" and "ALREADY_RETURNED" in step["output"]["hint"]
 
 
-def test_not_received_closes_the_return_and_frees_the_item(client, db, return_ticket):
+def test_shoes_never_received_closes_the_ticket_and_frees_the_item(client, db, return_ticket):
+    approve(client, return_ticket)
     detail = data(inspect(client, return_ticket, "not_received"))
-    assert detail["returns"][0]["status"] == "not_received"
-    assert count(db, Refund) == 0
+    assert (detail["status"], detail["returns"][0]["status"]) == ("closed", "not_received")
+    assert count(db, Refund) == 0 and "no refund was paid" in detail["final_reply"]
     assert db.get(OrderItem, "itm_17").return_status == "none"
-    assert "no refund was paid" in detail["final_reply"]
 
 
-def test_inspection_only_applies_to_returns(client, damage_ticket):
-    error(inspect(client, damage_ticket, "received_ok"), 409, "NOT_A_RETURN")
+def test_escalation_ticket_is_approved_with_a_reply_and_has_nothing_to_inspect(client, db, scripted):
+    sid = session(client, "cus_sofia")
+    script = [[call("escalate_to_staff", category="other", order_number="1097",
+                    summary="Order 1097 is marked lost by the carrier; customer wants it traced.")],
+              [respond("ticket_created", "Passed to our team. Reference T-0501.")]]  # fmt: skip
+    chat(client, sid, "my parcel is lost", scripted, script)
+    approved = data(approve(client, "T-0501", final_reply="We have opened a trace with the carrier."))
+    assert (approved["status"], approved["returns"], approved["refunds"]) == ("approved", [], [])
+    assert [e["event"] for e in approved["events"]] == ["created", "reply_edited", "approved", "reply_sent"]
+    assert approved["resolved_at"]
+    error(inspect(client, "T-0501", "received_ok"), 409, "NOT_AWAITING_RETURN")
+
+
+def test_staff_errors(client):
+    error(client.get(f"{API}/staff/tickets/T-9999"), 404, "TICKET_NOT_FOUND")
+    error(approve(client, "T-9999"), 404, "TICKET_NOT_FOUND")
     error(inspect(client, "T-9999", "received_ok"), 404, "TICKET_NOT_FOUND")
+    error(client.post(f"{API}/staff/tickets/T-9999/approve", json={}), 422, "VALIDATION_ERROR")
     error(
-        client.post(
-            f"{API}/staff/tickets/{damage_ticket}/inspect-return", json={"staff_name": "A", "result": "maybe"}
-        ),
+        client.post(f"{API}/staff/tickets/T-9999/reject", json={"staff_name": "Asha"}),
         422,
         "VALIDATION_ERROR",
     )
+    bad = {"staff_name": "A", "result": "maybe"}
+    error(client.post(f"{API}/staff/tickets/T-9999/inspect-return", json=bad), 422, "VALIDATION_ERROR")

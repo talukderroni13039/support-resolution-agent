@@ -20,7 +20,7 @@ from src.domains.orders import repositories as order_repositories
 from src.domains.orders.models import Order, OrderItem
 from src.domains.orders.services import order_service
 from src.domains.orders.services.eligibility_service import EligibilityLimits, EligibilityResult
-from src.domains.tickets.models import PendingAction, ReturnRecord, Ticket
+from src.domains.tickets.models import PendingAction, Ticket
 from src.domains.tickets.services import ticket_service
 
 STAFF_REVIEW_BUSINESS_DAYS = 2
@@ -151,7 +151,8 @@ def cancel_pending(db: Session, action: PendingAction) -> None:
 
 
 def confirm_return(db: Session, clock: Clock, settings: Settings, action: PendingAction) -> Ticket:
-    """The customer confirmed: create the return, the label email, and a ticket resolved by the bot."""
+    """The customer confirmed: send the return request to staff as a ticket. Nothing else happens yet:
+    staff approve it (label emailed), and the refund is paid only after the shoes are received."""
     conversation = db.get(Conversation, action.conversation_id)
     args = action.input
     order, item = _load_item(db, conversation.customer_id, args["order_number"], args["item_id"])
@@ -165,50 +166,29 @@ def confirm_return(db: Session, clock: Clock, settings: Settings, action: Pendin
         raise ActionError(
             "NOT_ELIGIBLE_FOR_RETURN", f"The item is no longer eligible (rule {result.rule_code})."
         )
+    action.status = "confirmed"
+    existing = ticket_service.find_open_ticket_for_item(db, item.id)
+    if existing:
+        db.commit()
+        return existing
 
-    label_code = f"RL-{order.order_number}-{item.id.split('_')[-1]}"
+    customer = order_repositories.get_customer(db, conversation.customer_id)
+    price_paid = float(item.unit_price * item.quantity)
     ticket = ticket_service.create_ticket(
         db,
         clock,
         customer_id=conversation.customer_id,
         conversation_id=conversation.id,
         type="return",
-        status="resolved_by_bot",
-        summary=f"Self-service return started for {describe_item(item, order)}. Reason: {args['reason']}. "
-        f"Delivered {result.days_since_delivery} days ago, inside the {result.window_days}-day window.",
+        status="needs_staff",
+        summary=f"Return request for {describe_item(item, order)}. Customer says the pair is unworn. "
+        f"Reason: {args['reason']}. Delivered {result.days_since_delivery} days ago, inside the "
+        f"{result.window_days}-day window (rule {result.rule_code}). Price paid ${price_paid:.2f}.",
         order_id=order.id,
         order_item_id=item.id,
-        proposed_action={"action": "return", "refund_on_receipt": result.refund_amount},
-        resolved_by="bot",
+        proposed_action={"action": "refund", "amount": round(price_paid, 2)},
+        draft_reply=approval_draft_reply(customer.name, item, order, price_paid, "return"),
     )
-    db.add(
-        ReturnRecord(
-            id=new_id("ret"),
-            order_item_id=item.id,
-            ticket_id=ticket.id,
-            reason=args["reason"],
-            label_code=label_code,
-            status="label_sent",
-            created_at=clock.now(),
-        )  # fmt: skip
-    )
-    item.return_status = "return_started"
-    ticket_service.send_message(
-        db,
-        conversation.customer_id,
-        ticket,
-        subject=f"Your return label for order {order.order_number} ({ticket.ticket_number})",
-        body=f"Here is your prepaid return label {label_code} for the {item.product.name} "
-        f"(size {item.size}). "
-        "Drop the parcel at any carrier location within 14 days. Your refund is paid after the warehouse "
-        "receives and checks the shoes.",
-        clock=clock,
-    )
-    ticket_service.add_event(db, ticket, "bot", "return_started", {"label_code": label_code}, clock)
-    ticket_service.add_event(
-        db, ticket, "system", "reply_sent", {"channel": "email", "kind": "return_label"}, clock
-    )
-    action.status = "confirmed"
     db.commit()
     return ticket
 
@@ -216,13 +196,19 @@ def confirm_return(db: Session, clock: Clock, settings: Settings, action: Pendin
 # --- request_refund and escalate_to_staff: tickets for staff, nothing is paid -------------------------
 
 
-def refund_draft_reply(customer_name: str, item: OrderItem, order: Order, amount: float) -> str:
+def approval_draft_reply(customer_name: str, item: OrderItem, order: Order, amount: float, kind: str) -> str:
+    """The reply staff send on approval. Code appends the label; the refund comes after the shoes."""
     first_name = customer_name.split()[0]
+    opening = (
+        f"we've approved your return of the {item.product.name} from order {order.order_number}."
+        if kind == "return"
+        else f"we're sorry about the {item.product.name} from order {order.order_number}, and we've "
+        "approved your claim."
+    )
     return (
-        f"Hi {first_name}, we've reviewed your report about the {item.product.name} from order "
-        f"{order.order_number} and approved a refund of ${amount:.2f}. It goes back to your original "
-        f"payment method and usually appears within {REFUND_PAYOUT_DAYS}. We'll also email a prepaid label "
-        "so you can send the pair back at no cost. We're sorry for the trouble."
+        f"Hi {first_name}, {opening} Please send the pair back with the prepaid label below within 14 "
+        f"days; it costs you nothing. Once we receive and check it, we refund ${amount:.2f} to your "
+        f"original payment method, which usually appears within {REFUND_PAYOUT_DAYS}."
     )
 
 
@@ -275,7 +261,7 @@ def request_refund(
         order_id=order.id,
         order_item_id=item.id,
         proposed_action={"action": "refund", "amount": round(amount, 2)},
-        draft_reply=refund_draft_reply(customer_name, item, order, amount),
+        draft_reply=approval_draft_reply(customer_name, item, order, amount, "claim"),
     )
     db.commit()
     return ticket, True

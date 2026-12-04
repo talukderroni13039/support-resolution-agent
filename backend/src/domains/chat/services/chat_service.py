@@ -131,13 +131,13 @@ def pending_to_dict(action: PendingAction | None) -> dict | None:
 NO_USAGE = {"llm_calls": 0, "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "latency_ms": 0}
 
 RETURN_STARTED = (
-    "Done. I've started your return and emailed you a prepaid return label. Drop the parcel at any "
-    "carrier location within 14 days; your refund is paid after the warehouse checks the shoes. "
+    "Done. I've sent your return request to our team. They review it within 2 business days and email "
+    "you a prepaid return label. Your refund is paid after we receive and check the shoes. "
     "Reference {ticket}."
 )
-RETURN_CANCELLED = "No problem, I haven't started the return. Is there anything else I can help with?"
+RETURN_CANCELLED = "No problem, I haven't sent the return request. Is there anything else I can help with?"
 RETURN_NO_LONGER_POSSIBLE = (
-    "Sorry, I couldn't start that return: the item is no longer eligible. Nothing has been changed."
+    "Sorry, I couldn't send that return request: the item is no longer eligible. Nothing has been changed."
 )
 
 

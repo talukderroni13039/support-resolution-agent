@@ -41,13 +41,22 @@ const DETAIL = {
   returns: [],
   events: [{ actor: 'bot', event: 'created', created_at: null }],
 };
-const APPROVED = {
+const WAITING = {
   ...DETAIL,
-  status: 'approved',
+  status: 'awaiting_return',
+  return_status: 'label_sent',
   resolved_by: 'Asha',
-  final_reply: DETAIL.draft_reply,
+  final_reply: DETAIL.draft_reply + ' Your prepaid return label: RL-1101-21.',
+  returns: [{ label_code: 'RL-1101-21', status: 'label_sent', reason: 'Sole torn on arrival.' }],
+  events: [...DETAIL.events, { actor: 'staff', event: 'approved', created_at: null }],
+};
+const REFUNDED = {
+  ...WAITING,
+  status: 'refunded',
+  return_status: 'received',
+  returns: [{ ...WAITING.returns[0], status: 'received' }],
   refunds: [{ amount: 220, approved_by: 'Asha' }],
-  events: [...DETAIL.events, { actor: 'staff', event: 'refund_issued', created_at: null }],
+  final_reply: 'A refund of $220.00 has been sent.',
 };
 
 describe('StaffComponent', () => {
@@ -91,7 +100,7 @@ describe('StaffComponent', () => {
     expect(row.textContent).toContain('T-0501');
     expect(row.textContent).toContain('Lina Haddad');
     expect(row.textContent).toContain('order 1101');
-    expect(row.textContent).toContain('Needs staff');
+    expect(row.textContent).toContain('Needs review');
   });
 
   it('shows an empty state when there are no tickets', () => {
@@ -101,8 +110,8 @@ describe('StaffComponent', () => {
 
   it('reloads when the status filter changes', () => {
     start();
-    fixture.componentInstance.setStatus('approved');
-    http.expectOne(`${API}/staff/tickets?status=approved`).flush(ok({ tickets: [] }));
+    fixture.componentInstance.setStatus('refunded');
+    http.expectOne(`${API}/staff/tickets?status=refunded`).flush(ok({ tickets: [] }));
     fixture.componentInstance.setStatus('');
     http.expectOne(`${API}/staff/tickets`).flush(ok({ tickets: [ROW] }));
     fixture.detectChanges();
@@ -128,23 +137,79 @@ describe('StaffComponent', () => {
     http.expectNone(`${API}/staff/tickets/T-0501/approve`);
   });
 
-  it('approves with an edited reply and shows the resolution', () => {
+  it('step 1: approve emails the label, pays nothing, and moves the ticket to waiting for shoes', () => {
     start();
     openTicket();
+    expect(query('approve')?.textContent).toContain('Approve and email label');
     fixture.componentInstance.staffName = 'Asha';
-    fixture.componentInstance.reply = 'Refund approved. Thank you for the photos.';
+    fixture.componentInstance.reply = 'Approved. Thank you for the photos.';
     fixture.componentInstance.approve();
 
     const request = http.expectOne(`${API}/staff/tickets/T-0501/approve`);
-    expect(request.request.body).toEqual({ staff_name: 'Asha', final_reply: 'Refund approved. Thank you for the photos.' });
-    request.flush(ok(APPROVED));
+    expect(request.request.body).toEqual({ staff_name: 'Asha', final_reply: 'Approved. Thank you for the photos.' });
+    request.flush(ok(WAITING));
     http.expectOne(`${API}/staff/tickets?status=needs_staff`).flush(ok({ tickets: [] }));
     fixture.detectChanges();
 
-    expect(query('resolution')?.textContent).toContain('Approved by Asha');
-    expect(query('resolution')?.textContent).toContain('refund of $220.00 recorded');
+    const detail = query('ticket-detail')!;
+    expect(detail.textContent).toContain('Waiting for shoes');
+    expect(detail.textContent).toContain('RL-1101-21');
+    expect(detail.textContent).toContain('No refund has been paid');
     expect(query('approve')).toBeNull();
+    expect(query('inspect-ok')?.textContent).toContain('refund $220.00');
     expect(localStorage.getItem('stepup.staffName')).toBe('Asha');
+  });
+
+  it('step 2: shoes received OK records the refund', () => {
+    start();
+    query<HTMLButtonElement>('ticket-row')!.click();
+    http.expectOne(`${API}/staff/tickets/T-0501`).flush(ok(WAITING));
+    fixture.detectChanges();
+
+    fixture.componentInstance.staffName = 'Asha';
+    fixture.componentInstance.inspect('received_ok');
+    const request = http.expectOne(`${API}/staff/tickets/T-0501/inspect-return`);
+    expect(request.request.body).toEqual({ staff_name: 'Asha', result: 'received_ok', note: null });
+    request.flush(ok(REFUNDED));
+    http.expectOne(`${API}/staff/tickets?status=needs_staff`).flush(ok({ tickets: [] }));
+    fixture.detectChanges();
+
+    expect(query('resolution')?.textContent).toContain('Refunded by Asha');
+    expect(query('resolution')?.textContent).toContain('refund of $220.00 recorded');
+    expect(query('inspect-ok')).toBeNull();
+  });
+
+  it('step 2: declining needs a note, and any result needs a name', () => {
+    start();
+    query<HTMLButtonElement>('ticket-row')!.click();
+    http.expectOne(`${API}/staff/tickets/T-0501`).flush(ok(WAITING));
+    fixture.detectChanges();
+
+    fixture.componentInstance.staffName = '';
+    fixture.componentInstance.inspect('received_ok'); // no name
+    fixture.componentInstance.staffName = 'Asha';
+    fixture.componentInstance.inspect('received_not_ok'); // no note
+    http.expectNone(`${API}/staff/tickets/T-0501/inspect-return`);
+
+    fixture.componentInstance.note = 'Soles are scuffed.';
+    fixture.componentInstance.inspect('received_not_ok');
+    const request = http.expectOne(`${API}/staff/tickets/T-0501/inspect-return`);
+    expect(request.request.body).toEqual({ staff_name: 'Asha', result: 'received_not_ok', note: 'Soles are scuffed.' });
+    request.flush(
+      ok({ ...WAITING, status: 'rejected', returns: [{ ...WAITING.returns[0], status: 'declined' }], resolution_note: 'Soles are scuffed.' }),
+    );
+    http.expectOne(`${API}/staff/tickets?status=needs_staff`).flush(ok({ tickets: [] }));
+    fixture.detectChanges();
+    expect(query('resolution')?.textContent).toContain('Rejected by Asha');
+    expect(query('ticket-detail')?.textContent).toContain('Soles are scuffed.');
+  });
+
+  it('lists tickets waiting for shoes through the filter', () => {
+    start();
+    fixture.componentInstance.setStatus('awaiting_return');
+    http.expectOne(`${API}/staff/tickets?status=awaiting_return`).flush(ok({ tickets: [{ ...ROW, status: 'awaiting_return' }] }));
+    fixture.detectChanges();
+    expect(query('ticket-row')?.textContent).toContain('Waiting for shoes');
   });
 
   it('rejects with a note and a reply', () => {
@@ -167,87 +232,6 @@ describe('StaffComponent', () => {
     expect(query('ticket-detail')?.textContent).toContain('Photos show wear.');
   });
 
-  describe('return inspection', () => {
-    const RETURN_ROW = { ...ROW, ticket_number: 'T-0502', type: 'return', status: 'resolved_by_bot', return_status: 'label_sent', proposed_action: null };
-    const RETURN_DETAIL = {
-      ...DETAIL,
-      ...RETURN_ROW,
-      draft_reply: null,
-      order: { ...DETAIL.order, item: { ...DETAIL.order.item, price_paid: 129, return_status: 'return_started' } },
-      returns: [{ label_code: 'RL-1042-17', status: 'label_sent', reason: 'Changed my mind' }],
-    };
-
-    function openReturn(): void {
-      start([RETURN_ROW]);
-      query<HTMLButtonElement>('ticket-row')!.click();
-      http.expectOne(`${API}/staff/tickets/T-0502`).flush(ok(RETURN_DETAIL));
-      fixture.detectChanges();
-    }
-
-    it('shows a return waiting for its parcel, with no approve button', () => {
-      openReturn();
-      expect(query('ticket-row')?.textContent).toContain('Return: Waiting for parcel');
-      expect(query('ticket-detail')?.textContent).toContain('RL-1042-17');
-      expect(query('inspect-ok')?.textContent).toContain('refund $129.00');
-      expect(query('approve')).toBeNull();
-    });
-
-    it('lists returns to inspect through the filter', () => {
-      start();
-      fixture.componentInstance.setStatus('awaiting_return');
-      http.expectOne(`${API}/staff/tickets?status=awaiting_return`).flush(ok({ tickets: [RETURN_ROW] }));
-      fixture.detectChanges();
-      expect(query('ticket-row')?.textContent).toContain('T-0502');
-    });
-
-    it('records "received, as described" and shows the refund', () => {
-      openReturn();
-      fixture.componentInstance.staffName = 'Asha';
-      fixture.componentInstance.inspect('received_ok');
-      const request = http.expectOne(`${API}/staff/tickets/T-0502/inspect-return`);
-      expect(request.request.body).toEqual({ staff_name: 'Asha', result: 'received_ok', note: null });
-      request.flush(
-        ok({
-          ...RETURN_DETAIL,
-          return_status: 'received',
-          returns: [{ ...RETURN_DETAIL.returns[0], status: 'received' }],
-          refunds: [{ amount: 129, approved_by: 'Asha' }],
-          final_reply: 'A refund of $129.00 is on its way.',
-        }),
-      );
-      http.expectOne(`${API}/staff/tickets?status=needs_staff`).flush(ok({ tickets: [] }));
-      fixture.detectChanges();
-      expect(query('return-result')?.textContent).toContain('Received, refunded');
-      expect(query('return-result')?.textContent).toContain('refund of $129.00 recorded by Asha');
-      expect(query('inspect-ok')).toBeNull();
-    });
-
-    it('needs a note to decline, and needs a name for any result', () => {
-      openReturn();
-      fixture.componentInstance.inspect('received_ok'); // no name yet
-      fixture.componentInstance.staffName = 'Asha';
-      fixture.componentInstance.inspect('received_not_ok'); // no note yet
-      http.expectNone(`${API}/staff/tickets/T-0502/inspect-return`);
-
-      fixture.componentInstance.note = 'Soles are scuffed.';
-      fixture.componentInstance.inspect('received_not_ok');
-      const request = http.expectOne(`${API}/staff/tickets/T-0502/inspect-return`);
-      expect(request.request.body).toEqual({ staff_name: 'Asha', result: 'received_not_ok', note: 'Soles are scuffed.' });
-      request.flush(
-        ok({
-          ...RETURN_DETAIL,
-          return_status: 'declined',
-          returns: [{ ...RETURN_DETAIL.returns[0], status: 'declined' }],
-          resolution_note: 'Soles are scuffed.',
-        }),
-      );
-      http.expectOne(`${API}/staff/tickets?status=needs_staff`).flush(ok({ tickets: [] }));
-      fixture.detectChanges();
-      expect(query('return-result')?.textContent).toContain('Received, declined');
-      expect(query('ticket-detail')?.textContent).toContain('Soles are scuffed.');
-    });
-  });
-
   it('shows the error when a ticket was already resolved by someone else', () => {
     start();
     openTicket();
@@ -255,9 +239,9 @@ describe('StaffComponent', () => {
     fixture.componentInstance.approve();
     http
       .expectOne(`${API}/staff/tickets/T-0501/approve`)
-      .flush(fail('TICKET_ALREADY_RESOLVED', 'Ticket T-0501 is already approved.'), { status: 409, statusText: 'Conflict' });
+      .flush(fail('TICKET_ALREADY_RESOLVED', 'Ticket T-0501 is already awaiting_return.'), { status: 409, statusText: 'Conflict' });
     fixture.detectChanges();
-    expect(query('staff-error')?.textContent).toContain('already approved');
+    expect(query('staff-error')?.textContent).toContain('already awaiting_return');
     expect(fixture.componentInstance.saving()).toBeFalse();
   });
 });

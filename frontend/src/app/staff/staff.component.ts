@@ -7,17 +7,12 @@ import { ApiError, ApiService, InspectionResult, StaffTicket, TicketDetail } fro
 const STAFF_NAME_KEY = 'stepup.staffName';
 
 const STATUS_LABELS: Record<string, string> = {
-  needs_staff: 'Needs staff',
-  approved: 'Approved',
+  needs_staff: 'Needs review',
+  awaiting_return: 'Waiting for shoes',
+  refunded: 'Refunded',
+  approved: 'Answered',
   rejected: 'Rejected',
-  resolved_by_bot: 'Resolved by bot',
-};
-
-const RETURN_LABELS: Record<string, string> = {
-  label_sent: 'Waiting for parcel',
-  received: 'Received, refunded',
-  declined: 'Received, declined',
-  not_received: 'Not received',
+  closed: 'Closed, not received',
 };
 
 function readStaffName(): string {
@@ -39,12 +34,11 @@ export class StaffComponent implements OnInit {
   private readonly api = inject(ApiService);
 
   readonly filters = [
-    { value: 'needs_staff', label: 'Needs staff' },
-    { value: 'awaiting_return', label: 'Returns to inspect' },
-    { value: '', label: 'All tickets' },
-    { value: 'approved', label: 'Approved' },
+    { value: 'needs_staff', label: '1. Needs review' },
+    { value: 'awaiting_return', label: '2. Waiting for shoes' },
+    { value: 'refunded', label: '3. Refunded' },
     { value: 'rejected', label: 'Rejected' },
-    { value: 'resolved_by_bot', label: 'Resolved by bot' },
+    { value: '', label: 'All tickets' },
   ];
   readonly status = signal('needs_staff');
   readonly tickets = signal<StaffTicket[]>([]);
@@ -125,12 +119,8 @@ export class StaffComponent implements OnInit {
     });
   }
 
-  awaitingParcel(ticket: TicketDetail): boolean {
-    return ticket.returns.some((r) => r.status === 'label_sent');
-  }
-
-  returnLabel(status: string | null): string {
-    return status ? (RETURN_LABELS[status] ?? status) : '';
+  awaitingShoes(ticket: TicketDetail): boolean {
+    return ticket.status === 'awaiting_return';
   }
 
   canDecide(): boolean {

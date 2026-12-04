@@ -68,8 +68,9 @@ def start_return(ctx: RunContext, args: StartReturnInput) -> dict:
     return {
         "status": "awaiting_customer_confirmation",
         "summary": action.summary,
-        "note": "Nothing has been started yet. Tell the customer what will happen and ask them to "
-        "confirm with yes or no. Do not say the return has started.",
+        "note": "Nothing has been sent yet. Ask the customer to confirm with yes or no. On yes, the "
+        "request goes to support staff, who email a prepaid label; the refund is paid after the shoes "
+        "are received. Do not say the return has started.",
     }
 
 
@@ -115,9 +116,10 @@ def escalate_to_staff(ctx: RunContext, args: EscalateInput) -> dict:
 TOOLS = [
     ToolSpec(
         name="start_return",
-        description="Prepare a self-service return for one item. Use it only after "
-        "check_return_eligibility returned route self_service_return. The return is NOT started by "
-        "this call: it is held until the customer confirms in chat, so afterwards ask them to confirm.",
+        description="Prepare a return request for one item. Use it only after "
+        "check_return_eligibility returned route self_service_return. Nothing is sent by this call: "
+        "it is held until the customer confirms in chat, and then it goes to support staff as a "
+        "ticket. So afterwards ask the customer to confirm.",
         input_model=StartReturnInput,
         handler=start_return,
         is_write=True,

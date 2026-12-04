@@ -106,9 +106,6 @@ def ticket_brief(ticket: Ticket) -> dict:
     return {"ticket_number": ticket.ticket_number, "type": ticket.type, "status": ticket.status}
 
 
-AWAITING_RETURN = "awaiting_return"  # a list filter, not a ticket status
-
-
 def ticket_row(db: Session, ticket: Ticket) -> dict:
     customer = db.get(Customer, ticket.customer_id)
     order = db.get(Order, ticket.order_id) if ticket.order_id else None
@@ -128,12 +125,7 @@ def ticket_row(db: Session, ticket: Ticket) -> dict:
 
 def list_tickets(db: Session, status: str | None = None) -> list[dict]:
     stmt = select(Ticket).order_by(Ticket.created_at.desc(), Ticket.ticket_number.desc())
-    if status == AWAITING_RETURN:
-        # Returns the bot started whose parcel has not been checked yet.
-        stmt = stmt.join(ReturnRecord, ReturnRecord.ticket_id == Ticket.id).where(
-            ReturnRecord.status == "label_sent"
-        )
-    elif status:
+    if status:
         stmt = stmt.where(Ticket.status == status)
     return [ticket_row(db, t) for t in db.scalars(stmt)]
 

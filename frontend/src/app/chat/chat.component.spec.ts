@@ -224,15 +224,15 @@ describe('ChatComponent', () => {
         run_id: null,
         response_type: 'ticket_created',
         outcome: 'ticket_created',
-        reply: "Done. I've started your return. Reference T-0501.",
-        ticket: { ticket_number: 'T-0501', type: 'return', status: 'resolved_by_bot' },
+        reply: "Done. I've sent your return request to our team. Reference T-0501.",
+        ticket: { ticket_number: 'T-0501', type: 'return', status: 'needs_staff' },
         usage: { ...USAGE, llm_calls: 0 },
       }),
     );
     fixture.detectChanges();
 
     expect(query('pending-action')).toBeNull();
-    expect(bubbles().slice(-2)).toEqual(['yes', "Done. I've started your return. Reference T-0501."]);
+    expect(bubbles().slice(-2)).toEqual(['yes', "Done. I've sent your return request to our team. Reference T-0501."]);
     const tags = Array.from(element.querySelectorAll('.tag')).map((t) => t.textContent?.trim());
     expect(tags).toContain('Ticket created');
     // A reply resolved in code has no run, so there is no trace to open for it.

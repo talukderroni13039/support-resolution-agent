@@ -133,18 +133,20 @@ p {
   white-space: nowrap;
 }
 
-.tag[data-status='needs_staff'] {
+.tag[data-status='needs_staff'],
+.tag[data-status='awaiting_return'] {
   border-color: var(--warn);
   color: var(--warn);
 }
 
 .tag[data-status='approved'],
-.tag[data-status='resolved_by_bot'] {
+.tag[data-status='refunded'] {
   border-color: var(--accent);
   color: var(--accent);
 }
 
-.tag[data-status='rejected'] {
+.tag[data-status='rejected'],
+.tag[data-status='closed'] {
   border-color: var(--danger);
   color: var(--danger);
 }

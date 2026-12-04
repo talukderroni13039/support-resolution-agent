@@ -22,8 +22,8 @@
       <div class="empty" data-testid="staff-empty">
         <h2>No tickets here</h2>
         <p>
-          A ticket appears when the agent starts a return, requests a refund, or hands a case to staff. Try the Chat
-          tab as Lina: “My shoes arrived with a torn sole, order 1101.”
+          Every return, refund request, and escalation from the chat lands here for review. Try the Chat tab as
+          Lina: “My shoes arrived with a torn sole, order 1101.”
         </p>
       </div>
     } @else {
@@ -41,11 +41,6 @@
                 <strong>{{ ticket.ticket_number }}</strong>
                 <span class="tag" [attr.data-status]="ticket.status">{{ label(ticket.status) }}</span>
               </span>
-              @if (ticket.return_status) {
-                <span class="row-sub" [class.waiting]="ticket.return_status === 'label_sent'">
-                  Return: {{ returnLabel(ticket.return_status) }}
-                </span>
-              }
               <span class="row-sub">
                 {{ ticket.customer.name }} · {{ ticket.type.replace('_', ' ') }}
                 @if (ticket.order_number) {
@@ -110,66 +105,11 @@
           </ul>
         }
 
-        @if (awaitingParcel(ticket)) {
-          <h3>Return inspection</h3>
-          <p class="hint">
-            The bot started this return and emailed label {{ ticket.returns[0].label_code }}. No refund has been
-            paid. Record what the warehouse found when the parcel arrived.
-          </p>
-          <label class="field">
-            <span>Your name</span>
-            <input name="inspector" data-testid="inspector-name" [(ngModel)]="staffName" placeholder="e.g. Asha" />
-          </label>
-          <label class="field">
-            <span>Note (required if the shoes are not as described)</span>
-            <textarea name="inspectionNote" rows="2" data-testid="inspection-note" [(ngModel)]="note"></textarea>
-          </label>
-          <div class="actions wrap">
-            <button
-              type="button"
-              data-testid="inspect-ok"
-              (click)="inspect('received_ok')"
-              [disabled]="saving() || !staffName.trim()"
-            >
-              Received, as described: refund ${{ ticket.order?.item?.price_paid | number: '1.2-2' }}
-            </button>
-            <button
-              type="button"
-              class="danger"
-              data-testid="inspect-not-ok"
-              (click)="inspect('received_not_ok')"
-              [disabled]="saving() || !staffName.trim() || !note.trim()"
-            >
-              Received, not as described: decline
-            </button>
-            <button
-              type="button"
-              class="ghost"
-              data-testid="inspect-missing"
-              (click)="inspect('not_received')"
-              [disabled]="saving() || !staffName.trim()"
-            >
-              Not received: close
-            </button>
-          </div>
-        } @else if (ticket.returns.length) {
-          <h3>Return</h3>
-          <p data-testid="return-result">
-            {{ returnLabel(ticket.returns[0].status) }}
-            @for (refund of ticket.refunds; track $index) {
-              · refund of ${{ refund.amount | number: '1.2-2' }} recorded by <strong>{{ refund.approved_by }}</strong>
-            }
-          </p>
-          @if (ticket.resolution_note) {
-            <p><strong>Note:</strong> {{ ticket.resolution_note }}</p>
-          }
-          @if (ticket.final_reply) {
-            <p class="quote">{{ ticket.final_reply }}</p>
-          }
-        }
-
         @if (isOpen(ticket)) {
-          <h3>Your decision</h3>
+          <h3>Step 1: review</h3>
+          <p class="hint">
+            Approving emails the customer a prepaid label and waits for the shoes. No money is paid at this step.
+          </p>
           <label class="field">
             <span>Your name</span>
             <input name="staffName" data-testid="staff-name" [(ngModel)]="staffName" placeholder="e.g. Asha" />
@@ -184,10 +124,10 @@
               <textarea name="note" rows="2" data-testid="note" [(ngModel)]="note"></textarea>
             </label>
           }
-          <div class="actions">
+          <div class="actions wrap">
             @if (!rejecting()) {
               <button type="button" data-testid="approve" (click)="approve()" [disabled]="!canDecide()">
-                {{ saving() ? 'Saving…' : 'Approve and send' }}
+                {{ saving() ? 'Saving…' : ticket.order?.item ? 'Approve and email label' : 'Send reply and close' }}
               </button>
               <button type="button" class="ghost" data-testid="start-reject" (click)="rejecting.set(true)">
                 Reject…
@@ -205,9 +145,51 @@
               <button type="button" class="ghost" (click)="rejecting.set(false)">Back</button>
             }
           </div>
-          <p class="hint">Approving records a mock refund and a mock email. No real money or mail is sent.</p>
-        } @else if (!ticket.returns.length) {
-          <h3>Resolution</h3>
+          <p class="hint">Emails and refunds are mock records. No real money or mail is sent.</p>
+        } @else if (awaitingShoes(ticket)) {
+          <h3>Step 2: when the shoes arrive</h3>
+          <p class="hint">
+            Approved by {{ ticket.resolved_by }}; label {{ ticket.returns[0].label_code }} was emailed. No refund
+            has been paid. Record what arrived.
+          </p>
+          <label class="field">
+            <span>Your name</span>
+            <input name="inspector" data-testid="inspector-name" [(ngModel)]="staffName" placeholder="e.g. Asha" />
+          </label>
+          <label class="field">
+            <span>Note (required if the shoes are not as described)</span>
+            <textarea name="inspectionNote" rows="2" data-testid="inspection-note" [(ngModel)]="note"></textarea>
+          </label>
+          <div class="actions wrap">
+            <button
+              type="button"
+              data-testid="inspect-ok"
+              (click)="inspect('received_ok')"
+              [disabled]="saving() || !staffName.trim()"
+            >
+              Shoes received, OK: refund ${{ ticket.proposed_action?.amount | number: '1.2-2' }}
+            </button>
+            <button
+              type="button"
+              class="danger"
+              data-testid="inspect-not-ok"
+              (click)="inspect('received_not_ok')"
+              [disabled]="saving() || !staffName.trim() || !note.trim()"
+            >
+              Shoes not as described: no refund
+            </button>
+            <button
+              type="button"
+              class="ghost"
+              data-testid="inspect-missing"
+              (click)="inspect('not_received')"
+              [disabled]="saving() || !staffName.trim()"
+            >
+              Never received: close
+            </button>
+          </div>
+        } @else {
+          <h3>Result</h3>
           <p data-testid="resolution">
             {{ label(ticket.status) }} by <strong>{{ ticket.resolved_by ?? '—' }}</strong>
             @for (refund of ticket.refunds; track $index) {
