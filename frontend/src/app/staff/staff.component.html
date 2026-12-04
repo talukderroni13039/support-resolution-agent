@@ -1,0 +1,171 @@
+<section class="staff">
+  <div class="panel list">
+    <header class="toolbar">
+      <label>
+        <span>Show</span>
+        <select data-testid="status-filter" [ngModel]="status()" (ngModelChange)="setStatus($event)">
+          @for (filter of filters; track filter.value) {
+            <option [value]="filter.value">{{ filter.label }}</option>
+          }
+        </select>
+      </label>
+      <button type="button" class="ghost" data-testid="refresh" (click)="load()" [disabled]="loading()">Refresh</button>
+    </header>
+
+    @if (error()) {
+      <div class="error" role="alert" data-testid="staff-error">{{ error() }}</div>
+    }
+
+    @if (loading()) {
+      <p class="hint pad">Loading…</p>
+    } @else if (tickets().length === 0) {
+      <div class="empty" data-testid="staff-empty">
+        <h2>No tickets here</h2>
+        <p>
+          A ticket appears when the agent starts a return, requests a refund, or hands a case to staff. Try the Chat
+          tab as Lina: “My shoes arrived with a torn sole, order 1101.”
+        </p>
+      </div>
+    } @else {
+      <ul class="tickets">
+        @for (ticket of tickets(); track ticket.ticket_number) {
+          <li>
+            <button
+              type="button"
+              class="row"
+              data-testid="ticket-row"
+              [class.active]="selected()?.ticket_number === ticket.ticket_number"
+              (click)="open(ticket.ticket_number)"
+            >
+              <span class="row-top">
+                <strong>{{ ticket.ticket_number }}</strong>
+                <span class="tag" [attr.data-status]="ticket.status">{{ label(ticket.status) }}</span>
+              </span>
+              <span class="row-sub">
+                {{ ticket.customer.name }} · {{ ticket.type.replace('_', ' ') }}
+                @if (ticket.order_number) {
+                  · order {{ ticket.order_number }}
+                }
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  @if (selected(); as ticket) {
+    <div class="panel detail" data-testid="ticket-detail">
+      <header class="toolbar">
+        <div>
+          <h2>{{ ticket.ticket_number }} · {{ ticket.type.replace('_', ' ') }}</h2>
+          <p class="hint">{{ ticket.customer.name }} ({{ ticket.customer.email }})</p>
+        </div>
+        <span class="tag" [attr.data-status]="ticket.status">{{ label(ticket.status) }}</span>
+      </header>
+
+      <div class="body">
+        <h3>Agent summary</h3>
+        <p>{{ ticket.summary }}</p>
+
+        @if (ticket.proposed_action; as proposal) {
+          <h3>Proposed action</h3>
+          <p data-testid="proposal">
+            @if (proposal.action === 'refund') {
+              Refund <strong>${{ proposal.amount | number: '1.2-2' }}</strong> to the original payment method
+            } @else {
+              {{ proposal.action }}
+            }
+          </p>
+        }
+
+        @if (ticket.order; as order) {
+          <h3>Order facts</h3>
+          <dl class="facts">
+            <div><dt>Order</dt><dd>{{ order.order_number }} ({{ order.status }})</dd></div>
+            <div><dt>Days since delivery</dt><dd>{{ order.days_since_delivery ?? '—' }}</dd></div>
+            @if (order.item; as item) {
+              <div><dt>Item</dt><dd>{{ item.product }}, size {{ item.size }}</dd></div>
+              <div><dt>Price paid</dt><dd>${{ item.price_paid | number: '1.2-2' }}</dd></div>
+              <div><dt>Final sale</dt><dd>{{ item.is_final_sale ? 'Yes' : 'No' }}</dd></div>
+              <div><dt>Return status</dt><dd>{{ item.return_status.replace('_', ' ') }}</dd></div>
+            }
+          </dl>
+        }
+
+        @if (ticket.conversation.length) {
+          <h3>Conversation</h3>
+          <ul class="conversation">
+            @for (message of ticket.conversation; track message.id) {
+              <li [class.customer]="message.role === 'customer'">
+                <span class="who">{{ message.role === 'customer' ? 'Customer' : 'Agent' }}</span>
+                <span>{{ message.content }}</span>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (isOpen(ticket)) {
+          <h3>Your decision</h3>
+          <label class="field">
+            <span>Your name</span>
+            <input name="staffName" data-testid="staff-name" [(ngModel)]="staffName" placeholder="e.g. Asha" />
+          </label>
+          <label class="field">
+            <span>Reply to the customer (edit the draft if needed)</span>
+            <textarea name="reply" rows="5" data-testid="reply" [(ngModel)]="reply"></textarea>
+          </label>
+          @if (rejecting()) {
+            <label class="field">
+              <span>Reason for rejecting (internal note)</span>
+              <textarea name="note" rows="2" data-testid="note" [(ngModel)]="note"></textarea>
+            </label>
+          }
+          <div class="actions">
+            @if (!rejecting()) {
+              <button type="button" data-testid="approve" (click)="approve()" [disabled]="!canDecide()">
+                {{ saving() ? 'Saving…' : 'Approve and send' }}
+              </button>
+              <button type="button" class="ghost" data-testid="start-reject" (click)="rejecting.set(true)">
+                Reject…
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="danger"
+                data-testid="reject"
+                (click)="reject()"
+                [disabled]="!canDecide() || !note.trim()"
+              >
+                {{ saving() ? 'Saving…' : 'Reject and send' }}
+              </button>
+              <button type="button" class="ghost" (click)="rejecting.set(false)">Back</button>
+            }
+          </div>
+          <p class="hint">Approving records a mock refund and a mock email. No real money or mail is sent.</p>
+        } @else {
+          <h3>Resolution</h3>
+          <p data-testid="resolution">
+            {{ label(ticket.status) }} by <strong>{{ ticket.resolved_by ?? '—' }}</strong>
+            @for (refund of ticket.refunds; track $index) {
+              · refund of ${{ refund.amount | number: '1.2-2' }} recorded
+            }
+          </p>
+          @if (ticket.resolution_note) {
+            <p><strong>Note:</strong> {{ ticket.resolution_note }}</p>
+          }
+          @if (ticket.final_reply) {
+            <p class="quote">{{ ticket.final_reply }}</p>
+          }
+        }
+
+        <h3>History</h3>
+        <ol class="events">
+          @for (event of ticket.events; track $index) {
+            <li>{{ event.event.replace('_', ' ') }} <span class="hint">by {{ event.actor }}</span></li>
+          }
+        </ol>
+      </div>
+    </div>
+  }
+</section>

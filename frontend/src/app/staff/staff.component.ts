@@ -1,38 +1,146 @@
-import { Component } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 
-/** Week 1 placeholder. Tickets, proposals, and approve / reject arrive with the Week 2 harness. */
+import { ApiError, ApiService, StaffTicket, TicketDetail } from '../api.service';
+
+const STAFF_NAME_KEY = 'stepup.staffName';
+
+const STATUS_LABELS: Record<string, string> = {
+  needs_staff: 'Needs staff',
+  approved: 'Approved',
+  rejected: 'Rejected',
+  resolved_by_bot: 'Resolved by bot',
+};
+
+function readStaffName(): string {
+  try {
+    return localStorage.getItem(STAFF_NAME_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+/** Staff review: read what the agent prepared, then approve, edit, or reject it. */
 @Component({
   selector: 'app-staff',
-  template: `
-    <section class="empty" data-testid="staff-empty">
-      <h2>No tickets yet</h2>
-      <p>
-        Tickets arrive in Week 2. Once the agent can start returns and request refunds, anything that needs a
-        staff decision will appear here with a summary, a proposed action, and a draft reply.
-      </p>
-    </section>
-  `,
-  styles: `
-    .empty {
-      max-width: 520px;
-      margin: 10vh auto 0;
-      padding: 32px;
-      text-align: center;
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      color: var(--muted);
-    }
-
-    h2 {
-      margin: 0 0 8px;
-      color: var(--text);
-    }
-
-    p {
-      margin: 0;
-      line-height: 1.5;
-    }
-  `,
+  imports: [FormsModule, DecimalPipe],
+  templateUrl: './staff.component.html',
+  styleUrl: './staff.component.css',
 })
-export class StaffComponent {}
+export class StaffComponent implements OnInit {
+  private readonly api = inject(ApiService);
+
+  readonly filters = [
+    { value: 'needs_staff', label: 'Needs staff' },
+    { value: '', label: 'All tickets' },
+    { value: 'approved', label: 'Approved' },
+    { value: 'rejected', label: 'Rejected' },
+    { value: 'resolved_by_bot', label: 'Resolved by bot' },
+  ];
+  readonly status = signal('needs_staff');
+  readonly tickets = signal<StaffTicket[]>([]);
+  readonly selected = signal<TicketDetail | null>(null);
+  readonly loading = signal(false);
+  readonly saving = signal(false);
+  readonly error = signal<string | null>(null);
+  readonly rejecting = signal(false);
+  staffName = readStaffName();
+  reply = '';
+  note = '';
+
+  ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.error.set(null);
+    this.api.listTickets(this.status()).subscribe({
+      next: (tickets) => {
+        this.tickets.set(tickets);
+        this.loading.set(false);
+      },
+      error: (err) => this.fail(err),
+    });
+  }
+
+  setStatus(status: string): void {
+    this.status.set(status);
+    this.selected.set(null);
+    this.load();
+  }
+
+  open(ticketNumber: string): void {
+    this.error.set(null);
+    this.api.getTicket(ticketNumber).subscribe({
+      next: (ticket) => this.show(ticket),
+      error: (err) => this.fail(err),
+    });
+  }
+
+  approve(): void {
+    const ticket = this.selected();
+    if (!ticket || !this.canDecide()) {
+      return;
+    }
+    this.saving.set(true);
+    this.api.approveTicket(ticket.ticket_number, this.rememberName(), this.reply.trim()).subscribe({
+      next: (updated) => this.decided(updated),
+      error: (err) => this.fail(err),
+    });
+  }
+
+  reject(): void {
+    const ticket = this.selected();
+    if (!ticket || !this.canDecide() || !this.note.trim()) {
+      return;
+    }
+    this.saving.set(true);
+    this.api.rejectTicket(ticket.ticket_number, this.rememberName(), this.note.trim(), this.reply.trim()).subscribe({
+      next: (updated) => this.decided(updated),
+      error: (err) => this.fail(err),
+    });
+  }
+
+  canDecide(): boolean {
+    return !this.saving() && !!this.staffName.trim() && !!this.reply.trim();
+  }
+
+  isOpen(ticket: TicketDetail): boolean {
+    return ticket.status === 'needs_staff';
+  }
+
+  label(status: string): string {
+    return STATUS_LABELS[status] ?? status;
+  }
+
+  private show(ticket: TicketDetail): void {
+    this.selected.set(ticket);
+    this.reply = ticket.final_reply ?? ticket.draft_reply ?? '';
+    this.note = '';
+    this.rejecting.set(false);
+  }
+
+  private decided(ticket: TicketDetail): void {
+    this.saving.set(false);
+    this.show(ticket);
+    this.load();
+  }
+
+  private rememberName(): string {
+    const name = this.staffName.trim();
+    try {
+      localStorage.setItem(STAFF_NAME_KEY, name);
+    } catch {
+      /* ignore */
+    }
+    return name;
+  }
+
+  private fail(err: unknown): void {
+    this.loading.set(false);
+    this.saving.set(false);
+    this.error.set(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
+  }
+}

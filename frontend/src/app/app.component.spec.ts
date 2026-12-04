@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -25,11 +25,14 @@ describe('AppComponent', () => {
     expect(links).toEqual(['Chat', 'Staff']);
   });
 
-  it('shows the Week 2 empty state on the Staff tab', async () => {
+  it('routes /staff to the Staff tab, which loads tickets', async () => {
     const harness = await RouterTestingHarness.create('/staff');
-    const empty = harness.routeNativeElement?.querySelector('[data-testid="staff-empty"]');
-    expect(empty?.textContent).toContain('No tickets yet');
-    expect(empty?.textContent).toContain('Tickets arrive in Week 2');
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne((request) => request.url.includes('/staff/tickets')).flush({ success: true, data: { tickets: [] } });
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.querySelector('[data-testid="staff-empty"]')?.textContent).toContain(
+      'No tickets here',
+    );
   });
 });
 

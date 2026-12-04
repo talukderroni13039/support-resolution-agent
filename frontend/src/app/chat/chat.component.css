@@ -127,7 +127,8 @@
   font-weight: 600;
 }
 
-.tag[data-type='clarification'] {
+.tag[data-type='clarification'],
+.tag[data-type='confirm_request'] {
   border-color: var(--warn);
   color: var(--warn);
 }
@@ -137,6 +138,34 @@
 .tag[data-type='error'] {
   border-color: var(--danger);
   color: var(--danger);
+}
+
+.tag[data-type='ticket_created'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pending {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 16px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--warn);
+  border-radius: 8px;
+}
+
+.pending p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.pending-buttons {
+  display: flex;
+  gap: 8px;
 }
 
 .composer {

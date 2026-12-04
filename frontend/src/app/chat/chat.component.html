@@ -71,6 +71,23 @@
       }
     </div>
 
+    @if (pending(); as action) {
+      <div class="pending" data-testid="pending-action">
+        <div>
+          <strong>Waiting for your confirmation</strong>
+          <p>{{ action.summary }}</p>
+        </div>
+        <div class="pending-buttons">
+          <button type="button" data-testid="confirm" (click)="answerPending(true)" [disabled]="sending()">
+            Confirm
+          </button>
+          <button type="button" class="ghost" data-testid="cancel" (click)="answerPending(false)" [disabled]="sending()">
+            Cancel
+          </button>
+        </div>
+      </div>
+    }
+
     <form class="composer" (ngSubmit)="send()">
       <textarea
         name="draft"

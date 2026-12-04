@@ -20,9 +20,20 @@ const REPLY = {
   response_type: 'answer',
   outcome: 'answered',
   reply: 'Order **1088** is in transit.',
+  pending_action: null,
+  ticket: null,
   exit_reason: 'completed',
   usage: USAGE,
   trace: null,
+};
+const PENDING = { id: 'pa_1', tool: 'start_return', summary: 'Start a return for Trail Runner (size 8), order 1042', expires_at: null };
+const CONFIRM_REPLY = {
+  ...REPLY,
+  run_id: 'run_2',
+  response_type: 'confirm_request',
+  outcome: 'confirmation_requested',
+  reply: 'Order 1042 is inside the 30-day window. Shall I start the return?',
+  pending_action: PENDING,
 };
 const RUN = {
   run_id: 'run_1',
@@ -191,6 +202,66 @@ describe('ChatComponent', () => {
     query<HTMLButtonElement>('trace-button')!.click();
     fixture.detectChanges();
     expect(query('trace-panel')).toBeNull();
+  });
+
+  it('shows Confirm and Cancel for a pending action, and Confirm sends "yes"', async () => {
+    start();
+    await send('Return order 1042, unworn');
+    http.expectOne(`${API}/chat/sessions`).flush(ok({ session_id: 'cnv_1', customer: CUSTOMERS[0] }));
+    http.expectOne(`${API}/chat/messages`).flush(ok(CONFIRM_REPLY));
+    fixture.detectChanges();
+
+    expect(query('pending-action')?.textContent).toContain('Start a return for Trail Runner (size 8), order 1042');
+    expect(element.querySelector('.tag')?.textContent).toContain('Needs your confirmation');
+
+    query<HTMLButtonElement>('confirm')!.click();
+    fixture.detectChanges();
+    const confirm = http.expectOne(`${API}/chat/messages`);
+    expect(confirm.request.body.message).toBe('yes');
+    confirm.flush(
+      ok({
+        ...REPLY,
+        run_id: null,
+        response_type: 'ticket_created',
+        outcome: 'ticket_created',
+        reply: "Done. I've started your return. Reference T-0501.",
+        ticket: { ticket_number: 'T-0501', type: 'return', status: 'resolved_by_bot' },
+        usage: { ...USAGE, llm_calls: 0 },
+      }),
+    );
+    fixture.detectChanges();
+
+    expect(query('pending-action')).toBeNull();
+    expect(bubbles().slice(-2)).toEqual(['yes', "Done. I've started your return. Reference T-0501."]);
+    const tags = Array.from(element.querySelectorAll('.tag')).map((t) => t.textContent?.trim());
+    expect(tags).toContain('Ticket created');
+    // A reply resolved in code has no run, so there is no trace to open for it.
+    expect(element.querySelectorAll('[data-testid="trace-button"]').length).toBe(1);
+  });
+
+  it('Cancel sends "no" and clears the pending action', async () => {
+    start();
+    await send('Return order 1042, unworn');
+    http.expectOne(`${API}/chat/sessions`).flush(ok({ session_id: 'cnv_1', customer: CUSTOMERS[0] }));
+    http.expectOne(`${API}/chat/messages`).flush(ok(CONFIRM_REPLY));
+    fixture.detectChanges();
+
+    query<HTMLButtonElement>('cancel')!.click();
+    const cancel = http.expectOne(`${API}/chat/messages`);
+    expect(cancel.request.body.message).toBe('no');
+    cancel.flush(ok({ ...REPLY, run_id: null, reply: "No problem, I haven't started the return." }));
+    fixture.detectChanges();
+    expect(query('pending-action')).toBeNull();
+  });
+
+  it('restores a pending action with the chat history', () => {
+    localStorage.setItem('stepup.session.cus_maya', 'cnv_5');
+    start();
+    http.expectOne(`${API}/chat/sessions/cnv_5/messages`).flush(
+      ok({ session_id: 'cnv_5', customer: CUSTOMERS[0], pending_action: PENDING, messages: [] }),
+    );
+    fixture.detectChanges();
+    expect(query('pending-action')?.textContent).toContain('Start a return');
   });
 
   it('shows an error and keeps the draft when sending fails', async () => {

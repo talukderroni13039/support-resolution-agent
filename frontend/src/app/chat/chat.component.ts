@@ -2,7 +2,7 @@ import { DecimalPipe, JsonPipe } from '@angular/common';
 import { Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { ApiError, ApiService, ChatMessage, Customer, RunTrace, Usage } from '../api.service';
+import { ApiError, ApiService, ChatMessage, Customer, PendingAction, RunTrace, Usage } from '../api.service';
 import { RichTextPipe } from '../rich-text.pipe';
 
 const MAX_MESSAGE_CHARS = 2000;
@@ -12,6 +12,8 @@ const sessionKey = (customerId: string) => `stepup.session.${customerId}`;
 const RESPONSE_LABELS: Record<string, string> = {
   answer: 'Answer',
   clarification: 'Needs a detail',
+  confirm_request: 'Needs your confirmation',
+  ticket_created: 'Ticket created',
   refusal: 'Out of scope',
   notice: 'Notice',
 };
@@ -53,6 +55,8 @@ export class ChatComponent implements OnInit {
   readonly sessionId = signal<string | null>(null);
   readonly messages = signal<ChatMessage[]>([]);
   readonly usageByRun = signal<Record<string, Usage>>({});
+  /** A return the agent prepared and is holding until the customer says yes or no. */
+  readonly pending = signal<PendingAction | null>(null);
   readonly loading = signal(false);
   readonly sending = signal(false);
   readonly error = signal<string | null>(null);
@@ -97,6 +101,7 @@ export class ChatComponent implements OnInit {
         }
         this.sessionId.set(session.session_id);
         this.messages.set(session.messages);
+        this.pending.set(session.pending_action);
         this.scrollToEnd();
       },
       error: (err) => {
@@ -116,7 +121,15 @@ export class ChatComponent implements OnInit {
   }
 
   send(): void {
-    const text = this.draft.trim();
+    this.submit(this.draft.trim());
+  }
+
+  /** The Confirm and Cancel buttons send the same words the customer could type. */
+  answerPending(confirm: boolean): void {
+    this.submit(confirm ? 'yes' : 'no');
+  }
+
+  private submit(text: string): void {
     if (!text || text.length > MAX_MESSAGE_CHARS || this.sending() || !this.customerId()) {
       return;
     }
@@ -151,11 +164,15 @@ export class ChatComponent implements OnInit {
     this.scrollToEnd();
     this.api.sendMessage(sessionId, text).subscribe({
       next: (reply) => {
-        this.usageByRun.update((map) => ({ ...map, [reply.run_id]: reply.usage }));
+        const runId = reply.run_id;
+        if (runId) {
+          this.usageByRun.update((map) => ({ ...map, [runId]: reply.usage }));
+        }
+        this.pending.set(reply.pending_action);
         this.messages.update((list) => [
           ...list,
           {
-            id: `local-${reply.run_id}`,
+            id: `local-reply-${Date.now()}`,
             role: 'assistant',
             content: reply.reply,
             response_type: reply.response_type,
@@ -213,6 +230,7 @@ export class ChatComponent implements OnInit {
     this.sessionId.set(null);
     this.messages.set([]);
     this.usageByRun.set({});
+    this.pending.set(null);
     this.trace.set(null);
     this.error.set(null);
     this.draft = '';

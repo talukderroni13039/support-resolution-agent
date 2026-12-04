@@ -50,17 +50,33 @@ export interface SessionInfo {
   customer: Customer;
 }
 
+export interface PendingAction {
+  id: string;
+  tool: string;
+  summary: string;
+  expires_at: string | null;
+}
+
+export interface TicketBrief {
+  ticket_number: string;
+  type: string;
+  status: string;
+}
+
 export interface SessionMessages extends SessionInfo {
   messages: ChatMessage[];
-  pending_action: unknown | null;
+  pending_action: PendingAction | null;
 }
 
 export interface ChatReply {
   session_id: string;
-  run_id: string;
+  /** Null when code resolved a yes / no without calling the model. */
+  run_id: string | null;
   response_type: string;
   outcome: string | null;
   reply: string;
+  pending_action: PendingAction | null;
+  ticket: TicketBrief | null;
   exit_reason: string;
   usage: Usage;
   trace: TraceStep[] | null;
@@ -75,6 +91,32 @@ export interface RunTrace {
   exit_reason: string;
   steps: TraceStep[];
   usage: Usage;
+}
+
+export interface StaffTicket extends TicketBrief {
+  summary: string;
+  customer: Customer;
+  order_number: string | null;
+  proposed_action: { action: string; amount?: number } | null;
+  resolved_by: string | null;
+  created_at: string | null;
+  resolved_at: string | null;
+}
+
+export interface TicketDetail extends StaffTicket {
+  draft_reply: string | null;
+  final_reply: string | null;
+  resolution_note: string | null;
+  order: {
+    order_number: string;
+    status: string;
+    delivered_at: string | null;
+    days_since_delivery: number | null;
+    item: { product: string; size: string; price_paid: number; is_final_sale: boolean; return_status: string } | null;
+  } | null;
+  conversation: ChatMessage[];
+  refunds: { amount: number; approved_by: string }[];
+  events: { actor: string; event: string; created_at: string | null }[];
 }
 
 interface Envelope<T> {
@@ -143,5 +185,29 @@ export class ApiService {
 
   getRun(runId: string): Observable<RunTrace> {
     return this.get<RunTrace>(`/runs/${encodeURIComponent(runId)}`);
+  }
+
+  listTickets(status: string): Observable<StaffTicket[]> {
+    const query = status ? `?status=${encodeURIComponent(status)}` : '';
+    return this.get<{ tickets: StaffTicket[] }>(`/staff/tickets${query}`).pipe(map((data) => data.tickets));
+  }
+
+  getTicket(ticketNumber: string): Observable<TicketDetail> {
+    return this.get<TicketDetail>(`/staff/tickets/${encodeURIComponent(ticketNumber)}`);
+  }
+
+  approveTicket(ticketNumber: string, staffName: string, finalReply: string): Observable<TicketDetail> {
+    return this.post<TicketDetail>(`/staff/tickets/${encodeURIComponent(ticketNumber)}/approve`, {
+      staff_name: staffName,
+      final_reply: finalReply,
+    });
+  }
+
+  rejectTicket(ticketNumber: string, staffName: string, note: string, finalReply: string): Observable<TicketDetail> {
+    return this.post<TicketDetail>(`/staff/tickets/${encodeURIComponent(ticketNumber)}/reject`, {
+      staff_name: staffName,
+      note,
+      final_reply: finalReply,
+    });
   }
 }
