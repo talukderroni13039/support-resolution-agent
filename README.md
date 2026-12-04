@@ -35,6 +35,18 @@ staff review. That is a loop with tools, not a prompt.
 **Users:** the customer (chats), support staff (approve, edit, or reject what the agent prepares), and
 the support lead (owns the policy files and limits).
 
+### What "done" looks like
+
+- A customer gets a correct, policy-grounded answer in one chat for order status, policy questions,
+  and return or refund eligibility.
+- A request that qualifies becomes a ticket with a summary, a proposed action, and a draft reply, and
+  the customer is told the reference and what happens next.
+- Staff resolve a ticket in two clicks: approve (a label is emailed), then confirm the shoes arrived
+  (the refund is recorded).
+- The agent never moves money, never reveals another customer's order, and never invents order facts
+  or policy.
+- Every turn has a step-by-step trace with model calls, tool calls, results, tokens, latency, and cost.
+
 ### Five example inputs
 
 | # | Customer says | Behaviour |
@@ -48,10 +60,10 @@ the support lead (owns the policy files and limits).
 Not in scope: real payments, email, or carrier APIs (all mocked), sign-in, product recommendations,
 uploads, languages other than English.
 
-## Architecture (Week 1)
+## Architecture
 
 ```
- Angular (Chat tab, Staff tab placeholder)          CLI (src.cli)        Evals (evals.run)
+ Angular (Chat tab, Staff tab)                      CLI (src.cli)        Evals (evals.run)
             │  HTTP /api/v1                              │                     │
             ▼                                            │                     │
  FastAPI routers ──► chat_service (the pipeline) ◄───────┴─────────────────────┘
@@ -89,7 +101,8 @@ the customer confirms, caps a refund at the price paid, re-checks again when sta
 the run's outcome from what the tools actually did rather than from what the model says.
 
 Every run records an ordered trace: each model call with tokens, cost, and latency, and each tool
-call with its input, output, and status. The CLI prints it, the API returns it from
+call with its input, output, and status. A customer's yes or no that code resolves without the
+model is also saved as a run, with one step. The CLI prints the trace, the API returns it from
 `GET /api/v1/runs/{run_id}`, and the Chat tab shows it under "View trace".
 
 ## Setup

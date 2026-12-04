@@ -11,6 +11,8 @@ Query analysis and rewrite, output validation, and the cost and time caps are st
 
 from __future__ import annotations
 
+import time
+
 from sqlalchemy.orm import Session
 
 from src.core.clock import Clock, iso_utc
@@ -18,6 +20,7 @@ from src.core.config import Settings
 from src.core.exceptions import llm_error, not_found, session_not_found
 from src.domains.agent.models import AgentRunRecord
 from src.domains.agent.runner import AgentRun, AgentRunner, RunContext
+from src.domains.agent.trace import TraceRecorder
 from src.domains.chat.services import confirmation, conversation_service
 from src.domains.orders import repositories as order_repositories
 from src.domains.tickets.models import PendingAction
@@ -128,8 +131,6 @@ def pending_to_dict(action: PendingAction | None) -> dict | None:
     }
 
 
-NO_USAGE = {"llm_calls": 0, "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "latency_ms": 0}
-
 RETURN_STARTED = (
     "Done. I've sent your return request to our team. They review it within 2 business days and email "
     "you a prepaid return label. Your refund is paid after we receive and check the shoes. "
@@ -179,24 +180,60 @@ def _resolve_pending(
     decision: str,
     include_trace: bool,
 ) -> dict:
-    """The customer answered yes or no to a pending action. Code runs or cancels it; no model call."""
+    """The customer answered yes or no to a pending action. Code runs or cancels it; no model call.
+
+    It is still a run: it gets a trace with one step, so every turn can be inspected the same way.
+    """
+    trace = TraceRecorder(runner="code", model="none")
+    started = time.perf_counter()
+    step_input = {
+        "pending_action_id": pending.id,
+        "tool": pending.tool,
+        "decision": decision,
+        **pending.input,
+    }
     ticket = None
+    error = None
     if decision == "cancel":
         action_service.cancel_pending(db, pending)
         response_type, outcome, reply = "answer", "answered", RETURN_CANCELLED
+        output = {"status": "cancelled"}
     else:
         try:
             created = action_service.confirm_return(db, clock, settings, pending)
             ticket = ticket_service.ticket_brief(created)
             response_type, outcome = "ticket_created", "ticket_created"
             reply = RETURN_STARTED.format(ticket=created.ticket_number)
-        except ActionError:
+            output = {"status": "ticket_created", **ticket}
+        except ActionError as exc:
             response_type, outcome, reply = "notice", "cannot_complete", RETURN_NO_LONGER_POSSIBLE
-    conversation_service.add_message(db, conversation, "assistant", reply, clock, response_type=response_type)
+            error = exc.code
+            output = {"error": exc.code, "hint": exc.hint}
+    trace.add_tool_call(
+        name="resolve_pending_action",
+        tool_input=step_input,
+        output=output,
+        status="error" if error else "ok",
+        error=error,
+        latency_ms=int((time.perf_counter() - started) * 1000),
+    )
+    run = trace.finish(outcome=outcome, exit_reason="completed", reply=reply, reason_code=error)
+    save_run(db, run, conversation.id, clock)
+    conversation_service.add_message(
+        db, conversation, "assistant", reply, clock, response_type=response_type, run_id=run.run_id
+    )
     return _response(
-        conversation.id, run_id=None, response_type=response_type, outcome=outcome, reply=reply, pending=None,
-        ticket=ticket, exit_reason="completed", usage=dict(NO_USAGE), trace=[] if include_trace else None,
-    )  # fmt: skip
+        conversation.id,
+        run_id=run.run_id,
+        response_type=response_type,
+        outcome=outcome,
+        reply=reply,
+        pending=None,
+        ticket=ticket,
+        exit_reason="completed",
+        usage=run.usage(),
+        trace=run.steps if include_trace else None,
+    )
 
 
 def _apply_effects(db: Session, clock: Clock, conversation_id: str, run: AgentRun, effects: list[dict]):

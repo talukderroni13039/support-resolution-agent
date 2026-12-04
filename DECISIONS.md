@@ -285,6 +285,28 @@ Evals after the change (19 cases):
 
 ## 2026-12-04 — Week 1 reflection
 
+**What the framework (Pydantic AI) made easy:**
+- The typed way to finish. `respond` became an output type the framework validates and retries on,
+  where the raw loop needed its own terminal-tool handling and a hand-written nudge.
+- The loop mechanics I had to get exactly right by hand: replaying the assistant turn unchanged and
+  answering every tool call in one message.
+- Per-step tokens and duration on every model response, and a request cap in one argument.
+- Tests with no API calls, through its scripted `FunctionModel`.
+
+**What it got in the way of:**
+- It runs tools concurrently by default, which is unsafe with one shared database session. I only
+  knew to set `sequential=True` because I had read how it dispatches tools.
+- Its terminal output bypasses my tool executor, so the runner has to record `respond` afterwards to
+  keep both runners' traces identical.
+- Trace order needed care: I record the model call when the tool-calling node is yielded, before it
+  executes, or the steps come out in the wrong order.
+- It prints a startup banner unless an environment variable is set before import.
+- Its surface is very large and moving fast (version 2.78). I use a small part of it and had to read
+  the installed package to find the current names, because what I remembered was out of date.
+
+**What it did not change:** quality or cost. Both runners score the same on the golden set and use
+about the same number of model calls. The framework saved code, not model behaviour.
+
 - The eligibility decision was never wrong in any run: every failure was about which tool to call
   first or how the reply was labelled. Keeping the rules in code paid off immediately.
 - Both runners now score the same and cost the same (about $0.001 and 2.6 model calls per case in

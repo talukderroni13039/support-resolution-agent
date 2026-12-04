@@ -16,7 +16,9 @@ class AgentRunRecord(Base):
 
     id: Mapped[str] = mapped_column(String, primary_key=True)
     conversation_id: Mapped[str | None] = mapped_column(ForeignKey("conversations.id"), nullable=True)
-    runner: Mapped[str] = mapped_column(String)  # raw, framework
+    runner: Mapped[str] = mapped_column(
+        String
+    )  # raw, framework, or code (a yes / no resolved without the model)
     model: Mapped[str] = mapped_column(String)
     status: Mapped[str] = mapped_column(String)  # completed, stopped
     outcome: Mapped[str | None] = mapped_column(String, nullable=True)

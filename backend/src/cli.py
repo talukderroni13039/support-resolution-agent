@@ -57,9 +57,9 @@ async def chat(args: argparse.Namespace) -> int:
                     print(f"  pending action: {data['pending_action']['summary']} (reply yes or no)")
                 if data["ticket"]:
                     print(f"  ticket: {data['ticket']['ticket_number']} [{data['ticket']['status']}]")
-                if data["run_id"] is None:
-                    print(f"  resolved in code, no model call  outcome={data['outcome']}")
-                elif args.json:
+                if data["usage"]["llm_calls"] == 0:
+                    print("  resolved in code, no model call")
+                if args.json:
                     print(json.dumps(data["trace"], indent=2, ensure_ascii=False))
                 elif not args.no_trace:
                     print(format_trace(chat_service.get_run(db, data["run_id"])))

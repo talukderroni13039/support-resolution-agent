@@ -142,11 +142,14 @@ def test_yes_sends_the_request_to_staff_without_a_model_call(client, db, scripte
     calls_before = len(scripted.requests)
     reply = chat(client, sid, "yes")
     assert len(scripted.requests) == calls_before  # resolved in code
-    assert (reply["outcome"], reply["response_type"], reply["run_id"]) == (
-        "ticket_created",
-        "ticket_created",
-        None,
-    )
+    assert (reply["outcome"], reply["response_type"]) == ("ticket_created", "ticket_created")
+    # Even a turn resolved in code is a run with a trace.
+    run = data(client.get(f"{API}/runs/{reply['run_id']}"))
+    assert (run["runner"], run["usage"]["llm_calls"], run["exit_reason"]) == ("code", 0, "completed")
+    step = run["steps"][0]
+    assert (step["type"], step["name"], step["status"]) == ("tool_call", "resolve_pending_action", "ok")
+    assert step["input"]["decision"] == "confirm" and step["input"]["order_number"] == "1042"
+    assert step["output"]["ticket_number"] == "T-0501"
     assert reply["ticket"] == {"ticket_number": "T-0501", "type": "return", "status": "needs_staff"}
     assert (
         "T-0501" in reply["reply"] and "2 business days" in reply["reply"] and reply["pending_action"] is None
@@ -171,6 +174,8 @@ def test_no_cancels_and_nothing_is_created(client, db, scripted):
     reply = chat(client, sid, "no thanks")
     assert len(scripted.requests) == calls_before
     assert (reply["outcome"], reply["pending_action"], reply["ticket"]) == ("answered", None, None)
+    cancelled = data(client.get(f"{API}/runs/{reply['run_id']}"))["steps"][0]
+    assert (cancelled["input"]["decision"], cancelled["output"]) == ("cancel", {"status": "cancelled"})
     assert db.scalar(select(PendingAction)).status == "cancelled"
     assert (count(db, ReturnRecord), count(db, Ticket)) == (0, 0)
 

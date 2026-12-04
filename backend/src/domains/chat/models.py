@@ -1,4 +1,4 @@
-"""Conversations and messages (spec section 8.2). Tickets and pending actions arrive in Week 2."""
+"""Conversations and messages (spec section 8.2). Tickets and pending actions live in `tickets/`."""
 
 from __future__ import annotations
 
