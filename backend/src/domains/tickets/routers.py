@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -25,6 +27,12 @@ class RejectRequest(BaseModel):
     staff_name: str = Field(min_length=1, max_length=80)
     note: str = Field(min_length=1, max_length=2000)
     final_reply: str = Field(min_length=1, max_length=4000)
+
+
+class InspectReturnRequest(BaseModel):
+    staff_name: str = Field(min_length=1, max_length=80)
+    result: Literal["received_ok", "received_not_ok", "not_received"]
+    note: str | None = Field(default=None, max_length=2000)
 
 
 @router.get("/tickets")
@@ -64,5 +72,20 @@ def reject_ticket(
 ) -> JSONResponse:
     ticket = approval_service.reject(
         db, clock, ticket_number, body.staff_name.strip(), body.note, body.final_reply
+    )
+    return ok(request, ticket_service.ticket_detail(db, ticket, clock))
+
+
+@router.post("/tickets/{ticket_number}/inspect-return")
+def inspect_return(
+    ticket_number: str,
+    body: InspectReturnRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+    clock: Clock = Depends(get_clock),
+) -> JSONResponse:
+    """The warehouse result for a return: this, not the chat, is what pays or declines the refund."""
+    ticket = approval_service.inspect_return(
+        db, clock, ticket_number, body.staff_name.strip(), body.result, body.note
     )
     return ok(request, ticket_service.ticket_detail(db, ticket, clock))

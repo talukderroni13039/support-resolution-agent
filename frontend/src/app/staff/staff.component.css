@@ -246,3 +246,12 @@ button.danger {
     grid-template-rows: minmax(0, 1fr) minmax(0, 2fr);
   }
 }
+
+.row-sub.waiting {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.actions.wrap {
+  flex-wrap: wrap;
+}

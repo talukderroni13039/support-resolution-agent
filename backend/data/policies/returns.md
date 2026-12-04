@@ -10,5 +10,8 @@ Returned shoes must be unworn, in their original box, with all tags attached. Sh
 ## How a return works
 Once a return is started we email a prepaid return label. Drop the parcel at any carrier location within 14 days of receiving the label. Your refund is paid after the warehouse receives and checks the shoes.
 
+## What happens when your return arrives
+Our team checks the returned pair. If it is unworn and complete, the refund is paid to your original payment method and usually appears within 5 to 7 business days; we email you when it is sent. If the pair has been worn or is damaged, the return is declined, no refund is paid, and we send the pair back to you. If we do not receive the parcel within 14 days of sending the label, the return is closed and no refund is paid.
+
 ## Items that cannot be returned
 Final-sale items, gift cards, and items already returned or refunded cannot be returned. Orders that have not been delivered yet cannot be returned; an order that is still processing can be cancelled instead.

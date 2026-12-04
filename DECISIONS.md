@@ -212,6 +212,31 @@ What went wrong and what it taught:
 - The dev server kept serving a stale bundle after a build error while files were half-written, so
   my first browser check showed the old UI. Restarting it fixed it; the code was fine.
 
+## 2026-12-04 — Return inspection: the refund for a return is paid by staff, not by the chat
+
+**Asked for by the developer** while testing: a confirmed return showed `resolved_by_bot`, and the
+question was how the money gets paid and what happens if the shoes come back worn or never arrive.
+**Gap found:** the spec gives `returns.status` the values `label_sent` and `received` but defines no
+step that moves between them, so a self-service return could never reach a refund.
+**Options:** leave it (as the spec does); refund immediately on confirmation; add a warehouse step.
+**Decision:** a warehouse step in the Staff tab. Refunding on confirmation would trust "they're
+unworn" with money; the label only costs postage.
+**How it works:** the ticket stays `resolved_by_bot` (the chat request is finished, as the spec says),
+and the return record carries the state. `POST /staff/tickets/{n}/inspect-return` takes one of:
+
+| Result | Refund | Item afterwards | Customer email |
+|---|---|---|---|
+| `received_ok` | Price paid, recorded once | `refunded` | Refund sent, 5 to 7 business days |
+| `received_not_ok` (note required) | None | `return_declined`, cannot be returned again | Declined with the reason; pair sent back |
+| `not_received` | None | back to `none` | Return closed; can start again if still in the window |
+
+The refund amount is always the price paid, computed in code; staff cannot type a figure. A second
+inspection is refused with 409.
+**Trade-off:** this is beyond the spec, and it adds two values (`declined`, `not_received`) to
+`returns.status` and one (`return_declined`) to `order_items.return_status`. Nothing closes a return
+automatically after 14 days; staff click "Not received". No eval case covers it, because no model is
+involved: it has unit and API tests only (10 backend, 4 frontend).
+
 ## 2026-12-04 — Week 1 reflection
 
 - The eligibility decision was never wrong in any run: every failure was about which tool to call

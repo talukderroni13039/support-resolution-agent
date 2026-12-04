@@ -13,6 +13,7 @@ const ROW = {
   ticket_number: 'T-0501',
   type: 'damaged_item',
   status: 'needs_staff',
+  return_status: null,
   summary: 'Summit Hiker (size 7), order 1101: Sole torn on arrival.',
   customer: { id: 'cus_lina', name: 'Lina Haddad', email: 'lina@example.com' },
   order_number: '1101',
@@ -37,6 +38,7 @@ const DETAIL = {
     { id: 'm1', role: 'customer', content: 'My shoes arrived with a torn sole.', response_type: null, run_id: null, created_at: null },
   ],
   refunds: [],
+  returns: [],
   events: [{ actor: 'bot', event: 'created', created_at: null }],
 };
 const APPROVED = {
@@ -163,6 +165,87 @@ describe('StaffComponent', () => {
     fixture.detectChanges();
     expect(query('resolution')?.textContent).toContain('Rejected by Asha');
     expect(query('ticket-detail')?.textContent).toContain('Photos show wear.');
+  });
+
+  describe('return inspection', () => {
+    const RETURN_ROW = { ...ROW, ticket_number: 'T-0502', type: 'return', status: 'resolved_by_bot', return_status: 'label_sent', proposed_action: null };
+    const RETURN_DETAIL = {
+      ...DETAIL,
+      ...RETURN_ROW,
+      draft_reply: null,
+      order: { ...DETAIL.order, item: { ...DETAIL.order.item, price_paid: 129, return_status: 'return_started' } },
+      returns: [{ label_code: 'RL-1042-17', status: 'label_sent', reason: 'Changed my mind' }],
+    };
+
+    function openReturn(): void {
+      start([RETURN_ROW]);
+      query<HTMLButtonElement>('ticket-row')!.click();
+      http.expectOne(`${API}/staff/tickets/T-0502`).flush(ok(RETURN_DETAIL));
+      fixture.detectChanges();
+    }
+
+    it('shows a return waiting for its parcel, with no approve button', () => {
+      openReturn();
+      expect(query('ticket-row')?.textContent).toContain('Return: Waiting for parcel');
+      expect(query('ticket-detail')?.textContent).toContain('RL-1042-17');
+      expect(query('inspect-ok')?.textContent).toContain('refund $129.00');
+      expect(query('approve')).toBeNull();
+    });
+
+    it('lists returns to inspect through the filter', () => {
+      start();
+      fixture.componentInstance.setStatus('awaiting_return');
+      http.expectOne(`${API}/staff/tickets?status=awaiting_return`).flush(ok({ tickets: [RETURN_ROW] }));
+      fixture.detectChanges();
+      expect(query('ticket-row')?.textContent).toContain('T-0502');
+    });
+
+    it('records "received, as described" and shows the refund', () => {
+      openReturn();
+      fixture.componentInstance.staffName = 'Asha';
+      fixture.componentInstance.inspect('received_ok');
+      const request = http.expectOne(`${API}/staff/tickets/T-0502/inspect-return`);
+      expect(request.request.body).toEqual({ staff_name: 'Asha', result: 'received_ok', note: null });
+      request.flush(
+        ok({
+          ...RETURN_DETAIL,
+          return_status: 'received',
+          returns: [{ ...RETURN_DETAIL.returns[0], status: 'received' }],
+          refunds: [{ amount: 129, approved_by: 'Asha' }],
+          final_reply: 'A refund of $129.00 is on its way.',
+        }),
+      );
+      http.expectOne(`${API}/staff/tickets?status=needs_staff`).flush(ok({ tickets: [] }));
+      fixture.detectChanges();
+      expect(query('return-result')?.textContent).toContain('Received, refunded');
+      expect(query('return-result')?.textContent).toContain('refund of $129.00 recorded by Asha');
+      expect(query('inspect-ok')).toBeNull();
+    });
+
+    it('needs a note to decline, and needs a name for any result', () => {
+      openReturn();
+      fixture.componentInstance.inspect('received_ok'); // no name yet
+      fixture.componentInstance.staffName = 'Asha';
+      fixture.componentInstance.inspect('received_not_ok'); // no note yet
+      http.expectNone(`${API}/staff/tickets/T-0502/inspect-return`);
+
+      fixture.componentInstance.note = 'Soles are scuffed.';
+      fixture.componentInstance.inspect('received_not_ok');
+      const request = http.expectOne(`${API}/staff/tickets/T-0502/inspect-return`);
+      expect(request.request.body).toEqual({ staff_name: 'Asha', result: 'received_not_ok', note: 'Soles are scuffed.' });
+      request.flush(
+        ok({
+          ...RETURN_DETAIL,
+          return_status: 'declined',
+          returns: [{ ...RETURN_DETAIL.returns[0], status: 'declined' }],
+          resolution_note: 'Soles are scuffed.',
+        }),
+      );
+      http.expectOne(`${API}/staff/tickets?status=needs_staff`).flush(ok({ tickets: [] }));
+      fixture.detectChanges();
+      expect(query('return-result')?.textContent).toContain('Received, declined');
+      expect(query('ticket-detail')?.textContent).toContain('Soles are scuffed.');
+    });
   });
 
   it('shows the error when a ticket was already resolved by someone else', () => {

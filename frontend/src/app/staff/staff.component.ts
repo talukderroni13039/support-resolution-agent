@@ -2,7 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { ApiError, ApiService, StaffTicket, TicketDetail } from '../api.service';
+import { ApiError, ApiService, InspectionResult, StaffTicket, TicketDetail } from '../api.service';
 
 const STAFF_NAME_KEY = 'stepup.staffName';
 
@@ -11,6 +11,13 @@ const STATUS_LABELS: Record<string, string> = {
   approved: 'Approved',
   rejected: 'Rejected',
   resolved_by_bot: 'Resolved by bot',
+};
+
+const RETURN_LABELS: Record<string, string> = {
+  label_sent: 'Waiting for parcel',
+  received: 'Received, refunded',
+  declined: 'Received, declined',
+  not_received: 'Not received',
 };
 
 function readStaffName(): string {
@@ -33,6 +40,7 @@ export class StaffComponent implements OnInit {
 
   readonly filters = [
     { value: 'needs_staff', label: 'Needs staff' },
+    { value: 'awaiting_return', label: 'Returns to inspect' },
     { value: '', label: 'All tickets' },
     { value: 'approved', label: 'Approved' },
     { value: 'rejected', label: 'Rejected' },
@@ -101,6 +109,28 @@ export class StaffComponent implements OnInit {
       next: (updated) => this.decided(updated),
       error: (err) => this.fail(err),
     });
+  }
+
+  /** The warehouse result for a returned parcel. Only "received, as described" pays a refund. */
+  inspect(result: InspectionResult): void {
+    const ticket = this.selected();
+    const name = this.staffName.trim();
+    if (!ticket || !name || this.saving() || (result === 'received_not_ok' && !this.note.trim())) {
+      return;
+    }
+    this.saving.set(true);
+    this.api.inspectReturn(ticket.ticket_number, this.rememberName(), result, this.note.trim()).subscribe({
+      next: (updated) => this.decided(updated),
+      error: (err) => this.fail(err),
+    });
+  }
+
+  awaitingParcel(ticket: TicketDetail): boolean {
+    return ticket.returns.some((r) => r.status === 'label_sent');
+  }
+
+  returnLabel(status: string | null): string {
+    return status ? (RETURN_LABELS[status] ?? status) : '';
   }
 
   canDecide(): boolean {

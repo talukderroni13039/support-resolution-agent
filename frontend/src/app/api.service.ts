@@ -93,7 +93,11 @@ export interface RunTrace {
   usage: Usage;
 }
 
+export type InspectionResult = 'received_ok' | 'received_not_ok' | 'not_received';
+
 export interface StaffTicket extends TicketBrief {
+  /** For a return the bot started: label_sent (waiting for the parcel), received, declined, not_received. */
+  return_status: string | null;
   summary: string;
   customer: Customer;
   order_number: string | null;
@@ -116,6 +120,7 @@ export interface TicketDetail extends StaffTicket {
   } | null;
   conversation: ChatMessage[];
   refunds: { amount: number; approved_by: string }[];
+  returns: { label_code: string; status: string; reason: string }[];
   events: { actor: string; event: string; created_at: string | null }[];
 }
 
@@ -200,6 +205,14 @@ export class ApiService {
     return this.post<TicketDetail>(`/staff/tickets/${encodeURIComponent(ticketNumber)}/approve`, {
       staff_name: staffName,
       final_reply: finalReply,
+    });
+  }
+
+  inspectReturn(ticketNumber: string, staffName: string, result: InspectionResult, note: string): Observable<TicketDetail> {
+    return this.post<TicketDetail>(`/staff/tickets/${encodeURIComponent(ticketNumber)}/inspect-return`, {
+      staff_name: staffName,
+      result,
+      note: note || null,
     });
   }
 

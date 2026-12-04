@@ -131,7 +131,10 @@ npm start                                # http://localhost:4200
 The Chat tab lets you pick a seeded customer, chat, confirm or cancel a prepared return, reload to
 restore the conversation, and open the step trace for any reply. The Staff tab lists tickets by
 status and lets staff read the agent's summary, proposal, order facts, and draft reply, then
-approve, edit, or reject. Refunds and emails are mock records in the database.
+approve, edit, or reject. For a return the bot started, the "Returns to inspect" filter shows it
+waiting for its parcel, and staff record what the warehouse found: received as described (the
+refund of the price paid is recorded), not as described (declined, no refund), or not received
+(closed, no refund). Refunds and emails are mock records in the database.
 
 ## Run the evals
 
@@ -196,11 +199,11 @@ the runs that failed.
 
 ```powershell
 cd backend
-uv run pytest            # 227 tests, no API calls (scripted model, fixed clock, in-memory database)
+uv run pytest            # 237 tests, no API calls (scripted model, fixed clock, in-memory database)
 uv run ruff check .
 
 cd ..\frontend
-npm test -- --watch=false --browsers=ChromeHeadless    # 26 tests; needs Chrome
+npm test -- --watch=false --browsers=ChromeHeadless    # 30 tests; needs Chrome
 npm run build
 ```
 

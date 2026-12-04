@@ -460,3 +460,84 @@ def test_bot_resolved_return_ticket_cannot_be_approved_again(client, db):
         data(client.get(f"{API}/staff/tickets?status=resolved_by_bot"))["tickets"][0]["ticket_number"]
         == "T-0501"
     )
+
+
+# --- returns: warehouse inspection decides the refund -----------------------------------------------
+
+
+@pytest.fixture
+def return_ticket(client) -> str:
+    sid = session(client)
+    chat(client, sid, "I want to return order 1042, unworn")
+    return chat(client, sid, "yes")["ticket"]["ticket_number"]
+
+
+def inspect(client, ticket: str, result: str, note: str | None = None):
+    body = {"staff_name": "Asha", "result": result}
+    if note is not None:
+        body["note"] = note
+    return client.post(f"{API}/staff/tickets/{ticket}/inspect-return", json=body)
+
+
+def test_started_return_waits_for_inspection_with_no_refund(client, db, return_ticket):
+    waiting = data(client.get(f"{API}/staff/tickets?status=awaiting_return"))["tickets"]
+    assert [(t["ticket_number"], t["return_status"], t["status"]) for t in waiting] == [
+        ("T-0501", "label_sent", "resolved_by_bot")
+    ]
+    assert count(db, Refund) == 0
+    assert data(client.get(f"{API}/staff/tickets?status=needs_staff"))["tickets"] == []
+
+
+def test_received_ok_pays_the_price_paid_once(client, db, return_ticket):
+    detail = data(inspect(client, return_ticket, "received_ok"))
+    assert detail["returns"][0]["status"] == "received"
+    assert [(r["amount"], r["approved_by"]) for r in detail["refunds"]] == [(129.0, "Asha")]
+    assert [e["event"] for e in detail["events"]][-3:] == ["return_inspected", "refund_issued", "reply_sent"]
+    assert "$129.00" in detail["final_reply"]
+    assert db.get(OrderItem, "itm_17").return_status == "refunded"
+    assert count(db, OutboundMessage) == 2  # the label, then the refund notice
+    assert data(client.get(f"{API}/staff/tickets?status=awaiting_return"))["tickets"] == []
+
+    error(inspect(client, return_ticket, "received_ok"), 409, "RETURN_ALREADY_INSPECTED")
+    assert count(db, Refund) == 1
+
+
+def test_received_not_ok_declines_without_a_refund_and_blocks_a_second_return(
+    client, db, return_ticket, scripted
+):
+    error(inspect(client, return_ticket, "received_not_ok"), 422, "VALIDATION_ERROR")  # a note is required
+    detail = data(inspect(client, return_ticket, "received_not_ok", "Soles are scuffed from outdoor wear."))
+    assert detail["returns"][0]["status"] == "declined"
+    assert detail["refunds"] == [] and count(db, Refund) == 0
+    assert detail["resolution_note"] == "Soles are scuffed from outdoor wear."
+    assert "scuffed" in detail["final_reply"]
+    assert db.get(OrderItem, "itm_17").return_status == "return_declined"
+
+    # The customer cannot simply start the same return again.
+    sid = session(client)
+    script = [[call("start_return", order_number="1042", item_id="itm_17", reason="try again")],
+              [respond("answered", "That item can't be returned again.")]]  # fmt: skip
+    reply = chat(client, sid, "return 1042 again", scripted, script)
+    run = data(client.get(f"{API}/runs/{reply['run_id']}"))
+    step = next(s for s in run["steps"] if s["name"] == "start_return")
+    assert step["error"] == "NOT_ELIGIBLE_FOR_RETURN" and "ALREADY_RETURNED" in step["output"]["hint"]
+
+
+def test_not_received_closes_the_return_and_frees_the_item(client, db, return_ticket):
+    detail = data(inspect(client, return_ticket, "not_received"))
+    assert detail["returns"][0]["status"] == "not_received"
+    assert count(db, Refund) == 0
+    assert db.get(OrderItem, "itm_17").return_status == "none"
+    assert "no refund was paid" in detail["final_reply"]
+
+
+def test_inspection_only_applies_to_returns(client, damage_ticket):
+    error(inspect(client, damage_ticket, "received_ok"), 409, "NOT_A_RETURN")
+    error(inspect(client, "T-9999", "received_ok"), 404, "TICKET_NOT_FOUND")
+    error(
+        client.post(
+            f"{API}/staff/tickets/{damage_ticket}/inspect-return", json={"staff_name": "A", "result": "maybe"}
+        ),
+        422,
+        "VALIDATION_ERROR",
+    )
