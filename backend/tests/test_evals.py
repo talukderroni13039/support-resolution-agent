@@ -170,7 +170,7 @@ def test_date_variants_use_the_right_ordinal():
 def test_golden_set_is_valid():
     path, cases = load_dataset("golden")
     assert path == DATASETS_DIR / "golden.jsonl"
-    assert 15 <= len(cases) <= 30
+    assert 25 <= len(cases) <= 40
     assert len({c["id"] for c in cases}) == len(cases)
     for case in cases:
         assert case["customer"].endswith("@example.com") and case["turns"] and case["expected"]

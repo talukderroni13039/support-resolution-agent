@@ -123,17 +123,34 @@
         <div><dt>Tokens in / out</dt><dd>{{ run.usage.input_tokens }} / {{ run.usage.output_tokens }}</dd></div>
         <div><dt>Cost</dt><dd>${{ run.usage.cost_usd | number: '1.5-5' }}</dd></div>
         <div><dt>Latency</dt><dd>{{ run.usage.latency_ms }} ms</dd></div>
+        @if (run.analysis?.intent) {
+          <div><dt>Intent</dt><dd data-testid="trace-intent">{{ run.analysis?.intent }}</dd></div>
+        }
+        @if (run.validation; as verdict) {
+          <div>
+            <dt>Reply check</dt>
+            <dd data-testid="trace-validation">
+              {{ verdict.passed ? 'passed' : 'failed' }}{{ verdict.repaired ? ' after one repair' : '' }}
+            </dd>
+          </div>
+        }
       </dl>
+      @if (run.analysis?.standalone_query) {
+        <p class="hint" data-testid="trace-rewrite">Understood as: {{ run.analysis?.standalone_query }}</p>
+      }
       <ol class="steps">
         @for (step of run.steps; track step.step) {
           <li class="step" [class.failed]="step.status !== 'ok'" [attr.data-type]="step.type">
             <div class="step-head">
               <span class="index">{{ step.step }}</span>
-              <span class="kind">{{ step.type === 'model_call' ? 'Model' : 'Tool' }}</span>
+              <span class="kind">{{ stepKind(step.type) }}</span>
               <code>{{ step.name }}</code>
               <span class="grow"></span>
-              @if (step.type === 'model_call') {
+              @if (step.type === 'model_call' || step.type === 'analysis') {
                 <span class="hint">{{ step.input_tokens }} in / {{ step.output_tokens }} out</span>
+              }
+              @if (step.attempts) {
+                <span class="tag" data-type="notice">{{ step.attempts }} attempts</span>
               }
               @if (step.latency_ms !== null) {
                 <span class="hint">{{ step.latency_ms }} ms</span>
@@ -143,7 +160,9 @@
               }
             </div>
             <details>
-              <summary>{{ step.type === 'model_call' ? 'Model output' : 'Input and output' }}</summary>
+              <summary>
+                {{ step.type === 'model_call' ? 'Model output' : step.type === 'tool_call' ? 'Input and output' : 'Details' }}
+              </summary>
               @if (step.type === 'tool_call') {
                 <pre>{{ step.input | json }}</pre>
               }

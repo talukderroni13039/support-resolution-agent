@@ -1,0 +1,54 @@
+{
+  "id": "G-010",
+  "customer": "maya@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "What's the capital of France?",
+      "run_id": "run_bd4009fe",
+      "reply": "I can only help with StepUp Shoes orders, shipping, returns, refunds, and store policies. Is there something along those lines I can help you with?",
+      "outcome": "out_of_scope",
+      "exit_reason": "completed",
+      "intent": "out_of_scope",
+      "standalone_query": "What's the capital of France?",
+      "validation": null,
+      "timings": {
+        "analyze_ms": 1317,
+        "act_ms": 3,
+        "validate_ms": 0
+      },
+      "usage": {
+        "llm_calls": 1,
+        "agent_llm_calls": 0,
+        "input_tokens": 1442,
+        "output_tokens": 85,
+        "cost_usd": 0.000187,
+        "latency_ms": 1320
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "What's the capital of France?",
+            "intent": "out_of_scope",
+            "in_scope": false,
+            "order_number": null,
+            "direct_reply": null,
+            "reason": "General knowledge question unrelated to StepUp Shoes orders or policies."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1317,
+          "input_tokens": 1442,
+          "output_tokens": 85,
+          "cost_usd": 0.000187
+        }
+      ]
+    }
+  ]
+}

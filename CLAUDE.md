@@ -1,9 +1,9 @@
 # Notes for coding agents
 
-Build reference: `support-resolution-agent-spec.md`. Follow its section 17 build rules. Week 1 is
-done (tag `week1-frameworks`), and the ticket features from Week 2 were pulled forward at the
-developer's request; see `DECISIONS.md` for what is and is not built. Otherwise build one bootcamp
-week at a time and do not start a later week's scope early.
+Build reference: `support-resolution-agent-spec.md`. Follow its section 17 build rules. Week 1
+(tag `week1-frameworks`) and Week 2 (the harness, 2026-12-11) are done; see `DECISIONS.md` for what
+is and is not built. Week 3 (dev and held-out eval split, LLM judge, `EVALS.md`) is not started.
+Build one bootcamp week at a time and do not start a later week's scope early.
 
 ## Commands (PowerShell, from `backend/`)
 
@@ -13,7 +13,7 @@ uv run pytest                                              # no API calls
 uv run ruff check . ; uv run ruff format .
 uv run python scripts/seed_data.py                         # wipes and reseeds data/app.db
 uv run python -m src.cli chat --customer maya@example.com "..."
-uv run python -m evals.run --dataset golden --runner both  # real API calls, about $0.03
+uv run python -m evals.run --dataset golden --runner both  # real API calls, about $0.12
 uv run python -m src.cli usage                             # recorded spend
 ```
 
@@ -41,6 +41,15 @@ Frontend, from `frontend/`: `npm start`, `npm run build`,
 - **Eval numbers** in any document are copied from `backend/evals/results/`. Never hand-edit a
   result file. Commit every run, including the bad ones.
 - **`claude-haiku-5-5` rejects `temperature`.** Depth is `LLM_EFFORT`. See `DECISIONS.md`.
-- Default tests must make no API calls: use `tests/fakes.py` (scripted models) and the fixtures in
+- **The harness is shared.** Run limits live in `agent/agent_state.py` (`RunGuard`), reply checks in
+  `chat/guardrails/output_validator.py`, retries in `core/retry.py`. Both runners must use them; a
+  guard added to one loop only is a bug. A run that hits a limit raises `RunStopped`.
+- **Tool output is data.** Fields outsiders can write into (`internal_note`) never count as facts in
+  the output validator. Order 1050's note and `data/policies/refunds.md` contain seeded injections on
+  purpose; do not remove them.
+- **Every outside call** (carrier, email, model) has a timeout, retries with backoff, and a typed
+  error. Make one fail with `fault_injection.use("carrier:down")` in a test, or `"faults"` in an eval
+  case.
+- Default tests must make no API calls: use `tests/fakes.py` (scripted models, scripted analyzer) and the fixtures in
   `tests/conftest.py` (fixed clock, in-memory seeded database).
 - Record deviations from the spec in `DECISIONS.md`, dated with the real date.

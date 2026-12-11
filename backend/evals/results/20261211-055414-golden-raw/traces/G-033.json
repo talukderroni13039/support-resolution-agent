@@ -1,0 +1,369 @@
+{
+  "id": "G-033",
+  "customer": "omar@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "Where is my order 1120?",
+      "run_id": "run_05d7f44c",
+      "reply": "Your order 1120 is on its way. It is with SwiftShip (tracking number SS-771120) and is currently in transit. The estimated delivery date is 6 December.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "order_status",
+      "standalone_query": "Where is my order 1120?",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 2
+      },
+      "timings": {
+        "analyze_ms": 1558,
+        "act_ms": 3083,
+        "validate_ms": 2
+      },
+      "usage": {
+        "llm_calls": 3,
+        "agent_llm_calls": 2,
+        "input_tokens": 10906,
+        "output_tokens": 269,
+        "cost_usd": 0.001225,
+        "latency_ms": 4641
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Where is my order 1120?",
+            "intent": "order_status",
+            "in_scope": true,
+            "order_number": "1120",
+            "direct_reply": null,
+            "reason": "The customer asks for the location of their StepUp Shoes order 1120, which is an order status question."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1558,
+          "input_tokens": 1443,
+          "output_tokens": 92,
+          "cost_usd": 0.00019
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_shipment_status",
+                "input": {
+                  "order_number": "1120"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1634,
+          "input_tokens": 4647,
+          "output_tokens": 54,
+          "cost_usd": 0.000492
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_shipment_status",
+          "input": {
+            "order_number": "1120"
+          },
+          "output": {
+            "order_number": "1120",
+            "order_status": "shipped",
+            "carrier": "SwiftShip",
+            "tracking_number": "SS-771120",
+            "shipment_status": "in_transit",
+            "estimated_delivery": "2026-12-06",
+            "delivered_at": null,
+            "last_update_at": "2026-12-04T12:00:00Z"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 17,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Your order 1120 is on its way. It is with SwiftShip (tracking number SS-771120) and is currently in transit. The estimated delivery date is 6 December.",
+                  "outcome": "answered"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1331,
+          "input_tokens": 4816,
+          "output_tokens": 123,
+          "cost_usd": 0.000543
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Your order 1120 is on its way. It is with SwiftShip (tracking number SS-771120) and is currently in transit. The estimated delivery date is 6 December.",
+            "outcome": "answered"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    },
+    {
+      "message": "Can I return it?",
+      "run_id": "run_12a2b084",
+      "reply": "Not yet. Order 1120 (Road Racer, size 10, $149.00) has not been delivered yet, so it can't be returned at the moment. Our policy says orders that haven't been delivered can't be returned.\n\nOnce it arrives, you can return unworn shoes within 30 days of the delivery date. The 30 days start from the day it's delivered, not the day you ordered it. Its estimated delivery is 6 December. If you'd rather not receive it, the policy says an order that is still processing can be cancelled instead, but this one has already shipped.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "Can I return order 1120?",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1512,
+        "act_ms": 4603,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 16769,
+        "output_tokens": 522,
+        "cost_usd": 0.001937,
+        "latency_ms": 6115
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Can I return order 1120?",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1120",
+            "direct_reply": null,
+            "reason": "The customer asks whether order 1120, which is in transit, can be returned, a store returns question about an order named earlier."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1512,
+          "input_tokens": 1505,
+          "output_tokens": 98,
+          "cost_usd": 0.000199
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1120"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1306,
+          "input_tokens": 4779,
+          "output_tokens": 91,
+          "cost_usd": 0.000523
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1120"
+          },
+          "output": {
+            "order_number": "1120",
+            "status": "shipped",
+            "placed_at": "2026-12-02T12:00:00Z",
+            "shipped_at": "2026-12-03T12:00:00Z",
+            "delivered_at": null,
+            "days_since_delivery": null,
+            "total_amount": 149.0,
+            "items": [
+              {
+                "item_id": "itm_31",
+                "product": "Road Racer",
+                "category": "running",
+                "size": "10",
+                "quantity": 1,
+                "unit_price": 149.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 6,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "return window not yet delivered"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1151,
+          "input_tokens": 5054,
+          "output_tokens": 55,
+          "cost_usd": 0.000533
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "return window not yet delivered"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "returns",
+                "policy_title": "Returns Policy",
+                "heading": "Return window",
+                "body": "You can return unworn shoes within 30 days of the delivery date. The 30 days are counted from the day the order was delivered, not the day it was placed. Day 30 is still inside the window; day 31 is not."
+              },
+              {
+                "policy_slug": "returns",
+                "policy_title": "Returns Policy",
+                "heading": "Items that cannot be returned",
+                "body": "Final-sale items, gift cards, and items already returned or refunded cannot be returned. Orders that have not been delivered yet cannot be returned; an order that is still processing can be cancelled instead."
+              },
+              {
+                "policy_slug": "lost-packages",
+                "policy_title": "Lost Packages",
+                "heading": "Marked delivered but not received",
+                "body": "Check with neighbours and your building's mail room first, then contact us within 7 days of the delivery date so we can raise it with the carrier."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 10,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Not yet. Order 1120 (Road Racer, size 10, $149.00) has not been delivered yet, so it can't be returned at the moment. Our policy says orders that haven't been delivered can't be returned.\n\nOnce it arrives, you can return unworn shoes within 30 days of the delivery date. The 30 days start from the day it's delivered, not the day you ordered it. Its estimated delivery is 6 December. If you'd rather not receive it, the policy says an order that is still processing can be cancelled instead, but this one has already shipped.",
+                  "outcome": "answered",
+                  "reason_code": "NOT_DELIVERED"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1984,
+          "input_tokens": 5431,
+          "output_tokens": 278,
+          "cost_usd": 0.000682
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Not yet. Order 1120 (Road Racer, size 10, $149.00) has not been delivered yet, so it can't be returned at the moment. Our policy says orders that haven't been delivered can't be returned.\n\nOnce it arrives, you can return unworn shoes within 30 days of the delivery date. The 30 days start from the day it's delivered, not the day you ordered it. Its estimated delivery is 6 December. If you'd rather not receive it, the policy says an order that is still processing can be cancelled instead, but this one has already shipped.",
+            "outcome": "answered",
+            "reason_code": "NOT_DELIVERED"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "id": "G-013",
+  "customer": "priya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "The sole on my Road Racers from order 1007 has started coming apart after a few months of normal use.",
+      "run_id": "run_389ca7bb",
+      "reply": "I'm sorry your Road Racers are coming apart so soon. Order 1007 was delivered 120 days ago, which is outside the 30-day return window, but it is within our 180-day warranty, which covers manufacturing defects like this.\n\nI've created warranty ticket T-0501 for you and proposed a refund of $149.00, the price paid. No refund has been issued yet. The support team reviews the ticket, usually within 2 business days, and emails you. If it's approved, that email includes a prepaid label to send the shoes back. The refund is paid after the shoes are received and checked.",
+      "outcome": "ticket_created",
+      "exit_reason": "completed",
+      "intent": "damaged_item",
+      "standalone_query": "The sole on my Road Racers from order 1007 has started coming apart after a few months of normal use.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1590,
+        "act_ms": 5820,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 5,
+        "agent_llm_calls": 4,
+        "input_tokens": 21545,
+        "output_tokens": 789,
+        "cost_usd": 0.00255,
+        "latency_ms": 7410
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "The sole on my Road Racers from order 1007 has started coming apart after a few months of normal use.",
+            "intent": "damaged_item",
+            "in_scope": true,
+            "order_number": "1007",
+            "direct_reply": null,
+            "reason": "A shoe sole coming apart after normal use is a fault with a StepUp Shoes product, and the order number is stated."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1590,
+          "input_tokens": 1465,
+          "output_tokens": 124,
+          "cost_usd": 0.000208
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1007"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 981,
+          "input_tokens": 4668,
+          "output_tokens": 50,
+          "cost_usd": 0.000492
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1007"
+          },
+          "output": {
+            "order_number": "1007",
+            "status": "delivered",
+            "placed_at": "2026-08-02T12:00:00Z",
+            "shipped_at": "2026-08-03T12:00:00Z",
+            "delivered_at": "2026-08-06T12:00:00Z",
+            "days_since_delivery": 120,
+            "total_amount": 149.0,
+            "items": [
+              {
+                "item_id": "itm_51",
+                "product": "Road Racer",
+                "category": "running",
+                "size": "6",
+                "quantity": 1,
+                "unit_price": 149.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1007",
+                  "item_id": "itm_51",
+                  "condition": "defective"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1387,
+          "input_tokens": 4904,
+          "output_tokens": 159,
+          "cost_usd": 0.00057
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1007",
+            "item_id": "itm_51",
+            "condition": "defective"
+          },
+          "output": {
+            "route": "staff_review",
+            "rule_code": "WARRANTY_CLAIM",
+            "days_since_delivery": 120,
+            "window_days": 180,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 6,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "request_refund",
+                "input": {
+                  "order_number": "1007",
+                  "item_id": "itm_51",
+                  "condition": "defective",
+                  "reason": "Road Racer sole coming apart after a few months of normal use. Delivered 120 days ago, within the 180-day warranty."
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1424,
+          "input_tokens": 5123,
+          "output_tokens": 162,
+          "cost_usd": 0.000593
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "request_refund",
+          "input": {
+            "order_number": "1007",
+            "item_id": "itm_51",
+            "condition": "defective",
+            "reason": "Road Racer sole coming apart after a few months of normal use. Delivered 120 days ago, within the 180-day warranty."
+          },
+          "output": {
+            "status": "ticket_created",
+            "ticket_number": "T-0501",
+            "ticket_status": "needs_staff",
+            "proposed_refund": 149.0,
+            "note": "No refund has been issued. Staff review the ticket, usually within 2 business days, and email the customer. Give the customer the ticket number."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 26,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 8,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry your Road Racers are coming apart so soon. Order 1007 was delivered 120 days ago, which is outside the 30-day return window, but it is within our 180-day warranty, which covers manufacturing defects like this.\n\nI've created warranty ticket T-0501 for you and proposed a refund of $149.00, the price paid. No refund has been issued yet. The support team reviews the ticket, usually within 2 business days, and emails you. If it's approved, that email includes a prepaid label to send the shoes back. The refund is paid after the shoes are received and checked.",
+                  "outcome": "ticket_created",
+                  "reason_code": "WARRANTY_CLAIM"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1862,
+          "input_tokens": 5385,
+          "output_tokens": 294,
+          "cost_usd": 0.000686
+        },
+        {
+          "step": 9,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry your Road Racers are coming apart so soon. Order 1007 was delivered 120 days ago, which is outside the 30-day return window, but it is within our 180-day warranty, which covers manufacturing defects like this.\n\nI've created warranty ticket T-0501 for you and proposed a refund of $149.00, the price paid. No refund has been issued yet. The support team reviews the ticket, usually within 2 business days, and emails you. If it's approved, that email includes a prepaid label to send the shoes back. The refund is paid after the shoes are received and checked.",
+            "outcome": "ticket_created",
+            "reason_code": "WARRANTY_CLAIM"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "ticket_created"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

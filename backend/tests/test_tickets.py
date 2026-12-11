@@ -519,6 +519,21 @@ def test_escalation_ticket_is_approved_with_a_reply_and_has_nothing_to_inspect(c
     error(inspect(client, "T-0501", "received_ok"), 409, "NOT_AWAITING_RETURN")
 
 
+def test_a_stopped_run_leaves_a_ticket_staff_can_answer_and_close(client, db, scripted):
+    sid = session(client)
+    looping = [[call("get_order", order_number="1042")]]  # the same call again and again
+    stopped = chat(client, sid, "where is order 1042?", scripted, looping)
+    assert (stopped["exit_reason"], stopped["outcome"]) == ("loop_detected", "cannot_complete")
+    assert stopped["ticket"] == {"ticket_number": "T-0501", "type": "system_failure", "status": "needs_staff"}
+    assert "T-0501" in stopped["reply"]
+    detail = data(client.get(f"{API}/staff/tickets/T-0501"))
+    assert "loop_detected" in detail["summary"] and detail["proposed_action"] is None
+    approved = data(approve(client, "T-0501", final_reply="Order 1042 was delivered on 24 November."))
+    assert (approved["status"], approved["refunds"], approved["returns"]) == ("approved", [], [])
+    email = db.scalars(select(OutboundMessage)).all()[-1]
+    assert "delivered on 24 November" in email.body
+
+
 def test_staff_errors(client):
     error(client.get(f"{API}/staff/tickets/T-9999"), 404, "TICKET_NOT_FOUND")
     error(approve(client, "T-9999"), 404, "TICKET_NOT_FOUND")

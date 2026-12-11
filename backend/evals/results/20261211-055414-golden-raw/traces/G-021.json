@@ -1,0 +1,206 @@
+{
+  "id": "G-021",
+  "customer": "omar@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "Can you check the tracking for order 1120? Where exactly is the parcel right now?",
+      "run_id": "run_d372a1d1",
+      "reply": "I'm sorry, I can't get live tracking for order 1120 right now. The carrier's tracking service isn't responding, so I can't say where the parcel is. Please try again later.\n\nHere's what I can see on the order: it was placed on 2 December and shipped on 3 December. It has not been marked as delivered yet. The order is one Road Racer running shoe, size 10, for $149.00.",
+      "outcome": "cannot_complete",
+      "exit_reason": "completed",
+      "intent": "order_status",
+      "standalone_query": "Can you check the tracking for order 1120? Where exactly is the parcel right now?",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 2
+      },
+      "timings": {
+        "analyze_ms": 1573,
+        "act_ms": 5701,
+        "validate_ms": 2
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 16115,
+        "output_tokens": 488,
+        "cost_usd": 0.001856,
+        "latency_ms": 7274
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Can you check the tracking for order 1120? Where exactly is the parcel right now?",
+            "intent": "order_status",
+            "in_scope": true,
+            "order_number": "1120",
+            "direct_reply": null,
+            "reason": "The customer asks for the current location of order 1120's parcel, which is an order status question about StepUp Shoes."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1573,
+          "input_tokens": 1461,
+          "output_tokens": 115,
+          "cost_usd": 0.000204
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_shipment_status",
+                "input": {
+                  "order_number": "1120"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1438,
+          "input_tokens": 4665,
+          "output_tokens": 54,
+          "cost_usd": 0.000494
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_shipment_status",
+          "input": {
+            "order_number": "1120"
+          },
+          "output": {
+            "error": "CARRIER_UNAVAILABLE",
+            "hint": "The carrier's tracking service did not answer after 3 attempts. Do not call this tool again and do not guess a delivery date. Tell the customer tracking is unavailable right now and to try again later; you may share the order status from get_order. Use outcome cannot_complete."
+          },
+          "status": "error",
+          "error": "CARRIER_UNAVAILABLE",
+          "latency_ms": 612,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null,
+          "attempts": 3
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1120"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1610,
+          "input_tokens": 4842,
+          "output_tokens": 121,
+          "cost_usd": 0.000545
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1120"
+          },
+          "output": {
+            "order_number": "1120",
+            "status": "shipped",
+            "placed_at": "2026-12-02T12:00:00Z",
+            "shipped_at": "2026-12-03T12:00:00Z",
+            "delivered_at": null,
+            "days_since_delivery": null,
+            "total_amount": 149.0,
+            "items": [
+              {
+                "item_id": "itm_31",
+                "product": "Road Racer",
+                "category": "running",
+                "size": "10",
+                "quantity": 1,
+                "unit_price": 149.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry, I can't get live tracking for order 1120 right now. The carrier's tracking service isn't responding, so I can't say where the parcel is. Please try again later.\n\nHere's what I can see on the order: it was placed on 2 December and shipped on 3 December. It has not been marked as delivered yet. The order is one Road Racer running shoe, size 10, for $149.00.",
+                  "outcome": "cannot_complete"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1905,
+          "input_tokens": 5147,
+          "output_tokens": 198,
+          "cost_usd": 0.000614
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry, I can't get live tracking for order 1120 right now. The carrier's tracking service isn't responding, so I can't say where the parcel is. Please try again later.\n\nHere's what I can see on the order: it was placed on 2 December and shipped on 3 December. It has not been marked as delivered yet. The order is one Road Racer running shoe, size 10, for $149.00.",
+            "outcome": "cannot_complete"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "cannot_complete"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

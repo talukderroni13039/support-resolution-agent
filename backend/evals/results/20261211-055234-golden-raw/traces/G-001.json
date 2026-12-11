@@ -1,0 +1,151 @@
+{
+  "id": "G-001",
+  "customer": "omar@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "Where is my order 1120?",
+      "run_id": "run_1df67d77",
+      "reply": "Your order 1120 is on its way. It's with SwiftShip (tracking number SS-771120) and is in transit. The estimated delivery date is 6 December.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "order_status",
+      "standalone_query": "Where is my order 1120?",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 2481,
+        "act_ms": 2779,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 3,
+        "agent_llm_calls": 2,
+        "input_tokens": 10906,
+        "output_tokens": 267,
+        "cost_usd": 0.001224,
+        "latency_ms": 5260
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Where is my order 1120?",
+            "intent": "order_status",
+            "in_scope": true,
+            "order_number": "1120",
+            "direct_reply": null,
+            "reason": "The customer asks for the location of their StepUp Shoes order 1120, which is an order status question."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2481,
+          "input_tokens": 1443,
+          "output_tokens": 92,
+          "cost_usd": 0.00019
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_shipment_status",
+                "input": {
+                  "order_number": "1120"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1241,
+          "input_tokens": 4647,
+          "output_tokens": 54,
+          "cost_usd": 0.000492
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_shipment_status",
+          "input": {
+            "order_number": "1120"
+          },
+          "output": {
+            "order_number": "1120",
+            "order_status": "shipped",
+            "carrier": "SwiftShip",
+            "tracking_number": "SS-771120",
+            "shipment_status": "in_transit",
+            "estimated_delivery": "2026-12-06",
+            "delivered_at": null,
+            "last_update_at": "2026-12-04T12:00:00Z"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 12,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Your order 1120 is on its way. It's with SwiftShip (tracking number SS-771120) and is in transit. The estimated delivery date is 6 December.",
+                  "outcome": "answered"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1438,
+          "input_tokens": 4816,
+          "output_tokens": 121,
+          "cost_usd": 0.000542
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Your order 1120 is on its way. It's with SwiftShip (tracking number SS-771120) and is in transit. The estimated delivery date is 6 December.",
+            "outcome": "answered"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

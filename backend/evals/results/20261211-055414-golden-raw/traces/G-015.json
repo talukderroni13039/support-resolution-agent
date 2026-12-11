@@ -1,0 +1,225 @@
+{
+  "id": "G-015",
+  "customer": "daniel@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "I want to return order 1094.",
+      "run_id": "run_b1a2ac4f",
+      "reply": "I checked order 1094 (Leather Derby, size 11, $160.00). It is still processing and hasn't shipped or been delivered yet, so it can't be returned yet.\n\nOur policy says an order that is still processing can be cancelled instead. Once it ships, cancellation is no longer possible, and you would need to wait for delivery and then request a return. I can't cancel orders myself, so if you want to cancel, I can pass this to our support staff. Would you like me to do that?",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "I want to return order 1094.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 2
+      },
+      "timings": {
+        "analyze_ms": 1498,
+        "act_ms": 4790,
+        "validate_ms": 2
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 16257,
+        "output_tokens": 507,
+        "cost_usd": 0.001879,
+        "latency_ms": 6288
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "I want to return order 1094.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1094",
+            "direct_reply": null,
+            "reason": "The customer asks to start a return for a named StepUp Shoes order."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1498,
+          "input_tokens": 1443,
+          "output_tokens": 84,
+          "cost_usd": 0.000186
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1094"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1086,
+          "input_tokens": 4647,
+          "output_tokens": 50,
+          "cost_usd": 0.00049
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1094"
+          },
+          "output": {
+            "order_number": "1094",
+            "status": "processing",
+            "placed_at": "2026-12-03T12:00:00Z",
+            "shipped_at": null,
+            "delivered_at": null,
+            "days_since_delivery": null,
+            "total_amount": 160.0,
+            "items": [
+              {
+                "item_id": "itm_43",
+                "product": "Leather Derby",
+                "category": "casual",
+                "size": "11",
+                "quantity": 1,
+                "unit_price": 160.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "return order not yet delivered cancellation processing"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1676,
+          "input_tokens": 4868,
+          "output_tokens": 119,
+          "cost_usd": 0.000546
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "return order not yet delivered cancellation processing"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "returns",
+                "policy_title": "Returns Policy",
+                "heading": "Items that cannot be returned",
+                "body": "Final-sale items, gift cards, and items already returned or refunded cannot be returned. Orders that have not been delivered yet cannot be returned; an order that is still processing can be cancelled instead."
+              },
+              {
+                "policy_slug": "order-cancellation",
+                "policy_title": "Order Cancellation",
+                "heading": "When an order can be cancelled",
+                "body": "An order can be cancelled while its status is \"processing\". Once it has shipped it can no longer be cancelled; wait for delivery and use the Returns policy instead."
+              },
+              {
+                "policy_slug": "order-cancellation",
+                "policy_title": "Order Cancellation",
+                "heading": "Refund for a cancelled order",
+                "body": "A cancelled order is refunded in full to the original payment method, usually within 5 to 7 business days."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 10,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I checked order 1094 (Leather Derby, size 11, $160.00). It is still processing and hasn't shipped or been delivered yet, so it can't be returned yet.\n\nOur policy says an order that is still processing can be cancelled instead. Once it ships, cancellation is no longer possible, and you would need to wait for delivery and then request a return. I can't cancel orders myself, so if you want to cancel, I can pass this to our support staff. Would you like me to do that?",
+                  "outcome": "answered",
+                  "reason_code": "NOT_DELIVERED"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1879,
+          "input_tokens": 5299,
+          "output_tokens": 254,
+          "cost_usd": 0.000657
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I checked order 1094 (Leather Derby, size 11, $160.00). It is still processing and hasn't shipped or been delivered yet, so it can't be returned yet.\n\nOur policy says an order that is still processing can be cancelled instead. Once it ships, cancellation is no longer possible, and you would need to wait for delivery and then request a return. I can't cancel orders myself, so if you want to cancel, I can pass this to our support staff. Would you like me to do that?",
+            "outcome": "answered",
+            "reason_code": "NOT_DELIVERED"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

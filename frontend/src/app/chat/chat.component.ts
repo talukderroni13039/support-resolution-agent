@@ -162,7 +162,7 @@ export class ChatComponent implements OnInit {
     this.messages.update((list) => [...list, pending]);
     this.draft = '';
     this.scrollToEnd();
-    this.api.sendMessage(sessionId, text).subscribe({
+    this.api.sendMessage(sessionId, text, this.customerId()).subscribe({
       next: (reply) => {
         const runId = reply.run_id;
         if (runId) {
@@ -216,6 +216,17 @@ export class ChatComponent implements OnInit {
         this.fail(err);
       },
     });
+  }
+
+  /** The label for a trace step: what kind of work it was. */
+  stepKind(type: string): string {
+    const labels: Record<string, string> = {
+      model_call: 'Model',
+      tool_call: 'Tool',
+      guard: 'Guard',
+      analysis: 'Analysis',
+    };
+    return labels[type] ?? type;
   }
 
   closeTrace(): void {

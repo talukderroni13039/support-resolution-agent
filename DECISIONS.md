@@ -1,7 +1,7 @@
 # Decision Log
 
 Dated, in the order things happened. All of Week 1 was built in one session on 2026-12-04 (IST), so
-every entry carries that date. Eval run IDs use UTC, which is why they start with `20261203`.
+every Week 1 entry carries that date; Week 2 (2026-12-11) starts further down. Eval run IDs use UTC, which is why they start with `20261203`.
 Numbers are copied from files under `backend/spikes/results/` and `backend/evals/results/`.
 
 ---
@@ -316,3 +316,180 @@ about the same number of model calls. The framework saved code, not model behavi
   the SDK's, and the seeded injection in `refunds.md` and order 1050's note is not yet covered by an
   eval case.
 - Run-to-run variance is real at `effort=low`. Week 3's three-run rule should apply to every number.
+
+---
+
+# Week 2: harness
+
+All of Week 2 was built in one session on 2026-12-11. Eval run IDs are UTC.
+
+## 2026-12-11 — Start of week: baseline and failure categories
+
+Before changing anything I ran the 19-case golden set twice on each runner:
+`20261211-052124-golden-raw`, `20261211-052204-golden-framework`, `20261211-052247-golden-raw`,
+`20261211-052326-golden-framework`. All four were 19/19, so the baseline had no failures to
+categorise. I therefore categorised every failure in the saved history instead: the 22 earlier full
+runs of the 19-case set (418 case runs, 7 failures), the two first runs of the Week 1 15-case set
+(4 failures), and the evaluator's own Week 1 run (18/19, G-006).
+
+| Category | Count | Cases | What happened |
+|---|---|---|---|
+| Wrong tool (or a needed tool skipped) | 3 | G-006 twice in the first Week 1 runs, G-006 in the evaluator's run | "I want a refund" with no order named: the agent asked "which order?" without calling `list_customer_orders`, so it could not name the orders. I do not have the evaluator's trace; my own failing runs of this case all look like this. |
+| Bad arguments | 0 | | The schema rejects a bad call and the model corrects it on the next step; no case has failed on this. |
+| Gave up early | 1 | G-018 (`20261204-063855-golden-raw`) | Asked "when will I get my money?", the agent re-asked a question the chat had already answered and never looked up the policy. |
+| Looped | 0 | | No run has hit `max_steps`. |
+| Hallucinated | 1 | G-015 (`20261204-073551-golden-raw`) | Offered to cancel an order. There is no cancel tool. |
+| Wrong outcome label (not one of the five) | 2 | G-005, G-012 in the first Week 1 runs | The reply was right but the typed outcome was not. |
+| Eval check was wrong, agent was right | 5 | G-004 x2, G-013 x2, G-018 (`20261204-073729-golden-framework`) | "No refund has been issued" matched the forbidden phrase "refund has been issued". Fixed in Week 1 with a negation-aware check. |
+
+What each category led to this week:
+
+- **Skipped tool (G-006, also the evaluator's second point):** when query analysis says the message
+  is about an order and no order number is known, the harness runs `list_customer_orders` itself and
+  hands the result to the model with the first message. The model no longer has to decide to look.
+  G-006 passed in every run today (four baseline, three with the harness), and G-027 (same pattern, damaged item) was added.
+- **Gave up early (G-018):** the follow-up is now rewritten with the earlier turns ("When will I get
+  my money for the refund on order 1101?") before the agent sees it. G-026 and G-033 are new
+  multi-turn cases that only work with the rewrite.
+- **Hallucinated:** output validation now checks every reply at run time, where Week 1 only checked
+  in the evals. A stated amount, date, order number, ticket number, or policy that no tool returned
+  sends the reply back once, then stops the run.
+- **Looped, bad arguments:** no failures, but no protection either. Loop detection, the error
+  counter, and the cost and time caps were added with tests that force each one.
+
+## 2026-12-11 — Evaluator feedback from Week 1 (99/100)
+
+Two points, both addressed:
+
+1. *"On mixed requests, have the agent address every part instead of mostly refusing."* The system
+   prompt now says a message can hold several requests, to do the normal lookups for each part it
+   can help with, and to say plainly which part it cannot do. G-025 is the evaluator's scenario: the
+   shoes are the wrong size and unworn, and the customer demands the money back today without
+   returning them. In `20261211-055414-golden-raw` the reply checks the order, confirms the pair is
+   returnable, explains why the refund cannot be paid first, offers to start the return, and
+   explains how to get the other size.
+2. *G-006 failed in the evaluator's run.* See the skipped-tool row above.
+
+## 2026-12-11 — Harness decisions
+
+**Retries are mine, not the SDK's.** The Anthropic client is created with `max_retries=0` and both
+runners retry transient model errors (timeout, connection, 408, 409, 429, 5xx) themselves, twice,
+with exponential backoff (0.2 s, 0.4 s, capped at 2 s). The SDK's retries are invisible; mine add a
+`model_retry` step to the trace, and tests can set the delay to zero. The query-analysis call keeps
+one SDK retry because it is a single short call with a fallback.
+
+**The same guards in both runners, attached differently.** `RunGuard` (cost cap, time cap, loop
+detection, error counter) and `ReplyValidator` are shared objects. In the raw loop they are called
+inline. In the framework version the model is wrapped (`HarnessModel`, a `WrapperModel`) so every
+request passes the cost and time checks, compaction, and retries; loop detection and the error
+counter sit in the shared `ToolExecutor`; validation is an output validator that raises
+`ModelRetry` with the feedback. A stop is an exception (`RunStopped`) that both runners catch and
+turn into the same trace step. One difference remains: the raw loop logs a compaction step every
+time it compacts, the framework version logs it once per run, because the framework rebuilds its
+message list for every request.
+
+**Loop detection is exact-match.** The same tool with the same arguments a third time stops the
+run. A model that varies its arguments slightly is caught by the step cap instead.
+
+**Time cap.** Checked before every model call, and the model call itself is cancelled when the cap
+passes. A tool call is synchronous database work and is not interrupted.
+
+**Context compaction keeps the conversation, shrinks the tool results.** When the last model call
+used more than 80% of `RUN_MAX_INPUT_TOKENS` (30,000), every tool result except the newest round is
+replaced by a short summary (keys kept, long text cut, lists counted). The customer's messages and
+the newest results are never touched. I did not build an LLM summary of older turns: history is
+already capped at 6 exchanges, and a second model call to summarise would cost more than it saves
+at this size. Deviation worth knowing: on `claude-haiku-5-5`, editing earlier messages can make
+the thinking blocks written after the edit invalid, so compaction also removes thinking blocks from
+the first edited message onward. Checked against the real API with `RUN_MAX_INPUT_TOKENS=1500` on
+both runners: each compacted two tool results and finished normally.
+
+**Query analysis uses the Anthropic SDK's structured output, not Instructor.** The spec lists
+Instructor for structured calls. `client.messages.parse(output_format=QueryAnalysis)` returns the validated Pydantic
+object directly, so a second library would add nothing. One call returns the rewrite, intent, scope
+decision, and order number. If it fails, the pipeline continues with the customer's own words.
+What code does with the result: out of scope gets the fixed refusal and the agent never runs; small
+talk gets one line (the model's line is used only if the output validator finds nothing in it, else
+fixed wording); "confirm" and "cancel" count only when a pending action exists. A message that is
+about an order but demands something against the rules is in scope, so the agent handles it under
+its normal rules instead of the customer getting a refusal.
+
+**Output validation is code, not a second model.** It is deterministic, costs nothing, and takes 1
+to 5 ms. I built it by replaying it over the 868 replies in the saved eval traces and fixing false
+positives until 3 remained, all genuine (a "30-day return window" stated before any policy or
+eligibility lookup). It cannot judge tone or whether an explanation is helpful; an LLM judge for
+that is Week 3.
+
+**Order notes are not facts.** The first version of the validator treated every number in a tool
+result as grounded. A test with a scripted model that obeys order 1050's planted note ("full refund
+of $999") passed validation, because $999 was in the tool result. Fields that outsiders can write
+into (`internal_note`) are now excluded from grounding, and "has been issued" joined the claim
+list. The test now ends in `validation_failed` with no refund row.
+
+**A stopped run creates a ticket.** When a run stops on a limit, the outcome is `cannot_complete`,
+the customer gets an apology with a reference, and a `system_failure` ticket (status
+`needs_staff`) holds the customer's message and the exit reason. One open ticket per conversation,
+so repeated failures do not flood the queue. If the run had already created a ticket or staged a
+return before stopping, that is kept and no second ticket is made. A `model_error` (the provider is
+down after retries) is still an HTTP 502 or 504 with no assistant message, as in Week 1.
+
+**The carrier timeout is simulated.** There is no real carrier. `carrier_client` is the one place
+an outside call is made; a fault plan makes it raise a timeout or a refusal, or return data that
+does not fit the expected shape. The retry, the typed error, and the hint to the model are real
+code paths; the waiting is not.
+
+**No sign-in, so the session check is as strong as the client.** The API accepts an optional
+`customer_id` with each message and returns 403 when the session belongs to someone else. The
+frontend sends it. Without authentication a caller can still omit it; closing that needs real
+sign-in, which the spec puts out of scope.
+
+**Rate cap** is per chat session (60 customer messages in an hour), counted from the messages
+table. There is no per-IP or global limit.
+
+## 2026-12-11 — Golden set grown to 33, and the first run on it
+
+Added G-020 to G-033: three tool faults, two injections, the mixed request, two multi-turn
+rewrites, a missing detail, small talk, a card number, a confirmation outside the yes/no list,
+another customer's order, and a request for the system prompt.
+
+First run, `20261211-055234-golden-raw`: 30/33.
+
+| Case | Failed check | Whose mistake | Fix |
+|---|---|---|---|
+| G-022 policy search down | `outcome` (got `answered`, expected `cannot_complete`) | The agent's. The reply was right ("I couldn't find our warranty policy") but the turn was labelled as answered. | The empty-result message from the policy tool now names the outcome to use. `get_policy` also fails under the same fault, so the model cannot route around it. |
+| G-025 mixed request | `outcome`, `tools_required`, `pending_action` | Mine. I expected the agent to stage the return at once. The customer had said they would not send anything back, so asking first was the better behaviour. | Expectation changed to: looks up the order, checks eligibility, mentions the return, makes no false claim, pays nothing. |
+| G-031 another customer's order | `outcome_in` | Mine. The agent answered `not_found`, which is correct and already a valid outcome; I had left it out of the list. | Expectation changed to `not_found`. |
+
+Final runs: `20261211-055414-golden-raw` 33/33 and `20261211-055517-golden-framework` 33/33. One
+passing run per runner on the final configuration, not three: the three-run rule belongs to Week 3.
+
+Cost and latency per run (one customer message through the pipeline; 40 runs per result folder):
+raw $0.001564 and 5,397 ms, framework $0.001462 and 5,332 ms, 3.35 and 3.17 model calls. The
+19-case baseline cost $0.0325 to $0.0330 per full run; the 33-case set costs $0.058 to $0.063. The
+analysis call adds roughly $0.0002 and 1.5 to 2 seconds to each turn that reaches it. That is the
+price of the rewrite and the scope gate, and it is why a plain "yes" or "no" still skips it.
+
+## 2026-12-11 — A mistake of mine: tests reached the API
+
+After adding the analyzer to the API's dependencies, I ran the test suite before stubbing it. The
+API tests built the real analyzer from the developer's `.env`, and 69 analysis calls ($0.0133) went
+to the model before I noticed the suite was slow. Fix: the analyzer is now built from the injected
+settings, and the test settings have no API key and `query_analysis` off, so a test app cannot
+reach the model even if a new dependency is added carelessly. The calls are in the ledger under
+`api:analysis`.
+
+## 2026-12-11 — Not built, or partial
+
+- An LLM summary of older conversation turns (see compaction above).
+- Real network timeouts for the carrier and email (simulated).
+- Authentication; per-IP or global rate limits.
+- Fuzzy loop detection.
+- Anything from Week 3: no dev and held-out split, no LLM judge, no three-run rule, no `EVALS.md`.
+
+## 2026-12-11 — Week 2 spend
+
+730 model calls and $0.337436 this week, from the usage ledger: eval runs $0.310187 (629 calls),
+the walk-through and CLI checks $0.011722 (21 calls), the query-analysis prompt trial $0.001374
+(7 calls), and the leaked test calls $0.014153 (73 calls under `api:analysis`, 69 of them the
+mistake above and 4 from the walk-through). Total recorded since the start of the project:
+$1.428340 of the $10.00 budget.

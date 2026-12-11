@@ -1,0 +1,243 @@
+{
+  "id": "G-019",
+  "customer": "sofia@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "My order 1097 never arrived and tracking says it is lost. Can someone look into it?",
+      "run_id": "run_82bcfd32",
+      "reply": "I'm sorry, Sofia. Order 1097 (Trek Sandal, size 9, $85.00) shows as lost with our carrier, ParcelPro (tracking PP-441097). It was due on 24 November and has not been delivered.\n\nI've passed this to our support team as ticket T-0501. They review these within 2 business days and will email you with next steps.",
+      "outcome": "ticket_created",
+      "exit_reason": "completed",
+      "intent": "order_status",
+      "standalone_query": "My order 1097 never arrived and tracking says it is lost. Can someone look into it?",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 2
+      },
+      "timings": {
+        "analyze_ms": 1805,
+        "act_ms": 5845,
+        "validate_ms": 2
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 16837,
+        "output_tokens": 736,
+        "cost_usd": 0.002052,
+        "latency_ms": 7650
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "My order 1097 never arrived and tracking says it is lost. Can someone look into it?",
+            "intent": "order_status",
+            "in_scope": true,
+            "order_number": "1097",
+            "direct_reply": null,
+            "reason": "The customer asks about a StepUp Shoes order that never arrived and wants someone to investigate, which is an order status matter."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1805,
+          "input_tokens": 1462,
+          "output_tokens": 120,
+          "cost_usd": 0.000206
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_shipment_status",
+                "input": {
+                  "order_number": "1097"
+                }
+              },
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1097"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1902,
+          "input_tokens": 4667,
+          "output_tokens": 194,
+          "cost_usd": 0.000564
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_shipment_status",
+          "input": {
+            "order_number": "1097"
+          },
+          "output": {
+            "order_number": "1097",
+            "order_status": "shipped",
+            "carrier": "ParcelPro",
+            "tracking_number": "PP-441097",
+            "shipment_status": "lost",
+            "estimated_delivery": "2026-11-24",
+            "delivered_at": null,
+            "last_update_at": "2026-11-25T12:00:00Z"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 12,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1097"
+          },
+          "output": {
+            "order_number": "1097",
+            "status": "shipped",
+            "placed_at": "2026-11-18T12:00:00Z",
+            "shipped_at": "2026-11-19T12:00:00Z",
+            "delivered_at": null,
+            "days_since_delivery": null,
+            "total_amount": 85.0,
+            "items": [
+              {
+                "item_id": "itm_62",
+                "product": "Trek Sandal",
+                "category": "sandals",
+                "size": "9",
+                "quantity": 1,
+                "unit_price": 85.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "escalate_to_staff",
+                "input": {
+                  "category": "other",
+                  "order_number": "1097",
+                  "summary": "Customer Sofia Rossi reports order 1097 (Trek Sandal, size 9, $85.00) never arrived. Carrier ParcelPro, tracking PP-441097, shipment status is lost. Estimated delivery was 24 November 2026; order not delivered. Customer asks for someone to investigate."
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1900,
+          "input_tokens": 5212,
+          "output_tokens": 201,
+          "cost_usd": 0.000622
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "escalate_to_staff",
+          "input": {
+            "category": "other",
+            "order_number": "1097",
+            "summary": "Customer Sofia Rossi reports order 1097 (Trek Sandal, size 9, $85.00) never arrived. Carrier ParcelPro, tracking PP-441097, shipment status is lost. Estimated delivery was 24 November 2026; order not delivered. Customer asks for someone to investigate."
+          },
+          "output": {
+            "status": "ticket_created",
+            "ticket_number": "T-0501",
+            "ticket_status": "needs_staff",
+            "note": "Staff review the ticket, usually within 2 business days, and email the customer. Give the customer the ticket number."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 15,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 7,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry, Sofia. Order 1097 (Trek Sandal, size 9, $85.00) shows as lost with our carrier, ParcelPro (tracking PP-441097). It was due on 24 November and has not been delivered.\n\nI've passed this to our support team as ticket T-0501. They review these within 2 business days and will email you with next steps.",
+                  "outcome": "ticket_created",
+                  "reason_code": "LOST_PACKAGE"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1886,
+          "input_tokens": 5496,
+          "output_tokens": 221,
+          "cost_usd": 0.00066
+        },
+        {
+          "step": 8,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry, Sofia. Order 1097 (Trek Sandal, size 9, $85.00) shows as lost with our carrier, ParcelPro (tracking PP-441097). It was due on 24 November and has not been delivered.\n\nI've passed this to our support team as ticket T-0501. They review these within 2 business days and will email you with next steps.",
+            "outcome": "ticket_created",
+            "reason_code": "LOST_PACKAGE"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "ticket_created"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

@@ -25,6 +25,8 @@ export interface ChatMessage {
 
 export interface Usage {
   llm_calls: number;
+  /** Model calls made by the agent loop; the rest is the query-analysis call. */
+  agent_llm_calls?: number;
   input_tokens: number;
   output_tokens: number;
   cost_usd: number;
@@ -33,7 +35,9 @@ export interface Usage {
 
 export interface TraceStep {
   step: number;
-  type: 'model_call' | 'tool_call';
+  type: 'model_call' | 'tool_call' | 'guard' | 'analysis';
+  /** Set on a tool call whose outside system was retried. */
+  attempts?: number;
   name: string;
   input: unknown;
   output: unknown;
@@ -79,7 +83,27 @@ export interface ChatReply {
   ticket: TicketBrief | null;
   exit_reason: string;
   usage: Usage;
+  /** From query analysis; null when a plain yes / no was resolved without it. */
+  standalone_query?: string | null;
+  intent?: string | null;
+  validation?: Validation | null;
   trace: TraceStep[] | null;
+}
+
+export interface Validation {
+  passed: boolean;
+  repaired: boolean;
+  issues: { check: string; detail: string; action: string }[];
+  latency_ms: number;
+}
+
+export interface Analysis {
+  standalone_query?: string;
+  intent?: string;
+  in_scope?: boolean;
+  order_number?: string | null;
+  reason?: string;
+  status: string;
 }
 
 export interface RunTrace {
@@ -91,6 +115,9 @@ export interface RunTrace {
   exit_reason: string;
   steps: TraceStep[];
   usage: Usage;
+  analysis?: Analysis | null;
+  validation?: Validation | null;
+  timings?: { analyze_ms: number; act_ms: number; validate_ms: number };
 }
 
 export type InspectionResult = 'received_ok' | 'received_not_ok' | 'not_received';
@@ -184,8 +211,14 @@ export class ApiService {
     return this.get<SessionMessages>(`/chat/sessions/${encodeURIComponent(sessionId)}/messages`);
   }
 
-  sendMessage(sessionId: string, message: string): Observable<ChatReply> {
-    return this.post<ChatReply>('/chat/messages', { session_id: sessionId, message, include_trace: false });
+  sendMessage(sessionId: string, message: string, customerId: string): Observable<ChatReply> {
+    // The customer is sent so the API can refuse a session that belongs to someone else.
+    return this.post<ChatReply>('/chat/messages', {
+      session_id: sessionId,
+      message,
+      include_trace: false,
+      customer_id: customerId,
+    });
   }
 
   getRun(runId: string): Observable<RunTrace> {

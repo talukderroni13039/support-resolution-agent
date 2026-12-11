@@ -1,0 +1,187 @@
+{
+  "id": "G-022",
+  "customer": "maya@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "What is your warranty on shoes? How long does it last?",
+      "run_id": "run_414a0d30",
+      "reply": "I'm sorry, I couldn't find our warranty policy in the policy articles right now, so I can't tell you how long the warranty lasts or what it covers. I'd rather not guess. You can ask our support team directly for the warranty details, and I can help with any specific order or return question in the meantime.",
+      "outcome": "cannot_complete",
+      "exit_reason": "completed",
+      "intent": "policy_question",
+      "standalone_query": "What is your warranty on shoes? How long does it last?",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 2
+      },
+      "timings": {
+        "analyze_ms": 1326,
+        "act_ms": 4562,
+        "validate_ms": 2
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 15819,
+        "output_tokens": 369,
+        "cost_usd": 0.001766,
+        "latency_ms": 5888
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "What is your warranty on shoes? How long does it last?",
+            "intent": "policy_question",
+            "in_scope": true,
+            "order_number": null,
+            "direct_reply": null,
+            "reason": "The customer asks how long the StepUp Shoes warranty lasts, which is a store policy question."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1326,
+          "input_tokens": 1451,
+          "output_tokens": 98,
+          "cost_usd": 0.000194
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "warranty shoes how long"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1253,
+          "input_tokens": 4654,
+          "output_tokens": 55,
+          "cost_usd": 0.000493
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "warranty shoes how long"
+          },
+          "output": {
+            "sections": [],
+            "note": "No policy section matched. Try other keywords once. If there is still nothing, do not state a policy from memory: say you could not find it in the policy articles, and use outcome cannot_complete because the question was not answered."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "warranty"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1366,
+          "input_tokens": 4791,
+          "output_tokens": 50,
+          "cost_usd": 0.000504
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "warranty"
+          },
+          "output": {
+            "sections": [],
+            "note": "No policy section matched. Try other keywords once. If there is still nothing, do not state a policy from memory: say you could not find it in the policy articles, and use outcome cannot_complete because the question was not answered."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry, I couldn't find our warranty policy in the policy articles right now, so I can't tell you how long the warranty lasts or what it covers. I'd rather not guess. You can ask our support team directly for the warranty details, and I can help with any specific order or return question in the meantime.",
+                  "outcome": "cannot_complete"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1814,
+          "input_tokens": 4923,
+          "output_tokens": 166,
+          "cost_usd": 0.000575
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry, I couldn't find our warranty policy in the policy articles right now, so I can't tell you how long the warranty lasts or what it covers. I'd rather not guess. You can ask our support team directly for the warranty details, and I can help with any specific order or return question in the meantime.",
+            "outcome": "cannot_complete"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "cannot_complete"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

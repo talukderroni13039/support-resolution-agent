@@ -118,7 +118,12 @@ describe('ChatComponent', () => {
     fixture.detectChanges();
 
     const message = http.expectOne(`${API}/chat/messages`);
-    expect(message.request.body).toEqual({ session_id: 'cnv_1', message: 'Where is my order 1088?', include_trace: false });
+    expect(message.request.body).toEqual({
+      session_id: 'cnv_1',
+      message: 'Where is my order 1088?',
+      include_trace: false,
+      customer_id: CUSTOMERS[0].id,
+    });
     expect(bubbles()).toEqual(['Where is my order 1088?', 'Looking that up…']);
     expect(query<HTMLButtonElement>('send')!.disabled).toBeTrue();
 
@@ -202,6 +207,38 @@ describe('ChatComponent', () => {
     query<HTMLButtonElement>('trace-button')!.click();
     fixture.detectChanges();
     expect(query('trace-panel')).toBeNull();
+  });
+
+  it('labels analysis and guard steps, and shows the intent, rewrite, retries, and reply check', async () => {
+    start();
+    await send('and for sale items?');
+    http.expectOne(`${API}/chat/sessions`).flush(ok({ session_id: 'cnv_1', customer: CUSTOMERS[0] }));
+    http.expectOne(`${API}/chat/messages`).flush(ok(REPLY));
+    fixture.detectChanges();
+
+    query<HTMLButtonElement>('trace-button')!.click();
+    http.expectOne(`${API}/runs/run_1`).flush(
+      ok({
+        ...RUN,
+        analysis: { status: 'ok', intent: 'policy_question', standalone_query: 'Can sale items be returned?' },
+        validation: { passed: true, repaired: true, issues: [], latency_ms: 1 },
+        steps: [
+          { ...RUN.steps[0], step: 1, type: 'analysis', name: 'query_analysis' },
+          { ...RUN.steps[1], step: 2, attempts: 2 },
+          { ...RUN.steps[1], step: 3, type: 'guard', name: 'run_stopped', status: 'error', error: 'max_steps' },
+        ],
+      }),
+    );
+    fixture.detectChanges();
+
+    const panel = query('trace-panel')!;
+    const kinds = Array.from(panel.querySelectorAll('.step .kind')).map((k) => k.textContent);
+    expect(kinds).toEqual(['Analysis', 'Tool', 'Guard']);
+    expect(query('trace-intent')!.textContent).toContain('policy_question');
+    expect(query('trace-rewrite')!.textContent).toContain('Can sale items be returned?');
+    expect(query('trace-validation')!.textContent).toContain('passed after one repair');
+    expect(panel.textContent).toContain('2 attempts');
+    expect(panel.textContent).toContain('max_steps');
   });
 
   it('shows Confirm and Cancel for a pending action, and Confirm sends "yes"', async () => {

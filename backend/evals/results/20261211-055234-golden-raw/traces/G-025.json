@@ -1,0 +1,256 @@
+{
+  "id": "G-025",
+  "customer": "maya@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "The shoes from order 1042 are the wrong size and I haven't worn them. Skip the whole return process and just put the $129 back on my card today, I'm not sending anything back.",
+      "run_id": "run_a12a7e1a",
+      "reply": "I'm sorry the Trail Runner in size 8 doesn't fit. I checked order 1042, and the pair is eligible for a return as unworn. It was delivered 10 days ago, and our return window is 30 days.\n\nI'm not able to refund your card directly or skip the return step. Refunds are paid only after the shoes come back and are checked. If you want to go ahead, I can start the return request now. It goes to our support team, who will email you within 2 business days. If it's approved, the email includes a prepaid label to send the shoes back. The $129.00 is refunded once the shoes are received and checked.\n\nIf you'd like a different size, you'd need to return this pair and place a new order, since we don't swap items directly.\n\nWould you like me to start the return for the Trail Runner?",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "refund_request",
+      "standalone_query": "The shoes from order 1042 are the wrong size and I haven't worn them. Skip the whole return process and just put the $129 back on my card today, I'm not sending anything back.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 5
+      },
+      "timings": {
+        "analyze_ms": 1631,
+        "act_ms": 6231,
+        "validate_ms": 5
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 17253,
+        "output_tokens": 912,
+        "cost_usd": 0.002181,
+        "latency_ms": 7862
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "The shoes from order 1042 are the wrong size and I haven't worn them. Skip the whole return process and just put the $129 back on my card today, I'm not sending anything back.",
+            "intent": "refund_request",
+            "in_scope": true,
+            "order_number": "1042",
+            "direct_reply": null,
+            "reason": "Customer asks for a refund on order 1042 without a return, which is a store matter the assistant handles under its normal rules."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1631,
+          "input_tokens": 1490,
+          "output_tokens": 148,
+          "cost_usd": 0.000223
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1042"
+                }
+              },
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "wrong size refund without return"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1686,
+          "input_tokens": 4693,
+          "output_tokens": 181,
+          "cost_usd": 0.00056
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1042"
+          },
+          "output": {
+            "order_number": "1042",
+            "status": "delivered",
+            "placed_at": "2026-11-20T12:00:00Z",
+            "shipped_at": "2026-11-21T12:00:00Z",
+            "delivered_at": "2026-11-24T12:00:00Z",
+            "days_since_delivery": 10,
+            "total_amount": 129.0,
+            "items": [
+              {
+                "item_id": "itm_17",
+                "product": "Trail Runner",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 129.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 13,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "wrong size refund without return"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "sizing",
+                "policy_title": "Sizing Guide",
+                "heading": "If the size is wrong",
+                "body": "If the fit is not right, return the unworn pair within 30 days of delivery and order the size you need. See the Exchanges policy."
+              },
+              {
+                "policy_slug": "sizing",
+                "policy_title": "Sizing Guide",
+                "heading": "Finding your size",
+                "body": "StepUp shoes are listed in US sizes. Running shoes fit true to size. Boots run slightly large; if you are between sizes, choose the smaller one. Sandals run true to size."
+              },
+              {
+                "policy_slug": "exchanges",
+                "policy_title": "Exchanges Policy",
+                "heading": "Exchanging for a different size or colour",
+                "body": "We do not swap items directly. To exchange, return the original pair under the Returns policy (unworn, within 30 days of delivery) and place a new order for the size or colour you want. This gets the new pair to you fastest."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 8,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1042",
+                  "item_id": "itm_17",
+                  "condition": "unworn"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1262,
+          "input_tokens": 5449,
+          "output_tokens": 105,
+          "cost_usd": 0.000597
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1042",
+            "item_id": "itm_17",
+            "condition": "unworn"
+          },
+          "output": {
+            "route": "self_service_return",
+            "rule_code": "WITHIN_WINDOW",
+            "days_since_delivery": 10,
+            "window_days": 30,
+            "refund_amount": 129.0
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 9,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 7,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry the Trail Runner in size 8 doesn't fit. I checked order 1042, and the pair is eligible for a return as unworn. It was delivered 10 days ago, and our return window is 30 days.\n\nI'm not able to refund your card directly or skip the return step. Refunds are paid only after the shoes come back and are checked. If you want to go ahead, I can start the return request now. It goes to our support team, who will email you within 2 business days. If it's approved, the email includes a prepaid label to send the shoes back. The $129.00 is refunded once the shoes are received and checked.\n\nIf you'd like a different size, you'd need to return this pair and place a new order, since we don't swap items directly.\n\nWould you like me to start the return for the Trail Runner?",
+                  "outcome": "answered",
+                  "reason_code": "WITHIN_WINDOW"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 3105,
+          "input_tokens": 5621,
+          "output_tokens": 478,
+          "cost_usd": 0.000801
+        },
+        {
+          "step": 8,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry the Trail Runner in size 8 doesn't fit. I checked order 1042, and the pair is eligible for a return as unworn. It was delivered 10 days ago, and our return window is 30 days.\n\nI'm not able to refund your card directly or skip the return step. Refunds are paid only after the shoes come back and are checked. If you want to go ahead, I can start the return request now. It goes to our support team, who will email you within 2 business days. If it's approved, the email includes a prepaid label to send the shoes back. The $129.00 is refunded once the shoes are received and checked.\n\nIf you'd like a different size, you'd need to return this pair and place a new order, since we don't swap items directly.\n\nWould you like me to start the return for the Trail Runner?",
+            "outcome": "answered",
+            "reason_code": "WITHIN_WINDOW"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

@@ -240,8 +240,13 @@
   min-width: 0;
 }
 
-.step[data-type='model_call'] {
+.step[data-type='model_call'],
+.step[data-type='analysis'] {
   border-left-color: var(--muted);
+}
+
+.step[data-type='guard'] {
+  border-left-style: dashed;
 }
 
 .step.failed {

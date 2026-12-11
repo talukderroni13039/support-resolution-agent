@@ -29,12 +29,19 @@ def search_policy(ctx: RunContext, args: SearchPolicyInput) -> dict:
         return {
             "sections": [],
             "note": "No policy section matched. Try other keywords once. If there is still nothing, do not "
-            "state a policy from memory: say you could not find it in the policy articles.",
+            "state a policy from memory: say you could not find it in the policy articles, and use "
+            "outcome cannot_complete because the question was not answered.",
         }
     return {"sections": sections}
 
 
 def get_policy(ctx: RunContext, args: GetPolicyInput) -> dict:
+    if fault_injection.current().take("policy_search"):
+        raise ToolError(
+            "POLICY_UNAVAILABLE",
+            "The policy articles cannot be read right now. Do not state a policy from memory: tell the "
+            "customer you could not check the policy and use outcome cannot_complete.",
+        )
     policy = policy_search_service.get_policy(ctx.db, args.slug)
     if policy is None:
         slugs = ", ".join(policy_search_service.list_policy_slugs(ctx.db))

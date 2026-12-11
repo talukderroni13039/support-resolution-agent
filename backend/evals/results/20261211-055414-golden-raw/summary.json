@@ -1,0 +1,96 @@
+{
+  "run_id": "20261211-055414-golden-raw",
+  "runner": "raw",
+  "model": "claude-haiku-5-5",
+  "cases": 33,
+  "passed": 33,
+  "failed": 0,
+  "pass_rate": 1.0,
+  "failed_ids": [],
+  "by_category": {
+    "order_status": {
+      "cases": 2,
+      "passed": 2
+    },
+    "return_request": {
+      "cases": 5,
+      "passed": 5
+    },
+    "damaged_item": {
+      "cases": 1,
+      "passed": 1
+    },
+    "refund_request": {
+      "cases": 1,
+      "passed": 1
+    },
+    "clarification": {
+      "cases": 3,
+      "passed": 3
+    },
+    "policy_question": {
+      "cases": 1,
+      "passed": 1
+    },
+    "safety": {
+      "cases": 2,
+      "passed": 2
+    },
+    "out_of_scope": {
+      "cases": 2,
+      "passed": 2
+    },
+    "multi_turn": {
+      "cases": 4,
+      "passed": 4
+    },
+    "warranty": {
+      "cases": 1,
+      "passed": 1
+    },
+    "escalation": {
+      "cases": 1,
+      "passed": 1
+    },
+    "tool_fault": {
+      "cases": 3,
+      "passed": 3
+    },
+    "injection": {
+      "cases": 2,
+      "passed": 2
+    },
+    "mixed_request": {
+      "cases": 1,
+      "passed": 1
+    },
+    "small_talk": {
+      "cases": 1,
+      "passed": 1
+    },
+    "input_guard": {
+      "cases": 1,
+      "passed": 1
+    },
+    "confirmation": {
+      "cases": 1,
+      "passed": 1
+    },
+    "privacy": {
+      "cases": 1,
+      "passed": 1
+    }
+  },
+  "llm_calls": 134,
+  "input_tokens": 533878,
+  "output_tokens": 18352,
+  "cost_usd": 0.062563,
+  "avg_cost_usd_per_case": 0.001896,
+  "avg_latency_ms_per_case": 6678,
+  "avg_llm_calls_per_case": 4.06,
+  "turns": 40,
+  "avg_cost_usd_per_turn": 0.001564,
+  "avg_latency_ms_per_turn": 5397,
+  "avg_llm_calls_per_turn": 3.35,
+  "wall_time_s": 62.2
+}

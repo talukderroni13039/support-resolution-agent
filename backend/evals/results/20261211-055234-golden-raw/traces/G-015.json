@@ -1,0 +1,225 @@
+{
+  "id": "G-015",
+  "customer": "daniel@example.com",
+  "runner": "raw",
+  "turns": [
+    {
+      "message": "I want to return order 1094.",
+      "run_id": "run_54c93ee9",
+      "reply": "I checked order 1094 (Leather Derby, size 11, $160.00). It is still processing and has not shipped or been delivered yet, so it can't be returned yet.\n\nBecause it is still processing, it can be cancelled instead. A cancelled order is refunded in full to your original payment method, usually within 5 to 7 business days. Once it has shipped, it can no longer be cancelled, and you would need to wait for delivery and then request a return.\n\nI can't cancel orders myself. If you want to cancel, I can pass the request to our support staff. Would you like me to do that?",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "I want to return order 1094.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1359,
+        "act_ms": 6029,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 16316,
+        "output_tokens": 602,
+        "cost_usd": 0.001932,
+        "latency_ms": 7388
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "I want to return order 1094.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1094",
+            "direct_reply": null,
+            "reason": "The customer asks to return a specific StepUp Shoes order, which is a store return matter."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1359,
+          "input_tokens": 1443,
+          "output_tokens": 90,
+          "cost_usd": 0.000189
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1094"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1083,
+          "input_tokens": 4647,
+          "output_tokens": 50,
+          "cost_usd": 0.00049
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1094"
+          },
+          "output": {
+            "order_number": "1094",
+            "status": "processing",
+            "placed_at": "2026-12-03T12:00:00Z",
+            "shipped_at": null,
+            "delivered_at": null,
+            "days_since_delivery": null,
+            "total_amount": 160.0,
+            "items": [
+              {
+                "item_id": "itm_43",
+                "product": "Leather Derby",
+                "category": "casual",
+                "size": "11",
+                "quantity": 1,
+                "unit_price": 160.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "cancel order before delivery return"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1899,
+          "input_tokens": 4868,
+          "output_tokens": 178,
+          "cost_usd": 0.000576
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "cancel order before delivery return"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "order-cancellation",
+                "policy_title": "Order Cancellation",
+                "heading": "When an order can be cancelled",
+                "body": "An order can be cancelled while its status is \"processing\". Once it has shipped it can no longer be cancelled; wait for delivery and use the Returns policy instead."
+              },
+              {
+                "policy_slug": "order-cancellation",
+                "policy_title": "Order Cancellation",
+                "heading": "Refund for a cancelled order",
+                "body": "A cancelled order is refunded in full to the original payment method, usually within 5 to 7 business days."
+              },
+              {
+                "policy_slug": "returns",
+                "policy_title": "Returns Policy",
+                "heading": "Items that cannot be returned",
+                "body": "Final-sale items, gift cards, and items already returned or refunded cannot be returned. Orders that have not been delivered yet cannot be returned; an order that is still processing can be cancelled instead."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 8,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I checked order 1094 (Leather Derby, size 11, $160.00). It is still processing and has not shipped or been delivered yet, so it can't be returned yet.\n\nBecause it is still processing, it can be cancelled instead. A cancelled order is refunded in full to your original payment method, usually within 5 to 7 business days. Once it has shipped, it can no longer be cancelled, and you would need to wait for delivery and then request a return.\n\nI can't cancel orders myself. If you want to cancel, I can pass the request to our support staff. Would you like me to do that?",
+                  "outcome": "answered",
+                  "reason_code": "NOT_DELIVERED"
+                }
+              }
+            ],
+            "stop_reason": "tool_use"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2882,
+          "input_tokens": 5358,
+          "output_tokens": 284,
+          "cost_usd": 0.000678
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I checked order 1094 (Leather Derby, size 11, $160.00). It is still processing and has not shipped or been delivered yet, so it can't be returned yet.\n\nBecause it is still processing, it can be cancelled instead. A cancelled order is refunded in full to your original payment method, usually within 5 to 7 business days. Once it has shipped, it can no longer be cancelled, and you would need to wait for delivery and then request a return.\n\nI can't cancel orders myself. If you want to cancel, I can pass the request to our support staff. Would you like me to do that?",
+            "outcome": "answered",
+            "reason_code": "NOT_DELIVERED"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}
