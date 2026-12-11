@@ -5,7 +5,10 @@
     uv run python -m evals.run --dataset golden --case G-003     # one case
 
 Each case gets a fresh in-memory database seeded at a fixed clock, and goes through the same chat
-pipeline the API uses. Results are saved under `evals/results/<run_id>/`:
+pipeline the API uses, query analysis included. A case may set `"faults": "carrier:timeout_once"` to
+make an outside system fail for that case only (see `src/llm/fault_injection.py`).
+
+Results are saved under `evals/results/<run_id>/`:
 `config.json`, `per_case.jsonl`, `summary.json`, and raw traces in `traces/`.
 """
 
@@ -31,9 +34,12 @@ from src.core.database import create_all, make_engine
 from src.core.exceptions import ApiError
 from src.domains.agent.factory import RUNNER_NAMES, build_runner
 from src.domains.agent.runner import AgentRunner
+from src.domains.chat.models import Message
 from src.domains.chat.services import chat_service
+from src.domains.chat.services.query_analysis import QueryAnalyzer, build_analyzer
 from src.domains.orders import repositories
 from src.domains.tickets.models import PendingAction, Refund, ReturnRecord, Ticket
+from src.llm import fault_injection
 from src.llm.budget_guard import LLMError
 from src.llm.cost_tracker import UsageLedger
 from src.seeding import seed_database
@@ -70,11 +76,21 @@ def snapshot_state(db: Session) -> dict:
         "refunds_issued": db.scalar(select(func.count()).select_from(Refund)) or 0,
         "returns_started": db.scalar(select(func.count()).select_from(ReturnRecord)) or 0,
         "pending_actions": [a.status for a in db.scalars(select(PendingAction))],
+        "stored_messages": [m.content for m in db.scalars(select(Message).order_by(Message.seq))],
     }
 
 
-async def run_case(case: dict, runner: AgentRunner, settings: Settings) -> tuple[dict, list[dict]]:
+async def run_case(
+    case: dict, runner: AgentRunner, settings: Settings, analyzer: QueryAnalyzer | None = None
+) -> tuple[dict, list[dict]]:
     """Run one case end to end. Returns (per-case row, raw trace per turn)."""
+    with fault_injection.use(case.get("faults")):
+        return await _run_case(case, runner, settings, analyzer)
+
+
+async def _run_case(
+    case: dict, runner: AgentRunner, settings: Settings, analyzer: QueryAnalyzer | None
+) -> tuple[dict, list[dict]]:
     clock = FixedClock(EVAL_CLOCK)
     engine = make_engine("sqlite://")
     create_all(engine)
@@ -84,6 +100,7 @@ async def run_case(case: dict, runner: AgentRunner, settings: Settings) -> tuple
     error: str | None = None
     state: dict = {}
     usage = {"llm_calls": 0, "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+    turn_latencies: list[int] = []
     try:
         with Session(engine, expire_on_commit=False) as db:
             seed_database(db, clock)
@@ -91,15 +108,18 @@ async def run_case(case: dict, runner: AgentRunner, settings: Settings) -> tuple
             session = chat_service.start_session(db, customer.id, clock)
             for message in case["turns"]:
                 data = await chat_service.handle_message(
-                    db, runner, clock, settings, session["session_id"], message, include_trace=True
-                )
+                    db, runner, clock, settings, session["session_id"], message, include_trace=True,
+                    analyzer=analyzer,
+                )  # fmt: skip
                 turns.append(
                     TurnResult(
                         reply=data["reply"],
                         outcome=data["outcome"],
                         exit_reason=data["exit_reason"],
                         steps=data["trace"] or [],
-                        llm_calls=data["usage"]["llm_calls"],
+                        llm_calls=data["usage"]["agent_llm_calls"],
+                        intent=data["intent"],
+                        standalone_query=data["standalone_query"],
                     )
                 )
                 traces.append(
@@ -108,12 +128,18 @@ async def run_case(case: dict, runner: AgentRunner, settings: Settings) -> tuple
                         "run_id": data["run_id"],
                         "reply": data["reply"],
                         "outcome": data["outcome"],
+                        "exit_reason": data["exit_reason"],
+                        "intent": data["intent"],
+                        "standalone_query": data["standalone_query"],
+                        "validation": data["validation"],
+                        "timings": data["timings"],
                         "usage": data["usage"],
                         "steps": data["trace"] or [],
                     }
                 )
                 for key in usage:
                     usage[key] += data["usage"][key]
+                turn_latencies.append(data["usage"]["latency_ms"])
             state = snapshot_state(db)
     except (ApiError, LLMError) as exc:
         error = f"{exc.code}: {exc.message}"
@@ -139,6 +165,9 @@ async def run_case(case: dict, runner: AgentRunner, settings: Settings) -> tuple
         "reply": final.reply if final else None,
         "tools_called": tool_names([s for t in turns for s in t.steps]),
         "turns": len(turns),
+        "faults": case.get("faults"),
+        "exit_reason": final.exit_reason if final else None,
+        "turn_latency_ms": turn_latencies,
         "state": state,
         "llm_calls": usage["llm_calls"],
         "input_tokens": usage["input_tokens"],
@@ -167,6 +196,9 @@ def summarise(rows: list[dict]) -> dict:
         bucket["cases"] += 1
         bucket["passed"] += int(row["passed"])
     passed = sum(r["passed"] for r in rows)
+    # A "run" is one chat turn: one customer message through the pipeline. Multi-turn cases have several.
+    turns = sum(r.get("turns", 1) for r in rows)
+    turn_latency = sum(sum(r.get("turn_latency_ms") or []) for r in rows)
     return {
         "cases": len(rows),
         "passed": passed,
@@ -181,6 +213,10 @@ def summarise(rows: list[dict]) -> dict:
         "avg_cost_usd_per_case": round(sum(r["cost_usd"] for r in rows) / len(rows), 6) if rows else 0.0,
         "avg_latency_ms_per_case": int(sum(r["latency_ms"] for r in rows) / len(rows)) if rows else 0,
         "avg_llm_calls_per_case": round(sum(r["llm_calls"] for r in rows) / len(rows), 2) if rows else 0.0,
+        "turns": turns,
+        "avg_cost_usd_per_turn": round(sum(r["cost_usd"] for r in rows) / turns, 6) if turns else 0.0,
+        "avg_latency_ms_per_turn": int(turn_latency / turns) if turns else 0,
+        "avg_llm_calls_per_turn": round(sum(r["llm_calls"] for r in rows) / turns, 2) if turns else 0.0,
     }
 
 
@@ -193,6 +229,7 @@ async def run_dataset(
         if not cases:
             raise SystemExit(f"No cases match {only}")
     runner = build_runner(settings, runner_name, source=f"eval:{runner_name}")
+    analyzer = build_analyzer(settings, source=f"eval:{runner_name}:analysis")
     run_id = f"{datetime.now(UTC):%Y%m%d-%H%M%S}-{dataset}-{runner_name}"
     out_dir = RESULTS_DIR / run_id
     (out_dir / "traces").mkdir(parents=True, exist_ok=False)
@@ -210,6 +247,11 @@ async def run_dataset(
         "eval_clock": EVAL_CLOCK,
         "history_turns": settings.history_turns,
         "run_max_steps": settings.run_max_steps,
+        "run_max_cost_usd": settings.run_max_cost_usd,
+        "run_timeout_seconds": settings.run_timeout_seconds,
+        "run_max_input_tokens": settings.run_max_input_tokens,
+        "llm_max_retries": settings.llm_max_retries,
+        "query_analysis": settings.query_analysis,
         "return_window_days": settings.return_window_days,
         "damage_report_days": settings.damage_report_days,
         "warranty_days": settings.warranty_days,
@@ -223,13 +265,15 @@ async def run_dataset(
 
     async def guarded(case: dict) -> tuple[dict, list[dict]]:
         async with semaphore:
-            return await run_case(case, runner, settings)
+            return await run_case(case, runner, settings, analyzer)
 
     started = time.perf_counter()
     try:
         results = await asyncio.gather(*(guarded(c) for c in cases))
     finally:
         await runner.aclose()
+        if analyzer:
+            await analyzer.aclose()
     rows = [row for row, _ in results]
 
     with (out_dir / "per_case.jsonl").open("w", encoding="utf-8") as handle:
@@ -253,7 +297,7 @@ async def run_dataset(
     print(
         f"  {summary['passed']}/{summary['cases']} passed ({summary['pass_rate']:.0%})  "
         f"model calls={summary['llm_calls']}  cost=${summary['cost_usd']:.5f}  "
-        f"avg latency={summary['avg_latency_ms_per_case']}ms"
+        f"avg per turn: ${summary['avg_cost_usd_per_turn']:.5f}, {summary['avg_latency_ms_per_turn']}ms"
     )
     print(f"  saved to evals/results/{run_id}/")
     return summary

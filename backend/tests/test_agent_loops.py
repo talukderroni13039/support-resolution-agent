@@ -83,7 +83,12 @@ async def test_full_eligibility_path(run_script):
 
 
 async def test_max_steps_stops_with_the_fallback(run_script, make_context, settings):
-    looping = [[call("get_order", order_number="1042")]]  # never responds
+    # Never responds. Each call differs, so this is the step cap and not loop detection.
+    looping = [
+        [call("get_order", order_number="1042")],
+        [call("get_order", order_number="1088")],
+        [call("list_customer_orders")],
+    ]
     context = make_context()
     context.settings = dataclasses.replace(settings, run_max_steps=3)
     if run_script.runner_name == "raw":
@@ -93,6 +98,7 @@ async def test_max_steps_stops_with_the_fallback(run_script, make_context, setti
     assert (run.exit_reason, run.status, run.outcome) == ("max_steps", "stopped", None)
     assert run.reply == FALLBACK_MESSAGE
     assert run.llm_calls == 3
+    assert run.steps[-1]["name"] == "run_stopped" and run.steps[-1]["error"] == "max_steps"
 
 
 async def test_out_of_scope_uses_the_fixed_refusal_from_code(run_script):

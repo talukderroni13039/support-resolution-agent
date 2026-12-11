@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import copy
 
-from pydantic_ai import ModelResponse, TextPart, ToolCallPart
+from pydantic_ai import ModelHTTPError, ModelResponse, TextPart, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
+from src.domains.chat.services.query_analysis import AnalysisResult, QueryAnalysis, tidy
 from src.llm.budget_guard import LLMError
 from src.llm.chat_model import ModelTurn, ToolCall
 
@@ -57,8 +58,42 @@ def scripted_function_model(script: list) -> FunctionModel:
     def reply(messages: list, info: AgentInfo) -> ModelResponse:
         entry = script[min(state["turn"], len(script) - 1)]
         state["turn"] += 1
+        if isinstance(entry, LLMError):
+            raise ModelHTTPError(status_code=503 if entry.retryable else 400, model_name="scripted-model")
         if isinstance(entry, str):
             return ModelResponse(parts=[TextPart(content=entry)])
         return ModelResponse(parts=[ToolCallPart(tool_name=name, args=args) for name, args in entry])
 
     return FunctionModel(reply, model_name="scripted-model")
+
+
+def analysis(intent: str, standalone: str = "", **fields: object) -> QueryAnalysis:
+    return QueryAnalysis(
+        standalone_query=standalone,
+        intent=intent,
+        in_scope=fields.pop("in_scope", intent != "out_of_scope"),
+        order_number=fields.pop("order_number", None),
+        direct_reply=fields.pop("direct_reply", None),
+        reason="scripted",
+    )
+
+
+class ScriptedAnalyzer:
+    """Replays fixed analyses; an entry that is a string is an analysis failure with that error."""
+
+    def __init__(self, script: list) -> None:
+        self.script = script
+        self.requests: list[dict] = []
+
+    async def analyze(self, history: list[dict], message: str, pending_summary: str | None) -> AnalysisResult:
+        self.requests.append({"history": history, "message": message, "pending": pending_summary})
+        entry = self.script[min(len(self.requests) - 1, len(self.script) - 1)]
+        if isinstance(entry, str):
+            return AnalysisResult(None, "error", error=entry, model="scripted-analyzer", latency_ms=3)
+        return AnalysisResult(
+            tidy(entry, message), "ok", model="scripted-analyzer", input_tokens=50, output_tokens=10,
+            cost_usd=0.00001, latency_ms=3,
+        )  # fmt: skip
+
+    async def aclose(self) -> None:
+        return None

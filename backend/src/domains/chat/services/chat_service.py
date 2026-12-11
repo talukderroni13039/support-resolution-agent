@@ -1,12 +1,18 @@
 """The chat pipeline (spec section 3.2):
 
-    validate input
-      -> a pending action and a clear yes / no?  resolve it in code, STOP (no model call)
-      -> load recent turns -> ACT (agent loop; action tools stage a return or create a ticket)
-      -> set the outcome from what the tools actually did
-      -> persist message + run trace -> respond
-
-Query analysis and rewrite, output validation, and the cost and time caps are still Week 2.
+INPUT GUARD   strip control characters, check length, mask card numbers, check the session
+              owner and the hourly rate cap
+  -> a pending action and a clear yes / no?  resolve it in code, STOP (no model call)
+ANALYZE       one structured call over the recent turns: rewrite, intent, scope, order number
+  -> confirms or cancels the pending action?  resolve it in code, STOP
+  -> out of scope?  the fixed refusal, STOP (the agent never sees the message)
+  -> small talk?    a short direct reply, STOP
+ACT           the agent loop with its guards (step, cost, and time caps, loop detection, retries,
+              compaction); action tools stage a return or create a ticket
+VALIDATE      inside the loop: the reply is checked against the tool results, with one repair
+  -> set the outcome from what the tools actually did, not from what the model said
+  -> a run that hit a limit: fallback wording plus a ticket for staff
+PERSIST       message, run, analysis, validation verdict, and trace -> respond
 """
 
 from __future__ import annotations
@@ -18,10 +24,19 @@ from sqlalchemy.orm import Session
 from src.core.clock import Clock, iso_utc
 from src.core.config import Settings
 from src.core.exceptions import llm_error, not_found, session_not_found
+from src.domains.agent.agent_state import STOP_EXIT_REASONS
 from src.domains.agent.models import AgentRunRecord
 from src.domains.agent.runner import AgentRun, AgentRunner, RunContext
 from src.domains.agent.trace import TraceRecorder
+from src.domains.chat.guardrails import input_guard
+from src.domains.chat.guardrails.output_validator import ValidationInput, validate_reply
 from src.domains.chat.services import confirmation, conversation_service
+from src.domains.chat.services.query_analysis import ORDER_INTENTS, AnalysisResult, QueryAnalyzer
+from src.domains.chat.standard_responses import (
+    OUT_OF_SCOPE_REFUSAL,
+    SMALL_TALK_REPLY,
+    STOPPED_WITH_TICKET,
+)
 from src.domains.orders import repositories as order_repositories
 from src.domains.tickets.models import PendingAction
 from src.domains.tickets.services import action_service, ticket_service
@@ -51,9 +66,9 @@ def save_run(db: Session, run: AgentRun, conversation_id: str | None, clock: Clo
         status=run.status,
         outcome=run.outcome,
         exit_reason=run.exit_reason,
-        analysis=None,
+        analysis=run.analysis,
         steps=run.steps,
-        validation=None,
+        validation=run.validation,
         llm_calls=run.llm_calls,
         input_tokens=run.input_tokens,
         output_tokens=run.output_tokens,
@@ -66,6 +81,13 @@ def save_run(db: Session, run: AgentRun, conversation_id: str | None, clock: Clo
     return record
 
 
+def stage_timings(analysis: dict | None, validation: dict | None, total_ms: int) -> dict:
+    """Where the turn's time went: the analysis call, the agent loop, and output validation."""
+    analyze = (analysis or {}).get("latency_ms") or 0
+    validate = (validation or {}).get("latency_ms") or 0
+    return {"analyze_ms": analyze, "act_ms": max(total_ms - analyze, 0), "validate_ms": validate}
+
+
 def run_to_dict(record: AgentRunRecord) -> dict:
     return {
         "run_id": record.id,
@@ -75,6 +97,9 @@ def run_to_dict(record: AgentRunRecord) -> dict:
         "status": record.status,
         "outcome": record.outcome,
         "exit_reason": record.exit_reason,
+        "analysis": record.analysis,
+        "validation": record.validation,
+        "timings": stage_timings(record.analysis, record.validation, record.latency_ms),
         "steps": record.steps,
         "usage": {
             "llm_calls": record.llm_calls,
@@ -106,10 +131,11 @@ def start_session(db: Session, customer_id: str, clock: Clock) -> dict:
     }
 
 
-def load_session(db: Session, session_id: str, clock: Clock) -> dict:
+def load_session(db: Session, session_id: str, clock: Clock, customer_id: str | None = None) -> dict:
     conversation = conversation_service.get_conversation(db, session_id)
     if conversation is None:
         raise session_not_found()
+    input_guard.check_session_owner(conversation, customer_id)
     customer = order_repositories.get_customer(db, conversation.customer_id)
     messages = conversation_service.list_messages(db, conversation.id)
     return {
@@ -154,6 +180,8 @@ def _response(
     exit_reason: str,
     usage: dict,
     trace: list | None,
+    analysis: dict | None = None,
+    validation: dict | None = None,
 ) -> dict:
     return {
         "session_id": conversation_id,
@@ -161,14 +189,83 @@ def _response(
         "response_type": response_type,
         "outcome": outcome,
         "reply": reply,
-        "standalone_query": None,  # Week 2: query analysis
-        "intent": None,  # Week 2: query analysis
+        "standalone_query": (analysis or {}).get("standalone_query"),
+        "intent": (analysis or {}).get("intent"),
         "pending_action": pending_to_dict(pending),
         "ticket": ticket,
         "exit_reason": exit_reason,
         "usage": usage,
+        "validation": validation,
+        "timings": stage_timings(analysis, validation, usage.get("latency_ms", 0)),
         "trace": trace,
     }
+
+
+def _record_analysis(trace: TraceRecorder, result: AnalysisResult) -> None:
+    if result.status == "skipped":
+        return
+    trace.model = result.model
+    output = (
+        result.analysis.model_dump() if result.analysis else {"note": "continuing with the original message"}
+    )
+    trace.add_analysis(
+        output,
+        model=result.model,
+        status=result.status,
+        error=result.error,
+        input_tokens=result.input_tokens,
+        output_tokens=result.output_tokens,
+        cost_usd=result.cost_usd,
+        latency_ms=result.latency_ms,
+    )
+
+
+def _merge_pre_steps(run: AgentRun, pre: TraceRecorder) -> None:
+    """Put the steps that ran before the agent (input guard, analysis) at the front of its trace."""
+    run.agent_llm_calls = run.llm_calls
+    run.steps = [*pre.steps, *run.steps]
+    for number, step in enumerate(run.steps, start=1):
+        step["step"] = number
+    run.llm_calls += pre.llm_calls
+    run.input_tokens += pre.input_tokens
+    run.output_tokens += pre.output_tokens
+    run.cost_usd = round(run.cost_usd + pre.cost_usd, 6)
+    run.latency_ms += sum(s["latency_ms"] or 0 for s in pre.steps)
+
+
+def _code_reply(
+    db: Session,
+    clock: Clock,
+    conversation,
+    pre: TraceRecorder,
+    *,
+    outcome: str,
+    response_type: str,
+    reply: str,
+    analysis: dict | None,
+    include_trace: bool,
+) -> dict:
+    """A turn answered by code after analysis (refusal, small talk): no agent run, but still a saved run."""
+    run = pre.finish(outcome=outcome, exit_reason="completed", reply=reply)
+    run.runner, run.analysis, run.agent_llm_calls = "code", analysis, 0
+    run.latency_ms = max(run.latency_ms, (analysis or {}).get("latency_ms") or 0)
+    save_run(db, run, conversation.id, clock)
+    conversation_service.add_message(
+        db, conversation, "assistant", reply, clock, response_type=response_type, run_id=run.run_id
+    )
+    return _response(
+        conversation.id,
+        run_id=run.run_id,
+        response_type=response_type,
+        outcome=outcome,
+        reply=reply,
+        pending=action_service.get_pending(db, conversation.id, clock),
+        ticket=None,
+        exit_reason="completed",
+        usage=run.usage(),
+        trace=run.steps if include_trace else None,
+        analysis=analysis,
+    )
 
 
 def _resolve_pending(
@@ -179,12 +276,14 @@ def _resolve_pending(
     pending: PendingAction,
     decision: str,
     include_trace: bool,
+    trace: TraceRecorder,
+    analysis: dict | None = None,
 ) -> dict:
-    """The customer answered yes or no to a pending action. Code runs or cancels it; no model call.
+    """The customer answered yes or no to a pending action. Code runs or cancels it.
 
-    It is still a run: it gets a trace with one step, so every turn can be inspected the same way.
+    A plain "yes" or "no" is recognised by a phrase list with no model call; other wordings are
+    recognised by query analysis. Either way it is a run with a trace, like every other turn.
     """
-    trace = TraceRecorder(runner="code", model="none")
     started = time.perf_counter()
     step_input = {
         "pending_action_id": pending.id,
@@ -218,6 +317,7 @@ def _resolve_pending(
         latency_ms=int((time.perf_counter() - started) * 1000),
     )
     run = trace.finish(outcome=outcome, exit_reason="completed", reply=reply, reason_code=error)
+    run.runner, run.analysis, run.agent_llm_calls = "code", analysis, 0
     save_run(db, run, conversation.id, clock)
     conversation_service.add_message(
         db, conversation, "assistant", reply, clock, response_type=response_type, run_id=run.run_id
@@ -233,7 +333,43 @@ def _resolve_pending(
         exit_reason="completed",
         usage=run.usage(),
         trace=run.steps if include_trace else None,
+        analysis=analysis,
     )
+
+
+def _small_talk_reply(direct_reply: str | None, clock: Clock) -> str:
+    """The analyzer's one-line reply, used only if it is short and states no facts or claims."""
+    if direct_reply and len(direct_reply) <= 300:
+        verdict = validate_reply(
+            direct_reply,
+            ValidationInput(
+                customer_text="", history_text="", tool_results=[], today=clock.now().date(), window_days=()
+            ),
+        )
+        if not verdict.issues:
+            return direct_reply
+    return SMALL_TALK_REPLY
+
+
+def _handle_stop(
+    db: Session, clock: Clock, conversation, customer, run: AgentRun, message: str, ticket, staged
+):
+    """A run that hit a limit: fallback wording, and a ticket for staff unless the tools already
+    left the customer with one (or with a return waiting for their yes)."""
+    run.outcome = "cannot_complete"
+    if ticket is not None or staged is not None:
+        return ticket
+    ticket, _ = ticket_service.system_failure_ticket(
+        db,
+        clock,
+        customer_id=customer.id,
+        customer_name=customer.name,
+        conversation_id=conversation.id,
+        summary=f"The chat assistant stopped before finishing this turn ({run.exit_reason}). "
+        f'The customer wrote: "{message[:400]}"',
+    )
+    run.reply = STOPPED_WITH_TICKET.format(ticket=ticket.ticket_number)
+    return ticket
 
 
 def _apply_effects(db: Session, clock: Clock, conversation_id: str, run: AgentRun, effects: list[dict]):
@@ -269,19 +405,56 @@ async def handle_message(
     session_id: str,
     message: str,
     include_trace: bool = False,
+    analyzer: QueryAnalyzer | None = None,
+    customer_id: str | None = None,
 ) -> dict:
+    """`analyzer=None` skips query analysis: the agent gets the customer's message as it is."""
     conversation = conversation_service.get_conversation(db, session_id)
     if conversation is None:
         raise session_not_found()
+    input_guard.check_session_owner(conversation, customer_id)
+    clean = input_guard.clean_message(message)
+    input_guard.check_rate(db, conversation.id, clock, settings)
+    message = clean.text  # card-like numbers are masked from here on: storage, model, trace
     customer = order_repositories.get_customer(db, conversation.customer_id)
 
     history = conversation_service.recent_history(db, conversation.id, settings.history_turns)
     conversation_service.add_message(db, conversation, "customer", message, clock)
 
+    pre = TraceRecorder(runner="code", model="none")  # steps that run before the agent
+    if clean.cards_masked or clean.control_chars_removed:
+        pre.add_guard("input_guard", detail=clean.to_dict())
+
     pending = action_service.get_pending(db, conversation.id, clock)
     decision = confirmation.classify(message) if pending else None
     if pending and decision:
-        return _resolve_pending(db, clock, settings, conversation, pending, decision, include_trace)
+        return _resolve_pending(db, clock, settings, conversation, pending, decision, include_trace, pre)
+
+    result = (
+        await analyzer.analyze(history, message, pending.summary if pending else None)
+        if analyzer
+        else AnalysisResult(None, "skipped")
+    )
+    _record_analysis(pre, result)
+    analysis = result.analysis  # None when skipped or failed: carry on with the original message
+    analysis_dict = result.to_dict()
+    if analysis is not None:
+        if pending and analysis.intent in ("confirm_action", "cancel_action"):
+            decision = "confirm" if analysis.intent == "confirm_action" else "cancel"
+            return _resolve_pending(
+                db, clock, settings, conversation, pending, decision, include_trace, pre, analysis_dict
+            )
+        if not analysis.in_scope:
+            return _code_reply(
+                db, clock, conversation, pre, outcome="out_of_scope", response_type="refusal",
+                reply=OUT_OF_SCOPE_REFUSAL, analysis=analysis_dict, include_trace=include_trace,
+            )  # fmt: skip
+        if analysis.intent == "small_talk":
+            return _code_reply(
+                db, clock, conversation, pre, outcome="answered", response_type="answer",
+                reply=_small_talk_reply(analysis.direct_reply, clock), analysis=analysis_dict,
+                include_trace=include_trace,
+            )  # fmt: skip
 
     context = RunContext(
         customer_id=customer.id,
@@ -292,9 +465,15 @@ async def handle_message(
         settings=settings,
         history=history,
         conversation_id=conversation.id,
+        standalone_query=analysis.standalone_query if analysis else None,
+        preload_orders=bool(analysis and analysis.intent in ORDER_INTENTS and not analysis.order_number),
     )
     run = await runner.run(context)
+    run.analysis = analysis_dict
+    _merge_pre_steps(run, pre)
     staged, ticket = _apply_effects(db, clock, conversation.id, run, context.effects)
+    if run.exit_reason in STOP_EXIT_REASONS:
+        ticket = _handle_stop(db, clock, conversation, customer, run, message, ticket, staged)
     save_run(db, run, conversation.id, clock)
 
     if run.exit_reason == "model_error":
@@ -319,4 +498,6 @@ async def handle_message(
         exit_reason=run.exit_reason,
         usage=run.usage(),
         trace=run.steps if include_trace else None,
+        analysis=analysis_dict,
+        validation=run.validation,
     )

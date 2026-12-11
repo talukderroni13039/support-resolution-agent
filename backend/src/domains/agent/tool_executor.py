@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel, ValidationError
 
+from src.domains.agent.agent_state import RunGuard
 from src.domains.agent.runner import RunContext
 from src.domains.agent.tool_registry import ToolError, ToolRegistry
 from src.domains.agent.trace import TraceRecorder
@@ -36,16 +37,28 @@ def _validation_hint(exc: ValidationError) -> str:
 
 
 class ToolExecutor:
-    def __init__(self, registry: ToolRegistry, context: RunContext, trace: TraceRecorder) -> None:
+    def __init__(
+        self,
+        registry: ToolRegistry,
+        context: RunContext,
+        trace: TraceRecorder,
+        guard: RunGuard | None = None,
+    ) -> None:
         self.registry = registry
         self.context = context
         self.trace = trace
+        self.guard = guard
 
     def execute(self, name: str, raw_input: dict | None) -> ToolResult:
+        """Raises `RunStopped` when the run guard sees a loop or too many errors in a row."""
         started = time.perf_counter()
         raw_input = raw_input if isinstance(raw_input, dict) else {}
         args: BaseModel | None = None
         spec = self.registry.get(name)
+        counted = self.guard is not None and not (spec and spec.is_terminal)
+        if counted:
+            self.guard.before_tool_call(name, raw_input)  # loop detection: nothing runs the third time
+        self.context.last_call_attempts = None
 
         if spec is None:
             output = {
@@ -77,5 +90,8 @@ class ToolExecutor:
             status="ok" if ok else "error",
             error=None if ok else output["error"],
             latency_ms=int((time.perf_counter() - started) * 1000),
+            attempts=self.context.last_call_attempts,
         )
+        if counted:
+            self.guard.after_tool_call(ok)
         return ToolResult(name=name, output=output, ok=ok, args=args if ok else None)

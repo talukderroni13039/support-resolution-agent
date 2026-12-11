@@ -6,12 +6,14 @@ from src.llm.cost_tracker import UsageLedger
 
 
 class LLMError(Exception):
-    """A model call failed in a way the caller should report, not retry."""
+    """A model call failed. `retryable` says whether trying again can help."""
 
-    def __init__(self, code: str, message: str) -> None:
+    def __init__(self, code: str, message: str, retryable: bool = False) -> None:
         super().__init__(message)
         self.code = code
         self.message = message
+        # True for failures that may pass on a second try: a timeout, a 429, a 5xx, a dropped connection.
+        self.retryable = retryable
 
 
 class BudgetGuard:

@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field, field_validator
 
-MAX_MESSAGE_CHARS = 2000
+from src.core.exceptions import ApiError
+from src.domains.chat.guardrails.input_guard import MAX_MESSAGE_CHARS, clean_message  # noqa: F401
 
 
 class CreateSessionRequest(BaseModel):
@@ -15,11 +16,15 @@ class ChatMessageRequest(BaseModel):
     session_id: str = Field(min_length=1)
     message: str
     include_trace: bool = False
+    # The customer the client is signed in as. When sent, the session must belong to them (403 if not).
+    customer_id: str | None = None
 
     @field_validator("message")
     @classmethod
     def message_length(cls, value: str) -> str:
-        value = value.strip()
-        if not 1 <= len(value) <= MAX_MESSAGE_CHARS:
-            raise ValueError(f"Message must be 1 to {MAX_MESSAGE_CHARS} characters.")
-        return value
+        # The same rule the input guard applies; checked here too so a bad body is a 422 at once.
+        try:
+            clean_message(value)
+        except ApiError as exc:
+            raise ValueError(exc.message) from exc
+        return value  # the chat service cleans and masks it; nothing is stored from here

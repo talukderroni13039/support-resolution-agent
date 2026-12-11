@@ -7,10 +7,13 @@ from sqlalchemy.orm import Session
 
 from src.core.clock import Clock, iso_utc
 from src.core.database import new_id
+from src.core.exceptions import ApiError
+from src.core.retry import TransientError, retry_call
 from src.domains.chat.services import conversation_service
 from src.domains.orders.models import Customer, Order, OrderItem
 from src.domains.orders.services.eligibility_service import days_since
 from src.domains.tickets.models import OutboundMessage, Refund, ReturnRecord, Ticket, TicketEvent
+from src.llm import fault_injection
 
 FIRST_TICKET_NUMBER = 501
 OPEN_STATUS = "needs_staff"
@@ -38,7 +41,22 @@ def add_event(db: Session, ticket: Ticket, actor: str, event: str, detail: dict,
 def send_message(
     db: Session, customer_id: str, ticket: Ticket | None, subject: str, body: str, clock: Clock
 ) -> OutboundMessage:
-    """Record a mock email to the customer."""
+    """Record a mock email to the customer. The send is retried with backoff like any outside call;
+    if it still fails the caller's transaction is rolled back, so nothing is half-done."""
+
+    def deliver() -> None:
+        fault = fault_injection.current().take("email")
+        if fault:
+            raise TransientError(f"injected fault: email {fault}")
+
+    try:
+        retry_call(deliver)
+    except TransientError as exc:
+        raise ApiError(
+            "EMAIL_FAILED",
+            "The email to the customer could not be sent. Nothing was changed; try again.",
+            502,
+        ) from exc
     message = OutboundMessage(
         id=new_id("out"),
         customer_id=customer_id,
@@ -91,6 +109,36 @@ def create_ticket(
     db.flush()
     add_event(db, ticket, "bot", "created", {"type": type, "status": status}, clock)
     return ticket
+
+
+def system_failure_ticket(
+    db: Session, clock: Clock, *, customer_id: str, customer_name: str, conversation_id: str, summary: str
+) -> tuple[Ticket, bool]:
+    """A `needs_staff` ticket for a chat turn the assistant could not finish. (ticket, created).
+
+    One per conversation while it is open, so a run of failures does not flood the staff queue.
+    """
+    stmt = select(Ticket).where(
+        Ticket.conversation_id == conversation_id,
+        Ticket.type == "system_failure",
+        Ticket.status == OPEN_STATUS,
+    )
+    existing = db.scalars(stmt).first()
+    if existing is not None:
+        return existing, False
+    ticket = create_ticket(
+        db,
+        clock,
+        customer_id=customer_id,
+        conversation_id=conversation_id,
+        type="system_failure",
+        status=OPEN_STATUS,
+        summary=summary,
+        draft_reply=f"Hi {customer_name.split()[0]}, sorry that our chat assistant could not finish your "
+        "request. We've looked into it and here is what we found: ",
+    )
+    db.commit()
+    return ticket, True
 
 
 def find_open_ticket_for_item(db: Session, order_item_id: str) -> Ticket | None:

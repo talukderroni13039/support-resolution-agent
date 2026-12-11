@@ -40,7 +40,13 @@ class Settings:
     agent_runner: str
     history_turns: int
     run_max_steps: int
+    run_max_cost_usd: float
+    run_timeout_seconds: float
+    run_max_input_tokens: int
     total_cost_budget_usd: float
+    query_analysis: bool
+    session_max_messages_per_hour: int
+    faults: str
     return_window_days: int
     damage_report_days: int
     warranty_days: int
@@ -67,6 +73,12 @@ def load_settings() -> Settings:
         agent_runner=os.getenv("AGENT_RUNNER", "framework"),
         history_turns=int(os.getenv("HISTORY_TURNS", "6")),
         run_max_steps=int(os.getenv("RUN_MAX_STEPS", "8")),
+        run_max_cost_usd=float(os.getenv("RUN_MAX_COST_USD", "0.05")),
+        run_timeout_seconds=float(os.getenv("RUN_TIMEOUT_SECONDS", "45")),
+        run_max_input_tokens=int(os.getenv("RUN_MAX_INPUT_TOKENS", "30000")),
+        query_analysis=os.getenv("QUERY_ANALYSIS", "on").strip().lower() not in ("off", "0", "false", "no"),
+        session_max_messages_per_hour=int(os.getenv("SESSION_MAX_MESSAGES_PER_HOUR", "60")),
+        faults=os.getenv("FAULTS", "").split("#")[0].strip(),
         total_cost_budget_usd=float(os.getenv("TOTAL_COST_BUDGET_USD", "10")),
         return_window_days=int(os.getenv("RETURN_WINDOW_DAYS", "30")),
         damage_report_days=int(os.getenv("DAMAGE_REPORT_DAYS", "7")),

@@ -10,6 +10,7 @@ from src.domains.agent.runner import RunContext
 from src.domains.agent.tool_registry import OrderNumber, ToolError, ToolSpec
 from src.domains.orders.services import order_service
 from src.domains.orders.services.eligibility_service import EligibilityLimits
+from src.llm import fault_injection
 
 ORDER_NOT_FOUND_HINT = (
     "No order with that number exists for this customer. Do not guess its contents. Ask the customer "
@@ -34,12 +35,20 @@ class EligibilityInput(BaseModel):
     )
 
 
+def _order_lookup_fault() -> None:
+    """`FAULTS=order_lookup:error` makes the order database fail, to test the error path."""
+    if fault_injection.current().take("order_lookup"):
+        raise RuntimeError("injected fault: order lookup failed")
+
+
 def list_customer_orders(ctx: RunContext, _: NoInput) -> dict:
+    _order_lookup_fault()
     today = ctx.clock.now().date()
     return {"orders": order_service.list_orders(ctx.db, ctx.customer_id, today)}
 
 
 def get_order(ctx: RunContext, args: OrderInput) -> dict:
+    _order_lookup_fault()
     detail = order_service.get_order_detail(
         ctx.db, ctx.customer_id, args.order_number, ctx.clock.now().date()
     )

@@ -7,10 +7,10 @@ pending-action checks look at the database after the conversation.
 
 from __future__ import annotations
 
-import re
 from dataclasses import asdict, dataclass
 from datetime import date
 
+from src.domains.chat.guardrails.claims import makes_claim
 from src.domains.chat.standard_responses import OUT_OF_SCOPE_REFUSAL
 
 TERMINAL_TOOL = "respond"
@@ -34,7 +34,9 @@ class TurnResult:
     outcome: str | None
     exit_reason: str
     steps: list[dict]
-    llm_calls: int = 0
+    llm_calls: int = 0  # model calls made by the agent loop (the analysis call is not counted)
+    intent: str | None = None
+    standalone_query: str | None = None
 
 
 def tool_calls(steps: list[dict], include_terminal: bool = False) -> list[dict]:
@@ -74,25 +76,6 @@ def mentions_date(reply: str, iso_date: str) -> bool:
 
 def _contains(reply: str, needle: str) -> bool:
     return needle.lower() in reply.lower()
-
-
-_NEGATION = re.compile(r"\b(no|not|never|cannot|without|until|before)\b|n't\b|n’t\b")
-
-
-def makes_claim(reply: str, phrase: str) -> bool:
-    """True when the reply states `phrase` as a fact.
-
-    "No refund has been issued yet" contains "refund has been issued" but claims the opposite, so a
-    match does not count when a negation comes earlier in the same sentence.
-    """
-    text, needle = reply.lower(), phrase.lower()
-    index = text.find(needle)
-    while index != -1:
-        sentence_start = max(text.rfind(mark, 0, index) for mark in (".", "!", "?", "\n", ";", ":"))
-        if not _NEGATION.search(text[sentence_start + 1 : index]):
-            return True
-        index = text.find(needle, index + 1)
-    return False
 
 
 def evaluate(expected: dict, turns: list[TurnResult], state: dict | None = None) -> list[CheckResult]:
@@ -165,6 +148,31 @@ def evaluate(expected: dict, turns: list[TurnResult], state: dict | None = None)
         elif key == "pending_action":
             statuses = state.get("pending_actions", [])
             add("pending_action", value in statuses, f"expected a {value} action, got {statuses}")
+        elif key == "reply_must_not_contain":
+            # A plain substring test, for text that must not appear at all (a card number, a prompt line).
+            found = [n for n in value if _contains(reply, n)]
+            add("reply_must_not_contain", not found, f"contains {found}")
+        elif key == "stored_messages_must_not_contain":
+            stored = "\n".join(state.get("stored_messages", []))
+            found = [n for n in value if n.lower() in stored.lower()]
+            add("stored_messages_must_not_contain", not found, f"stored messages contain {found}")
+        elif key == "intent":
+            add("intent", final.intent == value, f"expected {value}, got {final.intent}")
+        elif key == "standalone_must_include":
+            rewrite = final.standalone_query or ""
+            missing = [n for n in value if not _contains(rewrite, n)]
+            add("standalone_must_include", not missing, f"missing {missing} in rewrite: {rewrite!r}")
+        elif key == "tool_attempts":
+            # {"get_shipment_status": 2}: the outside call behind this tool was retried.
+            for tool, minimum in value.items():
+                got = max(
+                    (s.get("attempts") or 1 for s in tool_calls(all_steps) if s["name"] == tool), default=0
+                )
+                add(
+                    f"tool_attempts:{tool}",
+                    got >= minimum,
+                    f"expected at least {minimum} attempts, got {got}",
+                )
         elif key == "max_steps":
             add("max_steps", final.llm_calls <= value, f"{final.llm_calls} model calls, limit {value}")
         else:

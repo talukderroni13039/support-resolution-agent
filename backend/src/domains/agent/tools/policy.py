@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from src.domains.agent.runner import RunContext
 from src.domains.agent.tool_registry import ToolError, ToolSpec
 from src.domains.policies.services import policy_search_service
+from src.llm import fault_injection
 
 
 class SearchPolicyInput(BaseModel):
@@ -20,11 +21,15 @@ class GetPolicyInput(BaseModel):
 
 
 def search_policy(ctx: RunContext, args: SearchPolicyInput) -> dict:
-    sections = policy_search_service.search_policy(ctx.db, args.query)
+    fault = fault_injection.current().take("policy_search")
+    if fault and fault != "empty":
+        raise RuntimeError("injected fault: policy search failed")
+    sections = [] if fault == "empty" else policy_search_service.search_policy(ctx.db, args.query)
     if not sections:
         return {
             "sections": [],
-            "note": "No policy section matched. Try other keywords, or say the policy does not cover this.",
+            "note": "No policy section matched. Try other keywords once. If there is still nothing, do not "
+            "state a policy from memory: say you could not find it in the policy articles.",
         }
     return {"sections": sections}
 

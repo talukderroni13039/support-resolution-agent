@@ -9,10 +9,12 @@ import pytest
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
+from src.core import retry
 from src.core.clock import FixedClock
 from src.core.config import Settings, load_settings
 from src.core.database import create_all, make_engine
 from src.domains.agent.runner import RunContext
+from src.llm import fault_injection
 from src.seeding import seed_database
 
 NOW = "2026-12-04T12:00:00Z"
@@ -36,7 +38,22 @@ def settings() -> Settings:
         return_window_days=30,
         damage_report_days=7,
         warranty_days=180,
+        run_max_cost_usd=0.05,
+        run_timeout_seconds=45,
+        run_max_input_tokens=30000,
+        llm_max_retries=2,
+        session_max_messages_per_hour=60,
+        query_analysis=False,  # tests inject a scripted analyzer when they need one
+        faults="",
     )
+
+
+@pytest.fixture(autouse=True)
+def offline_harness(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """No waiting between retries, and no faults unless a test asks for them."""
+    monkeypatch.setattr(retry, "BASE_DELAY_SECONDS", 0.0)
+    with fault_injection.use(""):
+        yield
 
 
 @pytest.fixture

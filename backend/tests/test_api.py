@@ -101,7 +101,7 @@ def test_send_message_returns_the_spec_shape(client):
     )
     assert set(data) == {
         "session_id", "run_id", "response_type", "outcome", "reply", "standalone_query", "intent",
-        "pending_action", "ticket", "exit_reason", "usage", "trace",
+        "pending_action", "ticket", "exit_reason", "usage", "validation", "timings", "trace",
     }  # fmt: skip
     assert (data["response_type"], data["outcome"], data["exit_reason"]) == (
         "answer",
@@ -110,9 +110,15 @@ def test_send_message_returns_the_spec_shape(client):
     )
     assert data["reply"] == "Order 1042 was delivered on 24 November."
     assert data["usage"]["llm_calls"] == 2
-    assert set(data["usage"]) == {"llm_calls", "input_tokens", "output_tokens", "cost_usd", "latency_ms"}
+    assert set(data["usage"]) == {
+        "llm_calls", "agent_llm_calls", "input_tokens", "output_tokens", "cost_usd", "latency_ms",
+    }  # fmt: skip
+    assert {**data["validation"], "latency_ms": 0} == {
+        "passed": True, "repaired": False, "issues": [], "latency_ms": 0,
+    }  # fmt: skip
+    assert set(data["timings"]) == {"analyze_ms", "act_ms", "validate_ms"}
     assert data["trace"] is None
-    assert data["ticket"] is None and data["pending_action"] is None  # Week 2
+    assert data["ticket"] is None and data["pending_action"] is None
 
 
 def test_include_trace_returns_the_steps(client):

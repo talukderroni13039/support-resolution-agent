@@ -32,7 +32,16 @@ OUTCOMES: tuple[str, ...] = (
     "out_of_scope",
 )
 
-ExitReason = Literal["completed", "max_steps", "model_error"]
+ExitReason = Literal[
+    "completed",
+    "max_steps",
+    "cost_cap",
+    "timeout",
+    "too_many_errors",
+    "loop_detected",
+    "validation_failed",
+    "model_error",
+]
 
 
 @dataclass
@@ -49,6 +58,13 @@ class RunContext:
     conversation_id: str | None = None
     # What the action tools did in this run, e.g. {"type": "ticket", "ticket_number": "T-0501"}.
     effects: list[dict] = field(default_factory=list)
+    # From query analysis: the customer's request rewritten to stand alone (None when unchanged).
+    standalone_query: str | None = None
+    # Query analysis found no order number in the chat: the harness lists the customer's orders
+    # before the first model call, so the model never has to remember to.
+    preload_orders: bool = False
+    # Set by a tool handler when its outside call was retried; the executor moves it into the trace.
+    last_call_attempts: int | None = None
 
 
 @dataclass
@@ -67,10 +83,15 @@ class AgentRun:
     output_tokens: int
     cost_usd: float
     latency_ms: int
+    validation: dict | None = None
+    analysis: dict | None = None
+    # Model calls made by the agent loop only (query analysis is counted in `llm_calls` but not here).
+    agent_llm_calls: int | None = None
 
     def usage(self) -> dict:
         return {
             "llm_calls": self.llm_calls,
+            "agent_llm_calls": self.llm_calls if self.agent_llm_calls is None else self.agent_llm_calls,
             "input_tokens": self.input_tokens,
             "output_tokens": self.output_tokens,
             "cost_usd": self.cost_usd,

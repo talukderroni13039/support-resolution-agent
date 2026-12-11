@@ -42,6 +42,9 @@ class ChatModel(Protocol):
     async def complete(self, *, system: str, messages: list[dict], tools: list[dict]) -> ModelTurn: ...
 
 
+RETRYABLE_STATUS = (408, 409, 429)
+
+
 def require_api_key(settings: Settings) -> str:
     if not settings.has_api_key:
         raise LLMError(
@@ -52,7 +55,11 @@ def require_api_key(settings: Settings) -> str:
 
 
 class AnthropicChatModel:
-    """One Messages API call per `complete`. Retries and timeouts are the SDK's (Week 2 hardens them)."""
+    """One Messages API call per `complete`, with a per-call timeout.
+
+    The SDK's own retries are off: the runner retries transient errors itself, with backoff, so every
+    attempt shows up in the trace and counts against the run's time cap.
+    """
 
     def __init__(self, settings: Settings, source: str = "raw", ledger: UsageLedger | None = None) -> None:
         self.model = settings.llm_model
@@ -63,7 +70,7 @@ class AnthropicChatModel:
         self._client = anthropic.AsyncAnthropic(
             api_key=require_api_key(settings),
             timeout=settings.llm_timeout_seconds,
-            max_retries=settings.llm_max_retries,
+            max_retries=0,
         )
 
     async def aclose(self) -> None:
@@ -84,15 +91,21 @@ class AnthropicChatModel:
                 output_config={"effort": self._settings.llm_effort},
             )
         except anthropic.APITimeoutError as exc:
-            raise LLMError("LLM_TIMEOUT", "The model did not answer in time.") from exc
+            raise LLMError("LLM_TIMEOUT", "The model did not answer in time.", retryable=True) from exc
         except anthropic.AuthenticationError as exc:
             raise LLMError("LLM_ERROR", "The Anthropic API key was rejected.") from exc
         except anthropic.RateLimitError as exc:
-            raise LLMError("LLM_ERROR", "The model is rate limited. Try again shortly.") from exc
+            raise LLMError(
+                "LLM_ERROR", "The model is rate limited. Try again shortly.", retryable=True
+            ) from exc
         except anthropic.APIStatusError as exc:
-            raise LLMError("LLM_ERROR", f"The model API returned an error ({exc.status_code}).") from exc
+            raise LLMError(
+                "LLM_ERROR",
+                f"The model API returned an error ({exc.status_code}).",
+                retryable=exc.status_code in RETRYABLE_STATUS or exc.status_code >= 500,
+            ) from exc
         except anthropic.APIConnectionError as exc:
-            raise LLMError("LLM_ERROR", "Could not reach the model API.") from exc
+            raise LLMError("LLM_ERROR", "Could not reach the model API.", retryable=True) from exc
         latency_ms = int((time.perf_counter() - started) * 1000)
 
         usage = response.usage

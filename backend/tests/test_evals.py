@@ -200,9 +200,7 @@ async def test_run_case_passes_a_correct_agent_and_fails_a_wrong_one(settings):
     assert row["llm_calls"] == 3 and row["error"] is None
     assert traces[0]["steps"][3]["output"]["rule_code"] == "WITHIN_WINDOW"
 
-    lazy = ScriptedChatModel(
-        [[respond("answered", "Sure, returns are fine within 30 days.")]]
-    )  # skips the tools
+    lazy = ScriptedChatModel([[respond("answered", "Sure, 30 is the number you want.")]])  # skips the tools
     row, _ = await run_case(case, RawLoopRunner(lazy), settings)
     assert row["passed"] is False
     assert set(row["failed_checks"]) == {"tools_required", "eligibility"}

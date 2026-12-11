@@ -19,6 +19,7 @@ from src.core.exceptions import ApiError
 from src.domains.agent.factory import RUNNER_NAMES, build_runner
 from src.domains.agent.trace import format_trace
 from src.domains.chat.services import chat_service
+from src.domains.chat.services.query_analysis import build_analyzer
 from src.domains.orders import repositories
 from src.llm.budget_guard import LLMError
 from src.llm.cost_tracker import UsageLedger
@@ -38,6 +39,7 @@ async def chat(args: argparse.Namespace) -> int:
             return 1
         try:
             runner = build_runner(settings, args.runner, source=f"cli:{args.runner or settings.agent_runner}")
+            analyzer = build_analyzer(settings, source="cli:analysis")
         except LLMError as exc:
             print(f"{exc.code}: {exc.message}")
             return 1
@@ -47,8 +49,9 @@ async def chat(args: argparse.Namespace) -> int:
                 print(f"\nCustomer ({customer.email}): {message}")
                 try:
                     data = await chat_service.handle_message(
-                        db, runner, clock, settings, session["session_id"], message, include_trace=True
-                    )
+                        db, runner, clock, settings, session["session_id"], message, include_trace=True,
+                        analyzer=analyzer,
+                    )  # fmt: skip
                 except ApiError as exc:
                     print(f"{exc.code}: {exc.message}")
                     return 2
@@ -57,8 +60,12 @@ async def chat(args: argparse.Namespace) -> int:
                     print(f"  pending action: {data['pending_action']['summary']} (reply yes or no)")
                 if data["ticket"]:
                     print(f"  ticket: {data['ticket']['ticket_number']} [{data['ticket']['status']}]")
-                if data["usage"]["llm_calls"] == 0:
-                    print("  resolved in code, no model call")
+                if data["intent"]:
+                    print(f"  analysis: intent={data['intent']}  standalone: {data['standalone_query']}")
+                if data["usage"]["agent_llm_calls"] == 0:
+                    print("  resolved in code, no agent run")
+                if data["validation"] and data["validation"]["issues"]:
+                    print(f"  validation: {json.dumps(data['validation'], ensure_ascii=False)}")
                 if args.json:
                     print(json.dumps(data["trace"], indent=2, ensure_ascii=False))
                 elif not args.no_trace:
@@ -67,6 +74,8 @@ async def chat(args: argparse.Namespace) -> int:
                     exit_code = 2
         finally:
             await runner.aclose()
+            if analyzer:
+                await analyzer.aclose()
     return exit_code
 
 
