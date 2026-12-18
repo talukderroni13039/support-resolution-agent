@@ -1,8 +1,8 @@
 # Notes for coding agents
 
 Build reference: `support-resolution-agent-spec.md`. Follow its section 17 build rules. Week 1
-(tag `week1-frameworks`) and Week 2 (the harness, 2026-12-11) are done; see `DECISIONS.md` for what
-is and is not built. Week 3 (dev and held-out eval split, LLM judge, `EVALS.md`) is not started.
+(tag `week1-frameworks`), Week 2 (the harness, 2026-12-11), and Week 3 (evals, 2026-12-18) are done;
+see `DECISIONS.md` for what is and is not built, and `EVALS.md` for the eval method and results.
 Build one bootcamp week at a time and do not start a later week's scope early.
 
 ## Commands (PowerShell, from `backend/`)
@@ -13,7 +13,9 @@ uv run pytest                                              # no API calls
 uv run ruff check . ; uv run ruff format .
 uv run python scripts/seed_data.py                         # wipes and reseeds data/app.db
 uv run python -m src.cli chat --customer maya@example.com "..."
-uv run python -m evals.run --dataset golden --runner both  # real API calls, about $0.12
+uv run python -m evals.run --dataset dev                   # real API calls, about $0.09
+uv run python -m evals.judge --run <run_id>                # LLM judge on a saved run, about $0.01
+uv run python -m evals.report --check ../EVALS.md ../README.md ../docs/DEMO.md   # no API calls
 uv run python -m src.cli usage                             # recorded spend
 ```
 
@@ -39,7 +41,16 @@ Frontend, from `frontend/`: `npm start`, `npm run build`,
 - **The API key** is read only from the repo-root `.env`. Never print, log, or commit it.
   `.env.example` is the only env file in git.
 - **Eval numbers** in any document are copied from `backend/evals/results/`. Never hand-edit a
-  result file. Commit every run, including the bad ones.
+  result file. Commit every run, including the bad ones. Tables between `<!-- table:... -->` markers
+  are generated: change them with `evals.report --write`, never by hand, and add new runs to
+  `evals/week3_runs.json`.
+- **The held-out set is frozen and spent.** Never edit `evals/datasets/heldout.jsonl` or its hash,
+  and never run it again or tune on its results. New tuning needs new held-out cases.
+- **`evals/human_labels.csv` is the developer's.** Never fill in or change `human_score`, and never
+  state a judge-agreement number that `evals.agreement` did not compute from it.
+- **A new eval check needs a dimension** in `_DIMENSION_OF` in `evals/checks.py`; a test enforces it.
+- **Change the agent one thing at a time**, then run dev three times and compare with
+  `evals.report --show compare`. Record the changes that did not help as well.
 - **`claude-haiku-5-5` rejects `temperature`.** Depth is `LLM_EFFORT`. See `DECISIONS.md`.
 - **The harness is shared.** Run limits live in `agent/agent_state.py` (`RunGuard`), reply checks in
   `chat/guardrails/output_validator.py`, retries in `core/retry.py`. Both runners must use them; a

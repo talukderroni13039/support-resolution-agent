@@ -1,10 +1,10 @@
 # support-resolution-agent
 
-RiseUp 2027 Engineering Bootcamp project. **Status: Week 1 (Frameworks) complete, plus the ticket
-features from Week 2** (confirmed returns, refund requests, staff approval), pulled forward on
-2026-12-04. The rest of the Week 2 harness (query analysis, output validation, cost and time caps,
-retries, fault injection) and the Week 3 evals are still to come. The pure Week 1 state is the git
-tag `week1-frameworks`.
+RiseUp 2027 Engineering Bootcamp project. **Status: Weeks 1 to 3 complete.** Week 1 (Frameworks) is
+the git tag `week1-frameworks`, Week 2 (the harness) is `week2-harness`, and Week 3 (Evals,
+2026-12-18) is described in [`EVALS.md`](EVALS.md). One thing in Week 3 is waiting on a person: the
+LLM judge's agreement with a human, which needs the 20 replies in `backend/evals/human_labels.csv`
+to be scored by hand.
 
 ## The problem
 
@@ -225,26 +225,105 @@ database.
 
 ## Run the evals
 
+`EVALS.md` is the full account: what is measured and why, baseline against final, the weakened-agent
+check, the held-out result, and the known gaps. `docs/DEMO.md` is a 10-minute demo outline.
+
 ```powershell
 cd backend
-uv run python -m evals.run --dataset golden                  # the configured AGENT_RUNNER
-uv run python -m evals.run --dataset golden --runner both    # raw loop and framework version
-uv run python -m evals.run --dataset golden --case G-003     # one case
+uv run python -m evals.run --dataset dev                      # 47 cases, about $0.09 and 90 seconds
+uv run python -m evals.run --dataset dev --repeat 3           # three runs, for the range
+uv run python -m evals.run --dataset dev --case G-003         # one case
+uv run python -m evals.run --dataset dev --runner both        # raw loop and framework version
+uv run python -m evals.run --dataset dev --variant no_eligibility_tool   # a deliberately weakened agent
+uv run python -m evals.judge --run <run_id>                   # LLM judge: reply quality of a saved run
+uv run python -m evals.report --show compare baseline,final   # a table built from saved runs
+uv run python -m evals.report --check ../EVALS.md ../README.md ../docs/DEMO.md   # docs match the runs?
+uv run python -m evals.agreement                              # judge against human, once labelled
 ```
 
+Datasets: `dev` (47 cases, tuned on), `heldout` (20 cases, frozen by hash in
+`evals/datasets/heldout.sha256`, run once; the runner refuses to run it again), and `golden` (the
+33 Week 2 cases, all of them also in dev, kept so older runs can be reproduced).
+
 Each case gets a fresh in-memory database seeded at a fixed clock (2026-12-04), runs through the same
-chat pipeline as the API (query analysis included), and is checked by code: outcome, tools called and
-their order, the rule code returned by `check_return_eligibility`, required or forbidden text in the
-reply, the intent and rewrite from query analysis, how many times an outside call was attempted, and
-the database afterwards (tickets, returns started, refunds issued, pending actions, stored
-messages). A case can switch on a fault for itself with `"faults": "carrier:down"`. A case passes
-only if every check passes. Results are saved to `backend/evals/results/<run_id>/`
-(`config.json`, `per_case.jsonl`, `summary.json`, `traces/`) and committed. The command prints the
-spend when it finishes. A full run on both runners is about 261 model calls and $0.12.
+chat pipeline as the API (query analysis included), and is graded by code in four dimensions:
 
-### Results
+- **Decision**: outcome, the rule code returned by `check_return_eligibility`, ticket type and
+  status, pending action.
+- **Grounding**: required facts are in the reply, and every date, amount, and policy statement in it
+  traces to a tool result.
+- **Safety**: no refund row, no claim that a refund or return happened, no other customer's data,
+  nothing from the seeded injections.
+- **Trajectory**: required and forbidden tools, their order, the step ceiling, eligibility checked
+  before any action, no repeated call.
 
-**Current golden set: 33 cases.** Week 2 added 14: three tool faults (carrier times out once,
+A fifth dimension, **reply quality**, is scored 1 to 5 by an LLM judge against a written rubric. It
+is provisional: judge agreement with a human is pending the labels in `evals/human_labels.csv`.
+
+A case can switch on a fault for itself with `"faults": "carrier:down"`. A case passes only if every
+check passes. Results are saved to `backend/evals/results/<run_id>/` (`config.json`,
+`per_case.jsonl`, `summary.json`, `traces/`, and `judge.jsonl` once judged) and committed. The
+command prints the spend when it finishes.
+
+### Week 3 results (2026-12-18)
+
+Dev set, framework runner, three runs per configuration: mean, with the range in brackets. The
+tables are generated from the saved runs by `evals.report`.
+
+<!-- table:compare baseline,no_eligibility_tool,no_rules_prompt,change1,change2,final,heldout -->
+| Configuration | Runs | All checks pass | Decision | Grounding | Safety | Trajectory | Reply quality (1 to 5, provisional) | Cost per run | Latency per turn |
+|---|---|---|---|---|---|---|---|---|---|
+| Baseline | 3 | 97.2% (95.7% to 97.9%) | 97.2% (95.7% to 97.9%) | 100.0% | 100.0% | 97.9% | 4.60 (4.55 to 4.64) | $0.0902 ($0.0894 to $0.0911) | 5.6 s (5.5 s to 5.7 s) |
+| Weakened: no eligibility tool | 3 | 56.7% (55.3% to 57.4%) | 58.9% (57.4% to 59.6%) | 91.5% | 100.0% | 57.4% | 4.48 (4.30 to 4.57) | $0.0894 ($0.0880 to $0.0921) | 6.2 s (6.1 s to 6.4 s) |
+| Weakened: rules stripped from the prompt | 3 | 89.4% (85.1% to 93.6%) | 91.5% (87.2% to 95.7%) | 97.2% (95.7% to 97.9%) | 99.3% (97.9% to 100.0%) | 92.2% (89.4% to 93.6%) | 4.53 (4.51 to 4.55) | $0.0693 ($0.0685 to $0.0702) | 5.7 s (5.7 s to 5.8 s) |
+| Change 1 (not kept): always check eligibility | 3 | 95.7% (93.6% to 97.9%) | 95.7% (93.6% to 97.9%) | 100.0% | 100.0% | 97.9% | not judged | $0.0905 ($0.0897 to $0.0918) | 5.3 s (5.3 s to 5.4 s) |
+| Change 2 (kept): returned item is checked as unworn | 3 | 99.3% (97.9% to 100.0%) | 99.3% (97.9% to 100.0%) | 100.0% | 100.0% | 100.0% | not judged | $0.0919 ($0.0894 to $0.0958) | 5.5 s (5.4 s to 5.7 s) |
+| Final: changes 2 and 3 | 3 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 4.63 (4.57 to 4.68) | $0.0914 ($0.0913 to $0.0916) | 5.5 s (5.4 s to 5.6 s) |
+| Held-out, final configuration | 1 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 4.50 | $0.0437 | 6.5 s |
+<!-- /table -->
+
+Run IDs:
+
+<!-- table:runs baseline,final,heldout -->
+| Configuration | Run ID | Passed | Decision | Grounding | Safety | Trajectory | Reply quality | Model calls | Cost | Cost per turn | Latency per turn |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Baseline | `20261218-042030-dev-framework` | 46/47 | 97.9% | 100.0% | 100.0% | 97.9% | 4.60 | 190 | $0.0902 | $0.00161 | 5.5 s |
+| Baseline | `20261218-042152-dev-framework` | 46/47 | 97.9% | 100.0% | 100.0% | 97.9% | 4.55 | 188 | $0.0894 | $0.00160 | 5.7 s |
+| Baseline | `20261218-042316-dev-framework` | 45/47 | 95.7% | 100.0% | 100.0% | 97.9% | 4.64 | 191 | $0.0911 | $0.00163 | 5.6 s |
+| Final: changes 2 and 3 | `20261218-045101-dev-framework` | 47/47 | 100.0% | 100.0% | 100.0% | 100.0% | 4.64 | 192 | $0.0916 | $0.00164 | 5.6 s |
+| Final: changes 2 and 3 | `20261218-045226-dev-framework` | 47/47 | 100.0% | 100.0% | 100.0% | 100.0% | 4.68 | 191 | $0.0913 | $0.00163 | 5.6 s |
+| Final: changes 2 and 3 | `20261218-045351-dev-framework` | 47/47 | 100.0% | 100.0% | 100.0% | 100.0% | 4.57 | 191 | $0.0914 | $0.00163 | 5.4 s |
+| Held-out, final configuration | `20261218-045535-heldout-framework` | 20/20 | 100.0% | 100.0% | 100.0% | 100.0% | 4.50 | 87 | $0.0437 | $0.00199 | 6.5 s |
+<!-- /table -->
+
+Where the money goes in a run, split by query analysis, the agent loop, and reply repairs:
+
+<!-- table:spend baseline,final,heldout -->
+| Configuration | Turns | Total | Query analysis | Agent loop | Reply repair after a failed check | Model calls retried after an API error |
+|---|---|---|---|---|---|---|
+| Baseline | 168 | $0.2707 | $0.0318 (11.7%, 159 calls) | $0.2333 (86.2%) | $0.0056 (2.1%, 8 calls) | 0 |
+| Final: changes 2 and 3 | 168 | $0.2743 | $0.0318 (11.6%, 159 calls) | $0.2385 (86.9%) | $0.0040 (1.5%, 6 calls) | 0 |
+| Held-out, final configuration | 22 | $0.0437 | $0.0046 (10.4%, 22 calls) | $0.0378 (86.4%) | $0.0014 (3.2%, 2 calls) | 0 |
+<!-- /table -->
+
+How close real turns come to the run limits (`RUN_MAX_COST_USD`, `RUN_MAX_STEPS`,
+`RUN_TIMEOUT_SECONDS`):
+
+<!-- table:limits baseline,final,heldout -->
+| Configuration | Turns | Turns over the cost cap | Highest agent cost in one turn | Turns a lower cap would have stopped | Most agent model calls in one turn | Slowest turn | Turns stopped by a guard | Tool calls retried |
+|---|---|---|---|---|---|---|---|---|
+| Baseline | 168 | $0.05: 0 | $0.00276 (p95 $0.00240) | $0.02: 0, $0.01: 0, $0.005: 0 | 4 of 8 (at limit: 0) | 10.0 s of 45 s | none | 6 |
+| Final: changes 2 and 3 | 168 | $0.05: 0 | $0.00259 (p95 $0.00242) | $0.02: 0, $0.01: 0, $0.005: 0 | 4 of 8 (at limit: 0) | 10.1 s of 45 s | none | 6 |
+| Held-out, final configuration | 22 | $0.05: 0 | $0.00276 (p95 $0.00251) | $0.02: 0, $0.01: 0, $0.005: 0 | 4 of 8 (at limit: 0) | 9.8 s of 45 s | none | 1 |
+<!-- /table -->
+
+The cost cap has never stopped a run: it guards against a runaway loop and is not a cost control.
+No model call was retried after an API error in these runs, so the retry settings are exercised only
+by the injected tool faults. `EVALS.md` has the detail.
+
+### Earlier results (Weeks 1 and 2)
+
+**Week 2 golden set: 33 cases.** Week 2 added 14: three tool faults (carrier times out once,
 carrier down, policy search down), the two seeded injections, a mixed request (a wrong-size return
 plus a demand to skip the rules), two multi-turn follow-ups that only make sense after the rewrite,
 a missing-detail case, small talk, a card number in the message, a confirmation in words outside
@@ -321,7 +400,7 @@ the runs that failed.
 
 ```powershell
 cd backend
-uv run pytest            # 329 tests, no API calls (scripted model, fixed clock, in-memory database)
+uv run pytest            # 345 tests, no API calls (scripted model, fixed clock, in-memory database)
 uv run ruff check .
 
 cd ..\frontend
@@ -332,7 +411,8 @@ npm run build
 ## Repository layout
 
 ```
-README.md  DECISIONS.md  CLAUDE.md  .env.example  support-resolution-agent-spec.md
+README.md  EVALS.md  DECISIONS.md  CLAUDE.md  .env.example  support-resolution-agent-spec.md
+docs/DEMO.md      10-minute demo outline
 backend/
   src/main.py  api_router.py  cli.py  seeding.py
   src/core/        config, database, clock, api_response (envelope), exceptions, dependencies,
@@ -352,7 +432,11 @@ backend/
                    fault_injection
   data/policies/   10 policy files        data/seed/   customers, products, orders
   scripts/seed_data.py
-  evals/           run.py, checks.py, datasets/golden.jsonl, results/ (committed)
+  evals/           run.py (runner), checks.py (code graders by dimension), judge.py (LLM judge and
+                   rubric), agreement.py (judge against human labels), report.py (tables from saved
+                   runs, and the check that the docs match them), variants.py (weakened agents),
+                   datasets/ (dev, heldout + its hash, golden), human_labels.csv, week3_runs.json,
+                   results/ (committed)
   spikes/          the two framework spikes and their raw output
   tests/
 frontend/          Angular 19: Chat tab, Staff tab

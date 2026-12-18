@@ -452,3 +452,20 @@ def test_agreement_figures():
 def test_the_same_lookup_on_two_turns_is_not_a_repeated_call():
     steps = [tool_step("get_order"), tool_step("respond")]
     assert failed({}, turn(steps=steps), turn(steps=steps)) == []
+
+
+def test_documents_match_the_saved_runs():
+    """Every generated table in the docs equals what the per-case rows give, every Week 3 run folder
+    is complete, and the held-out set is unchanged and was run at most once. No model calls."""
+    from pathlib import Path
+
+    from evals.report import check_document, check_heldout, check_run_folder, manifest
+
+    root = Path(__file__).resolve().parent.parent.parent
+    problems = check_heldout()
+    for group in manifest().values():
+        for run_id in group["runs"]:
+            problems += check_run_folder(run_id)
+    for name in ("EVALS.md", "README.md", "docs/DEMO.md"):
+        problems += check_document(root / name)
+    assert problems == []

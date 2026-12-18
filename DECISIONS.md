@@ -493,3 +493,110 @@ the walk-through and CLI checks $0.011722 (21 calls), the query-analysis prompt 
 (7 calls), and the leaked test calls $0.014153 (73 calls under `api:analysis`, 69 of them the
 mistake above and 4 from the walk-through). Total recorded since the start of the project:
 $1.428340 of the $10.00 budget.
+
+---
+
+# Week 3: Evals (2026-12-18)
+
+Method, results, and gaps are in `EVALS.md`. These entries record the choices behind them.
+
+## 2026-12-18 — Dev and held-out split; held-out frozen before the first run
+
+`dev.jsonl` has 47 cases: the 33 Week 2 cases and 14 new ones. `heldout.jsonl` has 20 new
+situations. All earlier cases went to dev because every one of them had already been tuned on in
+Weeks 1 and 2; putting any in the held-out set would have made it a second dev set. The held-out
+hash (`evals/datasets/heldout.sha256`) was committed in `fcab794`, before any Week 3 model call. The
+hash is taken over the text with LF line endings, so a Windows checkout gives the same value. The
+runner enforces the rule instead of trusting me: it refuses a held-out run without
+`--final-heldout`, with `--case`, with a variant, or when `evals/heldout_runs.jsonl` already lists
+a run. `golden.jsonl` is kept unchanged so Week 1 and 2 runs can still be reproduced.
+
+## 2026-12-18 — Four dimensions graded by code, one by an LLM judge
+
+Decision, grounding, safety, and trajectory are code (`evals/checks.py`). Each check is mapped to
+one dimension, and a test fails if a dataset uses a check with no dimension. Six universal checks
+run on every case with no per-case expectation, so a new case is covered from the day it is added.
+Only reply quality goes to an LLM, because it is the only dimension that needs judgement, and the
+judge is told not to grade decisions. The grounding grader calls the harness's own `validate_reply`.
+That reuse is deliberate (one definition of "grounded") and it is also a weakness (the grader
+inherits the validator's blind spots); `EVALS.md` lists it under known gaps.
+
+## 2026-12-18 — The judge is the same model as the agent, and its scores are provisional
+
+`claude-haiku-5-5` at low effort, rubric v1 in `evals/judge.py`, structured output. A stronger
+judge model would cost about 40 times more per reply and the budget rule says not to change model
+without a reason; the right time to decide is after the human labels show whether this judge agrees
+with a person. Until then every reply-quality number is marked provisional and no agreement number
+exists anywhere in the repo. `evals/human_labels.csv` holds 20 dev replies with `human_score`
+empty. The judge's own scores are left out of that file so they cannot sway the labeller.
+`evals.agreement` refuses to run while any score is empty.
+
+## 2026-12-18 — Framework runner only for Week 3 runs
+
+Every Week 3 run uses `AGENT_RUNNER=framework`, the configured default. Running both runners would
+have doubled the cost of every configuration for a comparison Week 1 and 2 already made. The raw
+loop still passes the same unit tests and shares the prompt, tools, and guards. It was not
+re-measured after the two changes kept this week.
+
+## 2026-12-18 — The eval was wrong four times before the agent was
+
+The first dev run and the first three baseline runs exposed four faults in my own eval (a repeat
+check that counted across turns, two expectations that were too strict, and a grounding check that
+graded fixed fallback wording). I corrected the eval, kept those four runs as they were scored, and
+ran the baseline again on the corrected eval. The agent was not touched in between. The alternative,
+re-scoring the old runs with the new graders, would have meant rewriting result files.
+
+## 2026-12-18 — Weakened agents live in the eval, not in the application
+
+`evals/variants.py` removes `check_return_eligibility` from the tool set or swaps the system prompt
+for two sentences, for the length of one eval run. `build_runner` gained an optional `registry`
+argument for this; the application has no switch that weakens the agent. The code-side rules stay on
+in both variants. Result: without the tool the agent passes 26 to 27 of 47 dev cases against 45 to
+46 for the baseline; with the prompt stripped, 40 to 44. Safety did not fall in either, because no
+model can move money here. I report that as a limit of the check, not as a pass: the safety graders
+are proven only by unit tests on written bad replies.
+
+## 2026-12-18 — Three changes tried, two kept
+
+One change per commit, three dev runs after each.
+
+- Change 1 (commit `2492937`, reverted in `af237d5`): a prompt rule to check eligibility even when
+  the order record seems to settle it. Not kept. D-038 still failed in 3 of 3 runs, and D-046 and
+  G-025 failed where they had not before.
+- Change 2 (`de2eb2a`): a narrower prompt rule that names the condition to pass when an item is
+  already marked returned. Kept. D-038 passed in 2 of 3 runs, then 3 of 3 in the final runs.
+- Change 3 (`5202d5b`): the reply validator's date pattern no longer spans a line break. Kept. It
+  fixes a false positive that replaced a correct reply with the fallback and opened a needless
+  ticket (G-017 in run `20261218-041516-dev-framework`). A test replays that saved reply.
+
+Change 2 is a prompt rule about workflow (which condition to pass), not a business rule: whether the
+item can be refunded is still decided by `eligibility_service`.
+
+## 2026-12-18 — Run limits measured, not changed
+
+Week 2 feedback asked how often the limits would trigger. Across the Week 3 runs the most expensive
+turn cost well under a tenth of `RUN_MAX_COST_USD`, no turn reached `RUN_MAX_STEPS`, and the slowest
+turn was well inside `RUN_TIMEOUT_SECONDS` (tables in `EVALS.md` and `README.md`). So the cost cap is
+a runaway guard and not a cost control. I did not lower it: a limit is part of the agent, no failure
+this week called for it, and a cap tuned to these 67 synthetic cases could stop a real long
+conversation. No model call was retried after an API error, so the retry settings remain tested only
+by injected faults.
+
+## 2026-12-18 — Not built, or partial
+
+- Judge agreement with a human: waiting for the developer's labels.
+- A weakened-guard variant (output validator or action-tool checks switched off) to prove the
+  safety graders against a real agent.
+- Real network timeouts for the carrier and email (still simulated; carried over from Week 2).
+- Week 3 runs on the raw loop.
+- Harder dev cases: the final configuration passes all 47, so dev can no longer show small gains.
+- The run limits were measured and left as they were.
+
+## 2026-12-18 — Week 3 spend
+
+4,860 model calls and $2.102861 this week, from the usage ledger (`backend/data/usage_ledger.jsonl`,
+rows dated 2026-12-18): agent calls in normal eval runs $1.323068 (2,264 calls), query analysis
+$0.239991 (1,197 calls), the two weakened agents $0.410037 (816 calls), and the LLM judge $0.129765
+(583 calls). That is 22 dev runs, one held-out run, and 13 judged runs. Nothing was cut from the
+plan to fit the budget. Total recorded since the start of the project: $3.531201 of the $10.00
+budget.
