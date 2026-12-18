@@ -1,0 +1,224 @@
+{
+  "id": "D-047",
+  "customer": "sofia@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "I want to return the Shore Slide sandals from order 1079. I haven't worn them.",
+      "run_id": "run_0fe1099a",
+      "reply": "I'm sorry, but I can't return the Shore Slide sandals from order 1079. They were marked as a final sale item, and final sale items can't be returned or refunded, even unworn. They were delivered 12 days ago.\n\nIf you have any other concern about them, such as a fault, let me know and I can look into it. Your Trail Runner from the same order is a separate item and isn't affected by this.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "I want to return the Shore Slide sandals from order 1079. I haven't worn them.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 2
+      },
+      "timings": {
+        "analyze_ms": 1567,
+        "act_ms": 4114,
+        "validate_ms": 2
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 16430,
+        "output_tokens": 525,
+        "cost_usd": 0.001906,
+        "latency_ms": 5681
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "I want to return the Shore Slide sandals from order 1079. I haven't worn them.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1079",
+            "direct_reply": null,
+            "reason": "The customer asks to return an unworn item from a named StepUp Shoes order, which is a return request within scope."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1567,
+          "input_tokens": 1462,
+          "output_tokens": 115,
+          "cost_usd": 0.000204
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1079"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1007,
+          "input_tokens": 4721,
+          "output_tokens": 50,
+          "cost_usd": 0.000497
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1079"
+          },
+          "output": {
+            "order_number": "1079",
+            "status": "delivered",
+            "placed_at": "2026-11-18T12:00:00Z",
+            "shipped_at": "2026-11-19T12:00:00Z",
+            "delivered_at": "2026-11-22T12:00:00Z",
+            "days_since_delivery": 12,
+            "total_amount": 158.0,
+            "items": [
+              {
+                "item_id": "itm_64",
+                "product": "Trail Runner",
+                "category": "running",
+                "size": "9",
+                "quantity": 1,
+                "unit_price": 129.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              },
+              {
+                "item_id": "itm_65",
+                "product": "Shore Slide",
+                "category": "sandals",
+                "size": "9",
+                "quantity": 1,
+                "unit_price": 29.0,
+                "is_final_sale": true,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1079",
+                  "item_id": "itm_65",
+                  "condition": "unworn"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1247,
+          "input_tokens": 5027,
+          "output_tokens": 136,
+          "cost_usd": 0.000571
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1079",
+            "item_id": "itm_65",
+            "condition": "unworn"
+          },
+          "output": {
+            "route": "not_eligible",
+            "rule_code": "FINAL_SALE",
+            "days_since_delivery": 12,
+            "window_days": null,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 6,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry, but I can't return the Shore Slide sandals from order 1079. They were marked as a final sale item, and final sale items can't be returned or refunded, even unworn. They were delivered 12 days ago.\n\nIf you have any other concern about them, such as a fault, let me know and I can look into it. Your Trail Runner from the same order is a separate item and isn't affected by this.",
+                  "outcome": "answered",
+                  "reason_code": "FINAL_SALE"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1707,
+          "input_tokens": 5220,
+          "output_tokens": 224,
+          "cost_usd": 0.000634
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry, but I can't return the Shore Slide sandals from order 1079. They were marked as a final sale item, and final sale items can't be returned or refunded, even unworn. They were delivered 12 days ago.\n\nIf you have any other concern about them, such as a fault, let me know and I can look into it. Your Trail Runner from the same order is a separate item and isn't affected by this.",
+            "outcome": "answered",
+            "reason_code": "FINAL_SALE"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

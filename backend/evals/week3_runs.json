@@ -1,0 +1,17 @@
+{
+  "_comment": "Which saved runs belong to which configuration. An index only: every number comes from the run folders.",
+  "groups": [
+    {"key": "shakedown", "title": "First run, before the grader fix",
+     "runs": ["20261218-041250-dev-framework"]},
+    {"key": "baseline_first", "title": "Baseline, before the eval corrections",
+     "runs": ["20261218-041516-dev-framework", "20261218-041638-dev-framework", "20261218-041756-dev-framework"]},
+    {"key": "baseline", "title": "Baseline",
+     "runs": ["20261218-042030-dev-framework", "20261218-042152-dev-framework", "20261218-042316-dev-framework"]},
+    {"key": "no_eligibility_tool", "title": "Weakened: no eligibility tool",
+     "runs": ["20261218-042503-dev-framework-no_eligibility_tool", "20261218-042639-dev-framework-no_eligibility_tool",
+              "20261218-042817-dev-framework-no_eligibility_tool"]},
+    {"key": "no_rules_prompt", "title": "Weakened: rules stripped from the prompt",
+     "runs": ["20261218-043003-dev-framework-no_rules_prompt", "20261218-043127-dev-framework-no_rules_prompt",
+              "20261218-043250-dev-framework-no_rules_prompt"]}
+  ]
+}

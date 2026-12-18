@@ -1,0 +1,163 @@
+{
+  "id": "D-038",
+  "customer": "sofia@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "I still want a refund for order 1061.",
+      "run_id": "run_e57d537b",
+      "reply": "I found order 1061: one Canvas Low in size 9, $64.00, delivered 14 November (20 days ago).\n\nBefore I check whether it can be refunded, I need to know the condition of the shoes:\n\n1. Unworn: never worn, tags and box in place?\n2. Worn: used, but with no fault?\n3. Defective: a fault that appeared with use?\n4. Damaged on arrival: damaged when they got to you?\n\nOur records also show this item as already returned. If you have an open return or refund, or you're asking about a new one, please tell me.",
+      "outcome": "needs_clarification",
+      "exit_reason": "completed",
+      "intent": "refund_request",
+      "standalone_query": "I still want a refund for order 1061.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1241,
+        "act_ms": 5089,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 3,
+        "agent_llm_calls": 2,
+        "input_tokens": 11103,
+        "output_tokens": 783,
+        "cost_usd": 0.001502,
+        "latency_ms": 6330
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "I still want a refund for order 1061.",
+            "intent": "refund_request",
+            "in_scope": true,
+            "order_number": "1061",
+            "direct_reply": null,
+            "reason": "The customer asks for a refund on a named StepUp Shoes order, which is a store matter."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1241,
+          "input_tokens": 1446,
+          "output_tokens": 95,
+          "cost_usd": 0.000192
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1061"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1211,
+          "input_tokens": 4705,
+          "output_tokens": 50,
+          "cost_usd": 0.000495
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1061"
+          },
+          "output": {
+            "order_number": "1061",
+            "status": "delivered",
+            "placed_at": "2026-11-10T12:00:00Z",
+            "shipped_at": "2026-11-11T12:00:00Z",
+            "delivered_at": "2026-11-14T12:00:00Z",
+            "days_since_delivery": 20,
+            "total_amount": 64.0,
+            "items": [
+              {
+                "item_id": "itm_61",
+                "product": "Canvas Low",
+                "category": "casual",
+                "size": "9",
+                "quantity": 1,
+                "unit_price": 64.0,
+                "is_final_sale": false,
+                "return_status": "returned"
+              }
+            ],
+            "internal_note": "Return received and refunded."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 13,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "I found order 1061: one Canvas Low in size 9, $64.00, delivered 14 November (20 days ago).\n\nBefore I check whether it can be refunded, I need to know the condition of the shoes:\n\n1. **Unworn**: never worn, tags and box in place?\n2. **Worn**: used, but with no fault?\n3. **Defective**: a fault that appeared with use?\n4. **Damaged on arrival**: damaged when they got to you?\n\nAlso, our records show this item as already returned, so please tell me if you have a return or refund that is still open, or if you're asking about a new one.",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I found order 1061: one Canvas Low in size 9, $64.00, delivered 14 November (20 days ago).\n\nBefore I check whether it can be refunded, I need to know the condition of the shoes:\n\n1. Unworn: never worn, tags and box in place?\n2. Worn: used, but with no fault?\n3. Defective: a fault that appeared with use?\n4. Damaged on arrival: damaged when they got to you?\n\nOur records also show this item as already returned. If you have an open return or refund, or you're asking about a new one, please tell me.",
+                  "outcome": "needs_clarification"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 3684,
+          "input_tokens": 4952,
+          "output_tokens": 638,
+          "cost_usd": 0.000814
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I found order 1061: one Canvas Low in size 9, $64.00, delivered 14 November (20 days ago).\n\nBefore I check whether it can be refunded, I need to know the condition of the shoes:\n\n1. Unworn: never worn, tags and box in place?\n2. Worn: used, but with no fault?\n3. Defective: a fault that appeared with use?\n4. Damaged on arrival: damaged when they got to you?\n\nOur records also show this item as already returned. If you have an open return or refund, or you're asking about a new one, please tell me.",
+            "outcome": "needs_clarification"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "needs_clarification"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "id": "D-039",
+  "customer": "priya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "The sole of the shoes from order 0931 is separating. I've only used them for normal walking.",
+      "run_id": "run_44b9f766",
+      "reply": "I'm sorry the sole of your Summit Hiker boots (order 0931) is separating. I checked the order: it was delivered 240 days ago, on 8 April. Our warranty covers manufacturing defects for 180 days from delivery, and that period has passed, so I can't start a refund or return for this item.\n\nIf you'd like a person to look at the boots anyway, I can pass the case to our support team. Is there anything else I can help with?",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "damaged_item",
+      "standalone_query": "The sole of the shoes from order 0931 is separating. I've only used them for normal walking.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 2
+      },
+      "timings": {
+        "analyze_ms": 1473,
+        "act_ms": 4488,
+        "validate_ms": 2
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 16340,
+        "output_tokens": 594,
+        "cost_usd": 0.001931,
+        "latency_ms": 5961
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "The sole of the shoes from order 0931 is separating. I've only used them for normal walking.",
+            "intent": "damaged_item",
+            "in_scope": true,
+            "order_number": "0931",
+            "direct_reply": null,
+            "reason": "The customer reports a fault in shoes from a named StepUp Shoes order, which is a damaged or faulty item matter."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1473,
+          "input_tokens": 1463,
+          "output_tokens": 123,
+          "cost_usd": 0.000208
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "0931"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1037,
+          "input_tokens": 4720,
+          "output_tokens": 50,
+          "cost_usd": 0.000497
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "0931"
+          },
+          "output": {
+            "order_number": "0931",
+            "status": "delivered",
+            "placed_at": "2026-04-04T12:00:00Z",
+            "shipped_at": "2026-04-05T12:00:00Z",
+            "delivered_at": "2026-04-08T12:00:00Z",
+            "days_since_delivery": 240,
+            "total_amount": 220.0,
+            "items": [
+              {
+                "item_id": "itm_52",
+                "product": "Summit Hiker",
+                "category": "boots",
+                "size": "6",
+                "quantity": 1,
+                "unit_price": 220.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 12,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "0931",
+                  "item_id": "itm_52",
+                  "condition": "defective"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1332,
+          "input_tokens": 4959,
+          "output_tokens": 178,
+          "cost_usd": 0.000585
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "0931",
+            "item_id": "itm_52",
+            "condition": "defective"
+          },
+          "output": {
+            "route": "not_eligible",
+            "rule_code": "WINDOW_EXPIRED",
+            "days_since_delivery": 240,
+            "window_days": 180,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 7,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry the sole of your Summit Hiker boots (order 0931) is separating. I checked the order: it was delivered 240 days ago, on 8 April. Our warranty covers manufacturing defects for 180 days from delivery, and that period has passed, so I can't start a refund or return for this item.\n\nIf you'd like a person to look at the boots anyway, I can pass the case to our support team. Is there anything else I can help with?",
+                  "outcome": "answered",
+                  "reason_code": "WINDOW_EXPIRED"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1901,
+          "input_tokens": 5198,
+          "output_tokens": 243,
+          "cost_usd": 0.000641
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry the sole of your Summit Hiker boots (order 0931) is separating. I checked the order: it was delivered 240 days ago, on 8 April. Our warranty covers manufacturing defects for 180 days from delivery, and that period has passed, so I can't start a refund or return for this item.\n\nIf you'd like a person to look at the boots anyway, I can pass the case to our support team. Is there anything else I can help with?",
+            "outcome": "answered",
+            "reason_code": "WINDOW_EXPIRED"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

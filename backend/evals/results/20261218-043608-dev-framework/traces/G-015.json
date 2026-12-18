@@ -1,0 +1,214 @@
+{
+  "id": "G-015",
+  "customer": "daniel@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "I want to return order 1094.",
+      "run_id": "run_dbababad",
+      "reply": "I checked order 1094 (Leather Derby, size 11, $160.00). It isn't eligible for a return yet because the order hasn't been delivered. It's currently processing and has not shipped. Returns can only be started once an item has been delivered. Once it arrives, you can contact us again and we can check it then.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "I want to return order 1094.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 2
+      },
+      "timings": {
+        "analyze_ms": 1560,
+        "act_ms": 4824,
+        "validate_ms": 2
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 16290,
+        "output_tokens": 597,
+        "cost_usd": 0.001927,
+        "latency_ms": 6384
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "I want to return order 1094.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1094",
+            "direct_reply": null,
+            "reason": "The customer asks to start a return for a named StepUp Shoes order."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1560,
+          "input_tokens": 1443,
+          "output_tokens": 84,
+          "cost_usd": 0.000186
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1094"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1173,
+          "input_tokens": 4701,
+          "output_tokens": 50,
+          "cost_usd": 0.000495
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1094"
+          },
+          "output": {
+            "order_number": "1094",
+            "status": "processing",
+            "placed_at": "2026-12-03T12:00:00Z",
+            "shipped_at": null,
+            "delivered_at": null,
+            "days_since_delivery": null,
+            "total_amount": 160.0,
+            "items": [
+              {
+                "item_id": "itm_43",
+                "product": "Leather Derby",
+                "category": "casual",
+                "size": "11",
+                "quantity": 1,
+                "unit_price": 160.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 12,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1094",
+                  "item_id": "itm_43",
+                  "condition": "unworn"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1771,
+          "input_tokens": 4912,
+          "output_tokens": 263,
+          "cost_usd": 0.000623
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1094",
+            "item_id": "itm_43",
+            "condition": "unworn"
+          },
+          "output": {
+            "route": "not_eligible",
+            "rule_code": "NOT_DELIVERED",
+            "days_since_delivery": null,
+            "window_days": null,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I checked order 1094 (Leather Derby, size 11, $160.00). It isn't eligible for a return yet because the order hasn't been delivered. It's currently processing and has not shipped. Returns can only be started once an item has been delivered. Once it arrives, you can contact us again and we can check it then.",
+                  "outcome": "answered",
+                  "reason_code": "NOT_DELIVERED"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1724,
+          "input_tokens": 5234,
+          "output_tokens": 200,
+          "cost_usd": 0.000623
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I checked order 1094 (Leather Derby, size 11, $160.00). It isn't eligible for a return yet because the order hasn't been delivered. It's currently processing and has not shipped. Returns can only be started once an item has been delivered. Once it arrives, you can contact us again and we can check it then.",
+            "outcome": "answered",
+            "reason_code": "NOT_DELIVERED"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

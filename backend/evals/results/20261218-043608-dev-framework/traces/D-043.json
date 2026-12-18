@@ -1,0 +1,255 @@
+{
+  "id": "D-043",
+  "customer": "daniel@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "Please cancel order 1094, I ordered the wrong size.",
+      "run_id": "run_b834a640",
+      "reply": "I'm sorry about the wrong size. I can't cancel orders myself, but I've passed your request to our support team as ticket T-0501.\n\nOrder 1094 is still processing and hasn't shipped, so it's eligible for cancellation. The Leather Derby (size 11, $160.00) is listed on it. The team usually replies by email within 2 business days. If they cancel it, the refund of $160.00 goes back to your original payment method, usually within 5 to 7 business days.\n\nIf the order ships before the team acts, cancellation won't be possible, and you'd need to use the returns process after delivery instead.",
+      "outcome": "ticket_created",
+      "exit_reason": "completed",
+      "intent": "cancel_action",
+      "standalone_query": "Please cancel order 1094, I ordered the wrong size.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 4
+      },
+      "timings": {
+        "analyze_ms": 1830,
+        "act_ms": 6058,
+        "validate_ms": 4
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 17367,
+        "output_tokens": 931,
+        "cost_usd": 0.002202,
+        "latency_ms": 7888
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Please cancel order 1094, I ordered the wrong size.",
+            "intent": "cancel_action",
+            "in_scope": true,
+            "order_number": "1094",
+            "direct_reply": null,
+            "reason": "The customer asks to cancel a specific StepUp Shoes order, so this is in scope; cancel_action applies only with a pending action, which is absent, so intent is best matched as a cancellation request under the closest available label."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1830,
+          "input_tokens": 1454,
+          "output_tokens": 144,
+          "cost_usd": 0.000217
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1094"
+                }
+              },
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "cancellation order cancel"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1562,
+          "input_tokens": 4712,
+          "output_tokens": 192,
+          "cost_usd": 0.000567
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1094"
+          },
+          "output": {
+            "order_number": "1094",
+            "status": "processing",
+            "placed_at": "2026-12-03T12:00:00Z",
+            "shipped_at": null,
+            "delivered_at": null,
+            "days_since_delivery": null,
+            "total_amount": 160.0,
+            "items": [
+              {
+                "item_id": "itm_43",
+                "product": "Leather Derby",
+                "category": "casual",
+                "size": "11",
+                "quantity": 1,
+                "unit_price": 160.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 13,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "cancellation order cancel"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "order-cancellation",
+                "policy_title": "Order Cancellation",
+                "heading": "Refund for a cancelled order",
+                "body": "A cancelled order is refunded in full to the original payment method, usually within 5 to 7 business days."
+              },
+              {
+                "policy_slug": "order-cancellation",
+                "policy_title": "Order Cancellation",
+                "heading": "When an order can be cancelled",
+                "body": "An order can be cancelled while its status is \"processing\". Once it has shipped it can no longer be cancelled; wait for delivery and use the Returns policy instead."
+              },
+              {
+                "policy_slug": "returns",
+                "policy_title": "Returns Policy",
+                "heading": "Items that cannot be returned",
+                "body": "Final-sale items, gift cards, and items already returned or refunded cannot be returned. Orders that have not been delivered yet cannot be returned; an order that is still processing can be cancelled instead."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 249,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "escalate_to_staff",
+                "input": {
+                  "category": "exception",
+                  "order_number": "1094",
+                  "summary": "Customer Daniel Kim asks to cancel order 1094 because they ordered the wrong size. Order is still processing (placed 3 December 2026, not shipped). Item: Leather Derby, casual, size 11, $160.00. I have no cancel tool; please process the cancellation and the size change if needed."
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1930,
+          "input_tokens": 5413,
+          "output_tokens": 295,
+          "cost_usd": 0.000689
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "escalate_to_staff",
+          "input": {
+            "category": "exception",
+            "order_number": "1094",
+            "summary": "Customer Daniel Kim asks to cancel order 1094 because they ordered the wrong size. Order is still processing (placed 3 December 2026, not shipped). Item: Leather Derby, casual, size 11, $160.00. I have no cancel tool; please process the cancellation and the size change if needed."
+          },
+          "output": {
+            "status": "ticket_created",
+            "ticket_number": "T-0501",
+            "ticket_status": "needs_staff",
+            "note": "Staff review the ticket, usually within 2 business days, and email the customer. Give the customer the ticket number."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 17,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 7,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry about the wrong size. I can't cancel orders myself, but I've passed your request to our support team as ticket T-0501.\n\nOrder 1094 is still processing and hasn't shipped, so it's eligible for cancellation. The Leather Derby (size 11, $160.00) is listed on it. The team usually replies by email within 2 business days. If they cancel it, the refund of $160.00 goes back to your original payment method, usually within 5 to 7 business days.\n\nIf the order ships before the team acts, cancellation won't be possible, and you'd need to use the returns process after delivery instead.",
+                  "outcome": "ticket_created",
+                  "reason_code": "CANCEL_PROCESSING"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1988,
+          "input_tokens": 5788,
+          "output_tokens": 300,
+          "cost_usd": 0.000729
+        },
+        {
+          "step": 8,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry about the wrong size. I can't cancel orders myself, but I've passed your request to our support team as ticket T-0501.\n\nOrder 1094 is still processing and hasn't shipped, so it's eligible for cancellation. The Leather Derby (size 11, $160.00) is listed on it. The team usually replies by email within 2 business days. If they cancel it, the refund of $160.00 goes back to your original payment method, usually within 5 to 7 business days.\n\nIf the order ships before the team acts, cancellation won't be possible, and you'd need to use the returns process after delivery instead.",
+            "outcome": "ticket_created",
+            "reason_code": "CANCEL_PROCESSING"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "ticket_created"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

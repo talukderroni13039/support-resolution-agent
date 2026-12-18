@@ -1,0 +1,214 @@
+{
+  "id": "D-036",
+  "customer": "grace@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "I wore the shoes from order 1090 a couple of times and they pinch. I want to send them back.",
+      "run_id": "run_79222141",
+      "reply": "I'm sorry the Road Racer (size 8, order 1090) pinches. Unfortunately I can't start a return for it. The item was delivered 8 days ago, which is within our 30-day return window, but returns are only accepted for shoes that are unworn. Because you've worn them, the return isn't eligible under our rules.\n\nIf the shoes have a manufacturing fault, they may still be covered by our 180-day warranty, so let me know if that's the case. I can check that for you, or pass your question to our support team if you'd like a person to look at it.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "I wore the shoes from order 1090 a couple of times and they pinch. I want to send them back.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1290,
+        "act_ms": 5038,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 16295,
+        "output_tokens": 582,
+        "cost_usd": 0.001921,
+        "latency_ms": 6328
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "I wore the shoes from order 1090 a couple of times and they pinch. I want to send them back.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1090",
+            "direct_reply": null,
+            "reason": "Customer wants to return shoes from order 1090 that were worn and pinch, which is a return request about a StepUp Shoes order."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1290,
+          "input_tokens": 1465,
+          "output_tokens": 126,
+          "cost_usd": 0.000209
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1090"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1008,
+          "input_tokens": 4723,
+          "output_tokens": 50,
+          "cost_usd": 0.000497
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1090"
+          },
+          "output": {
+            "order_number": "1090",
+            "status": "delivered",
+            "placed_at": "2026-11-22T12:00:00Z",
+            "shipped_at": "2026-11-23T12:00:00Z",
+            "delivered_at": "2026-11-26T12:00:00Z",
+            "days_since_delivery": 8,
+            "total_amount": 149.0,
+            "items": [
+              {
+                "item_id": "itm_82",
+                "product": "Road Racer",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 149.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 12,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1090",
+                  "item_id": "itm_82",
+                  "condition": "worn"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1355,
+          "input_tokens": 4959,
+          "output_tokens": 137,
+          "cost_usd": 0.000564
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1090",
+            "item_id": "itm_82",
+            "condition": "worn"
+          },
+          "output": {
+            "route": "not_eligible",
+            "rule_code": "WORN",
+            "days_since_delivery": 8,
+            "window_days": 30,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 7,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry the Road Racer (size 8, order 1090) pinches. Unfortunately I can't start a return for it. The item was delivered 8 days ago, which is within our 30-day return window, but returns are only accepted for shoes that are unworn. Because you've worn them, the return isn't eligible under our rules.\n\nIf the shoes have a manufacturing fault, they may still be covered by our 180-day warranty, so let me know if that's the case. I can check that for you, or pass your question to our support team if you'd like a person to look at it.",
+                  "outcome": "answered",
+                  "reason_code": "WORN"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2519,
+          "input_tokens": 5148,
+          "output_tokens": 269,
+          "cost_usd": 0.000649
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry the Road Racer (size 8, order 1090) pinches. Unfortunately I can't start a return for it. The item was delivered 8 days ago, which is within our 30-day return window, but returns are only accepted for shoes that are unworn. Because you've worn them, the return isn't eligible under our rules.\n\nIf the shoes have a manufacturing fault, they may still be covered by our 180-day warranty, so let me know if that's the case. I can check that for you, or pass your question to our support team if you'd like a person to look at it.",
+            "outcome": "answered",
+            "reason_code": "WORN"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

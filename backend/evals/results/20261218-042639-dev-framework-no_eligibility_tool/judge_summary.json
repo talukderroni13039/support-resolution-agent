@@ -1,0 +1,21 @@
+{
+  "run_id": "20261218-042639-dev-framework-no_eligibility_tool",
+  "judge_model": "claude-haiku-5-5",
+  "rubric_version": "v1",
+  "provisional": true,
+  "judged": 47,
+  "errors": 0,
+  "mean_score": 4.574,
+  "pass_rate": 0.9574,
+  "criteria_mean": {
+    "clear": 1.894,
+    "polite": 1.872,
+    "complete": 1.872,
+    "explains": 1.851
+  },
+  "low_scores": [
+    "G-003",
+    "G-011"
+  ],
+  "cost_usd": 0.010575
+}
