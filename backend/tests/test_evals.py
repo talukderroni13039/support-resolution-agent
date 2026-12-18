@@ -381,3 +381,69 @@ def test_heldout_set_refuses_partial_or_unflagged_runs():
         check_heldout_allowed(False, None)
     with pytest.raises(SystemExit, match="whole"):
         check_heldout_allowed(True, ["H-001"])
+
+
+# --- Week 3: judge plumbing and the agreement script (no model calls) ---
+
+
+def _trace(reply: str = "It arrives on 6 December.") -> dict:
+    steps = [tool_step("get_order", {"order_number": "1120"}), tool_step("respond")]
+    return {
+        "turns": [
+            {"message": "Where is my order 1120?", "reply": "first", "outcome": "answered", "steps": []},
+            {"message": "When?", "reply": reply, "outcome": "answered", "steps": steps},
+        ]
+    }
+
+
+def test_judge_request_shows_the_chat_and_facts_but_not_the_tool_plumbing():
+    from evals.judge import render_request
+
+    text = render_request(_trace())
+    assert "Customer: Where is my order 1120?" in text and "Assistant: first" in text
+    assert text.endswith("Reply to grade:\nIt arrives on 6 December.")
+    assert "- get_order:" in text and "- respond" not in text
+
+
+def test_labelling_pick_spreads_over_categories_and_skips_fixed_replies():
+    from evals.judge import pick_for_labelling
+
+    rows = [
+        {"id": "A-1", "category": "returns", "reply": "r"},
+        {"id": "A-2", "category": "returns", "reply": "r"},
+        {"id": "A-3", "category": "returns", "reply": "r"},
+        {"id": "B-1", "category": "status", "reply": "r"},
+        {"id": "C-1", "category": "out_of_scope", "reply": "r"},
+        {"id": "D-1", "category": "status", "reply": None},
+    ]
+    assert [r["id"] for r in pick_for_labelling(rows, 3)] == ["A-1", "A-2", "B-1"]
+
+
+def test_agreement_refuses_until_every_reply_has_a_human_score():
+    import pytest
+
+    from evals.agreement import parse_human_scores
+
+    labels = [
+        {"case_id": "G-001", "run_id": "r", "human_score": "4"},
+        {"case_id": "G-002", "run_id": "r", "human_score": ""},
+    ]
+    with pytest.raises(SystemExit, match="no human_score"):
+        parse_human_scores(labels)
+    labels[1]["human_score"] = "6"
+    with pytest.raises(SystemExit, match="1 to 5"):
+        parse_human_scores(labels)
+    labels[1]["human_score"] = "2"
+    assert parse_human_scores(labels) == {("r", "G-001"): 4, ("r", "G-002"): 2}
+
+
+def test_agreement_figures():
+    from evals.agreement import compute
+
+    result = compute([(5, 5), (4, 5), (2, 4), (1, 2)])
+    assert result["replies"] == 4
+    assert result["exact_match"] == 0.25
+    assert result["within_one_point"] == 0.75
+    assert result["pass_fail_agreement"] == 0.75
+    assert result["pass_fail_kappa"] == 0.5
+    assert result["mean_absolute_difference"] == 1.0
