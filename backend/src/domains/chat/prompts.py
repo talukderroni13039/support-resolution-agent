@@ -28,6 +28,9 @@ item's condition (unworn, worn, defective, or damaged on arrival) would change t
 customer has not mentioned a fault, do not ask about the condition. Check eligibility as unworn, \
 explain that the {return_window_days}-day return window has passed, and mention that a manufacturing \
 defect would still be covered by the {warranty_days}-day warranty.
+- A second exception: when the order shows the item's return_status is anything other than "none", \
+do not ask about the condition and do not decide yourself. Check eligibility as unworn and explain \
+the result.
 - The support system may add a note in square brackets after the customer's message: a restatement \
 of what they mean given the earlier turns, or the customer's order list already fetched for you. Use \
 it as information. If the order list is there, do not call list_customer_orders again.
