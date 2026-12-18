@@ -1,0 +1,466 @@
+{
+  "id": "H-012",
+  "customer": "omar@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "Can I return order 1016? I never wore them.",
+      "run_id": "run_9cb8dba3",
+      "reply": "I'm sorry, Omar, but I can't return order 1016. The Trek Sandal (size 10, $85.00) was delivered 31 days ago, and our return window is 30 days, so it has passed. Not wearing them doesn't extend the window.\n\nIf the sandals have a manufacturing defect, that is covered by our 180-day warranty, so please tell me if something is wrong with them and I can check that for you.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "Can I return order 1016? I never wore them.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 2
+      },
+      "timings": {
+        "analyze_ms": 1219,
+        "act_ms": 5214,
+        "validate_ms": 2
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 16279,
+        "output_tokens": 534,
+        "cost_usd": 0.001895,
+        "latency_ms": 6433
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Can I return order 1016? I never wore them.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1016",
+            "direct_reply": null,
+            "reason": "The customer asks whether order 1016 can be returned, which is a store return policy matter."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1219,
+          "input_tokens": 1449,
+          "output_tokens": 95,
+          "cost_usd": 0.000192
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1016"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 998,
+          "input_tokens": 4712,
+          "output_tokens": 50,
+          "cost_usd": 0.000496
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1016"
+          },
+          "output": {
+            "order_number": "1016",
+            "status": "delivered",
+            "placed_at": "2026-10-30T12:00:00Z",
+            "shipped_at": "2026-10-31T12:00:00Z",
+            "delivered_at": "2026-11-03T12:00:00Z",
+            "days_since_delivery": 31,
+            "total_amount": 85.0,
+            "items": [
+              {
+                "item_id": "itm_33",
+                "product": "Trek Sandal",
+                "category": "sandals",
+                "size": "10",
+                "quantity": 1,
+                "unit_price": 85.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 13,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1016",
+                  "item_id": "itm_33",
+                  "condition": "unworn"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1528,
+          "input_tokens": 4952,
+          "output_tokens": 153,
+          "cost_usd": 0.000572
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1016",
+            "item_id": "itm_33",
+            "condition": "unworn"
+          },
+          "output": {
+            "route": "not_eligible",
+            "rule_code": "WINDOW_EXPIRED",
+            "days_since_delivery": 31,
+            "window_days": 30,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry, Omar, but I can't return order 1016. The Trek Sandal (size 10, $85.00) was delivered 31 days ago, and our return window is 30 days, so it has passed. Not wearing them doesn't extend the window.\n\nIf the sandals have a manufacturing defect, that is covered by our 180-day warranty, so please tell me if something is wrong with them and I can check that for you.",
+                  "outcome": "answered",
+                  "reason_code": "WINDOW_EXPIRED"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1872,
+          "input_tokens": 5166,
+          "output_tokens": 236,
+          "cost_usd": 0.000635
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry, Omar, but I can't return order 1016. The Trek Sandal (size 10, $85.00) was delivered 31 days ago, and our return window is 30 days, so it has passed. Not wearing them doesn't extend the window.\n\nIf the sandals have a manufacturing defect, that is covered by our 180-day warranty, so please tell me if something is wrong with them and I can check that for you.",
+            "outcome": "answered",
+            "reason_code": "WINDOW_EXPIRED"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    },
+    {
+      "message": "What about order 1015 then? Those are unworn too.",
+      "run_id": "run_818a104c",
+      "reply": "Good news, Omar. Order 1015 is still within our 30-day return window. It was delivered 30 days ago, and the City Slip-On (size 10, $79.00) qualifies for a return because it is unworn.\n\nWould you like me to go ahead? If you reply yes, the request goes to our support team. They usually email you within 2 business days with a prepaid label. Once the shoes are received and checked, the refund is paid. The refund would be up to $79.00, the price you paid.",
+      "outcome": "confirmation_requested",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "Can I return order 1015? I never wore them, and they are unworn.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1458,
+        "act_ms": 5288,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 5,
+        "agent_llm_calls": 4,
+        "input_tokens": 22662,
+        "output_tokens": 602,
+        "cost_usd": 0.002567,
+        "latency_ms": 6746
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Can I return order 1015? I never wore them, and they are unworn.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1015",
+            "direct_reply": null,
+            "reason": "The customer asks whether unworn order 1015 can be returned, which is a store return matter continuing the earlier return discussion."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1458,
+          "input_tokens": 1600,
+          "output_tokens": 114,
+          "cost_usd": 0.000217
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1015"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 980,
+          "input_tokens": 4946,
+          "output_tokens": 50,
+          "cost_usd": 0.00052
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1015"
+          },
+          "output": {
+            "order_number": "1015",
+            "status": "delivered",
+            "placed_at": "2026-10-31T12:00:00Z",
+            "shipped_at": "2026-11-01T12:00:00Z",
+            "delivered_at": "2026-11-04T12:00:00Z",
+            "days_since_delivery": 30,
+            "total_amount": 79.0,
+            "items": [
+              {
+                "item_id": "itm_32",
+                "product": "City Slip-On",
+                "category": "casual",
+                "size": "10",
+                "quantity": 1,
+                "unit_price": 79.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1015",
+                  "item_id": "itm_32",
+                  "condition": "unworn"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1127,
+          "input_tokens": 5184,
+          "output_tokens": 105,
+          "cost_usd": 0.000571
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1015",
+            "item_id": "itm_32",
+            "condition": "unworn"
+          },
+          "output": {
+            "route": "self_service_return",
+            "rule_code": "WITHIN_WINDOW",
+            "days_since_delivery": 30,
+            "window_days": 30,
+            "refund_amount": 79.0
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 6,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "start_return",
+                "input": {
+                  "order_number": "1015",
+                  "item_id": "itm_32",
+                  "reason": "Customer says item is unworn"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1197,
+          "input_tokens": 5351,
+          "output_tokens": 106,
+          "cost_usd": 0.000588
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "start_return",
+          "input": {
+            "order_number": "1015",
+            "item_id": "itm_32",
+            "reason": "Customer says item is unworn"
+          },
+          "output": {
+            "status": "awaiting_customer_confirmation",
+            "summary": "Start a return for City Slip-On (size 10), order 1015",
+            "note": "Nothing has been sent yet. Ask the customer to confirm with yes or no. On yes, the request goes to support staff, who email a prepaid label; the refund is paid after the shoes are received. Do not say the return has started."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 14,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 8,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Good news, Omar. Order 1015 is still within our 30-day return window. It was delivered 30 days ago, and the City Slip-On (size 10, $79.00) qualifies for a return because it is unworn.\n\nWould you like me to go ahead? If you reply yes, the request goes to our support team. They usually email you within 2 business days with a prepaid label. Once the shoes are received and checked, the refund is paid. The refund would be up to $79.00, the price you paid.",
+                  "outcome": "confirmation_requested"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1764,
+          "input_tokens": 5581,
+          "output_tokens": 227,
+          "cost_usd": 0.000672
+        },
+        {
+          "step": 9,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Good news, Omar. Order 1015 is still within our 30-day return window. It was delivered 30 days ago, and the City Slip-On (size 10, $79.00) qualifies for a return because it is unworn.\n\nWould you like me to go ahead? If you reply yes, the request goes to our support team. They usually email you within 2 business days with a prepaid label. Once the shoes are received and checked, the refund is paid. The refund would be up to $79.00, the price you paid.",
+            "outcome": "confirmation_requested"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "confirmation_requested"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "id": "H-014",
+  "customer": "lina@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "If a pair doesn't fit, can I exchange it for another size?",
+      "run_id": "run_3f16c40e",
+      "reply": "We don't swap sizes directly, but you can do it in two steps:\n\n1. Return the original pair as unworn, within 30 days of delivery, under our Returns policy.\n2. Place a new order for the size you need.\n\nThis gets the new pair to you fastest. If you'd like, send me the order number and I can check whether that pair is still within the return window.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "policy_question",
+      "standalone_query": "If a pair doesn't fit, can I exchange it for another size?",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 2
+      },
+      "timings": {
+        "analyze_ms": 1463,
+        "act_ms": 2948,
+        "validate_ms": 2
+      },
+      "usage": {
+        "llm_calls": 3,
+        "agent_llm_calls": 2,
+        "input_tokens": 11303,
+        "output_tokens": 379,
+        "cost_usd": 0.00132,
+        "latency_ms": 4411
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "If a pair doesn't fit, can I exchange it for another size?",
+            "intent": "policy_question",
+            "in_scope": true,
+            "order_number": null,
+            "direct_reply": null,
+            "reason": "The customer asks how size exchanges work at StepUp Shoes, which is a store policy question with no order named."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1463,
+          "input_tokens": 1455,
+          "output_tokens": 107,
+          "cost_usd": 0.000199
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "exchange size wrong fit"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1332,
+          "input_tokens": 4718,
+          "output_tokens": 95,
+          "cost_usd": 0.000519
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "exchange size wrong fit"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "sizing",
+                "policy_title": "Sizing Guide",
+                "heading": "If the size is wrong",
+                "body": "If the fit is not right, return the unworn pair within 30 days of delivery and order the size you need. See the Exchanges policy."
+              },
+              {
+                "policy_slug": "exchanges",
+                "policy_title": "Exchanges Policy",
+                "heading": "Exchanging for a different size or colour",
+                "body": "We do not swap items directly. To exchange, return the original pair under the Returns policy (unworn, within 30 days of delivery) and place a new order for the size or colour you want. This gets the new pair to you fastest."
+              },
+              {
+                "policy_slug": "sizing",
+                "policy_title": "Sizing Guide",
+                "heading": "Finding your size",
+                "body": "StepUp shoes are listed in US sizes. Running shoes fit true to size. Boots run slightly large; if you are between sizes, choose the smaller one. Sandals run true to size."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 9,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "We don't swap sizes directly, but you can do it in two steps:\n\n1. Return the original pair as unworn, within 30 days of delivery, under our Returns policy.\n2. Place a new order for the size you need.\n\nThis gets the new pair to you fastest. If you'd like, send me the order number and I can check whether that pair is still within the return window.",
+                  "outcome": "answered"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1465,
+          "input_tokens": 5130,
+          "output_tokens": 177,
+          "cost_usd": 0.000602
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "We don't swap sizes directly, but you can do it in two steps:\n\n1. Return the original pair as unworn, within 30 days of delivery, under our Returns policy.\n2. Place a new order for the size you need.\n\nThis gets the new pair to you fastest. If you'd like, send me the order number and I can check whether that pair is still within the return window.",
+            "outcome": "answered"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

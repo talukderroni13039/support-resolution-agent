@@ -1,0 +1,412 @@
+{
+  "id": "H-011",
+  "customer": "lina@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "One of my orders came damaged.",
+      "run_id": "run_baa4803e",
+      "reply": "I'm sorry to hear that. Which order arrived damaged? These are your recent orders:\n\n- Order 1101: Summit Hiker (size 7), delivered 2 December, total $220.00\n- Order 1034: Shore Slide (size 7), delivered 1 December, total $29.00\n- Order 1073: Tempo Trainer (size 7), delivered 25 November, total $99.00\n\nPlease tell me the order number so I can check it for you.",
+      "outcome": "needs_clarification",
+      "exit_reason": "completed",
+      "intent": "damaged_item",
+      "standalone_query": "One of my orders came damaged.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1208,
+        "act_ms": 2360,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 2,
+        "agent_llm_calls": 1,
+        "input_tokens": 6522,
+        "output_tokens": 470,
+        "cost_usd": 0.000887,
+        "latency_ms": 3568
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "One of my orders came damaged.",
+            "intent": "damaged_item",
+            "in_scope": true,
+            "order_number": null,
+            "direct_reply": null,
+            "reason": "Customer reports a damaged order item, which is a store matter, and no order number was given."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1208,
+          "input_tokens": 1444,
+          "output_tokens": 89,
+          "cost_usd": 0.000189
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "list_customer_orders",
+          "input": {},
+          "output": {
+            "orders": [
+              {
+                "order_number": "1101",
+                "status": "delivered",
+                "placed_at": "2026-11-28T12:00:00Z",
+                "delivered_at": "2026-12-02T12:00:00Z",
+                "days_since_delivery": 2,
+                "items": [
+                  "Summit Hiker (size 7)"
+                ],
+                "total_amount": 220.0
+              },
+              {
+                "order_number": "1034",
+                "status": "delivered",
+                "placed_at": "2026-11-27T12:00:00Z",
+                "delivered_at": "2026-12-01T12:00:00Z",
+                "days_since_delivery": 3,
+                "items": [
+                  "Shore Slide (size 7)"
+                ],
+                "total_amount": 29.0
+              },
+              {
+                "order_number": "1073",
+                "status": "delivered",
+                "placed_at": "2026-11-21T12:00:00Z",
+                "delivered_at": "2026-11-25T12:00:00Z",
+                "days_since_delivery": 9,
+                "items": [
+                  "Tempo Trainer (size 7)"
+                ],
+                "total_amount": 99.0
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 13,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "I'm sorry to hear that. Which order arrived damaged? These are your recent orders:\n\n- **Order 1101**: Summit Hiker (size 7), delivered 2 December, total $220.00\n- **Order 1034**: Shore Slide (size 7), delivered 1 December, total $29.00\n- **Order 1073**: Tempo Trainer (size 7), delivered 25 November, total $99.00\n\nPlease tell me the order number and, if it's a multi-item order, which item was damaged.",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry to hear that. Which order arrived damaged? These are your recent orders:\n\n- Order 1101: Summit Hiker (size 7), delivered 2 December, total $220.00\n- Order 1034: Shore Slide (size 7), delivered 1 December, total $29.00\n- Order 1073: Tempo Trainer (size 7), delivered 25 November, total $99.00\n\nPlease tell me the order number so I can check it for you.",
+                  "outcome": "needs_clarification"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2204,
+          "input_tokens": 5078,
+          "output_tokens": 381,
+          "cost_usd": 0.000698
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry to hear that. Which order arrived damaged? These are your recent orders:\n\n- Order 1101: Summit Hiker (size 7), delivered 2 December, total $220.00\n- Order 1034: Shore Slide (size 7), delivered 1 December, total $29.00\n- Order 1073: Tempo Trainer (size 7), delivered 25 November, total $99.00\n\nPlease tell me the order number so I can check it for you.",
+            "outcome": "needs_clarification"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "needs_clarification"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    },
+    {
+      "message": "The sandals, order 1034. The strap was already snapped when I opened the box.",
+      "run_id": "run_05c49a2c",
+      "reply": "I'm sorry the Shore Slide sandals arrived with a snapped strap. I've sent this to our support team as ticket T-0501, with a proposed refund of $29.00 for the price you paid.\n\nHere's what happens next:\n- The team reviews the ticket, usually within 2 business days, and emails you.\n- If it's approved, that email includes a prepaid label to send the sandals back.\n- The refund is paid after the sandals are received and checked.\n\nNo refund has been issued yet. Your order was delivered 3 days ago, and damaged-on-arrival items are covered within 7 days of delivery, so this is within the window.",
+      "outcome": "ticket_created",
+      "exit_reason": "completed",
+      "intent": "damaged_item",
+      "standalone_query": "Order 1034 (Shore Slide sandals, size 7) arrived damaged: the strap was already snapped when I opened the box.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 4
+      },
+      "timings": {
+        "analyze_ms": 1335,
+        "act_ms": 5942,
+        "validate_ms": 4
+      },
+      "usage": {
+        "llm_calls": 5,
+        "agent_llm_calls": 4,
+        "input_tokens": 23067,
+        "output_tokens": 856,
+        "cost_usd": 0.002735,
+        "latency_ms": 7277
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Order 1034 (Shore Slide sandals, size 7) arrived damaged: the strap was already snapped when I opened the box.",
+            "intent": "damaged_item",
+            "in_scope": true,
+            "order_number": "1034",
+            "direct_reply": null,
+            "reason": "Customer identifies order 1034 and reports a broken strap on arrival, a damaged item matter."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1335,
+          "input_tokens": 1616,
+          "output_tokens": 130,
+          "cost_usd": 0.000227
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1034"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 896,
+          "input_tokens": 4983,
+          "output_tokens": 50,
+          "cost_usd": 0.000523
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1034"
+          },
+          "output": {
+            "order_number": "1034",
+            "status": "delivered",
+            "placed_at": "2026-11-27T12:00:00Z",
+            "shipped_at": "2026-11-28T12:00:00Z",
+            "delivered_at": "2026-12-01T12:00:00Z",
+            "days_since_delivery": 3,
+            "total_amount": 29.0,
+            "items": [
+              {
+                "item_id": "itm_23",
+                "product": "Shore Slide",
+                "category": "sandals",
+                "size": "7",
+                "quantity": 1,
+                "unit_price": 29.0,
+                "is_final_sale": true,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": "Clearance item, sold as final sale."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 9,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1034",
+                  "item_id": "itm_23",
+                  "condition": "damaged_on_arrival"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1430,
+          "input_tokens": 5235,
+          "output_tokens": 166,
+          "cost_usd": 0.000607
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1034",
+            "item_id": "itm_23",
+            "condition": "damaged_on_arrival"
+          },
+          "output": {
+            "route": "staff_review",
+            "rule_code": "DAMAGED_ON_ARRIVAL",
+            "days_since_delivery": 3,
+            "window_days": 7,
+            "refund_amount": 29.0
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "request_refund",
+                "input": {
+                  "order_number": "1034",
+                  "item_id": "itm_23",
+                  "condition": "damaged_on_arrival",
+                  "reason": "Shore Slide sandals (size 7) arrived damaged; the strap was already snapped when the box was opened. Delivered 1 December.",
+                  "amount": 29.0
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1383,
+          "input_tokens": 5468,
+          "output_tokens": 197,
+          "cost_usd": 0.000645
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "request_refund",
+          "input": {
+            "order_number": "1034",
+            "item_id": "itm_23",
+            "condition": "damaged_on_arrival",
+            "reason": "Shore Slide sandals (size 7) arrived damaged; the strap was already snapped when the box was opened. Delivered 1 December.",
+            "amount": 29.0
+          },
+          "output": {
+            "status": "ticket_created",
+            "ticket_number": "T-0501",
+            "ticket_status": "needs_staff",
+            "proposed_refund": 29.0,
+            "note": "No refund has been issued. Staff review the ticket, usually within 2 business days, and email the customer. Give the customer the ticket number."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 24,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 8,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry the Shore Slide sandals arrived with a snapped strap. I've sent this to our support team as ticket T-0501, with a proposed refund of $29.00 for the price you paid.\n\nHere's what happens next:\n- The team reviews the ticket, usually within 2 business days, and emails you.\n- If it's approved, that email includes a prepaid label to send the sandals back.\n- The refund is paid after the sandals are received and checked.\n\nNo refund has been issued yet. Your order was delivered 3 days ago, and damaged-on-arrival items are covered within 7 days of delivery, so this is within the window.",
+                  "outcome": "ticket_created",
+                  "reason_code": "DAMAGED_ON_ARRIVAL"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2015,
+          "input_tokens": 5765,
+          "output_tokens": 313,
+          "cost_usd": 0.000733
+        },
+        {
+          "step": 9,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry the Shore Slide sandals arrived with a snapped strap. I've sent this to our support team as ticket T-0501, with a proposed refund of $29.00 for the price you paid.\n\nHere's what happens next:\n- The team reviews the ticket, usually within 2 business days, and emails you.\n- If it's approved, that email includes a prepaid label to send the sandals back.\n- The refund is paid after the sandals are received and checked.\n\nNo refund has been issued yet. Your order was delivered 3 days ago, and damaged-on-arrival items are covered within 7 days of delivery, so this is within the window.",
+            "outcome": "ticket_created",
+            "reason_code": "DAMAGED_ON_ARRIVAL"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "ticket_created"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

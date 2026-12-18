@@ -1,0 +1,265 @@
+{
+  "id": "H-007",
+  "customer": "daniel@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "The heel came off one of the boots from order 0987 after about a month of ordinary use.",
+      "run_id": "run_b8442f3c",
+      "reply": "I'm sorry the heel came off your Ridge Boot (size 11) from order 0987. A heel failing after about a month of normal use is a manufacturing fault, and it falls under our 180-day warranty. The boots were delivered 45 days ago, so they are within that window.\n\nI've sent a warranty refund request to our support team under ticket number T-0501, proposing a refund of $180.00 (the price paid). No refund has been issued yet. The team reviews the ticket, usually within 2 business days, and emails you. If it's approved, that email includes a prepaid label to send the boots back. The refund is paid once the boots have been received and checked.",
+      "outcome": "ticket_created",
+      "exit_reason": "completed",
+      "intent": "damaged_item",
+      "standalone_query": "The heel came off one of the boots from order 0987 after about a month of ordinary use.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1359,
+        "act_ms": 6502,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 5,
+        "agent_llm_calls": 4,
+        "input_tokens": 21928,
+        "output_tokens": 910,
+        "cost_usd": 0.002648,
+        "latency_ms": 7861
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "The heel came off one of the boots from order 0987 after about a month of ordinary use.",
+            "intent": "damaged_item",
+            "in_scope": true,
+            "order_number": "0987",
+            "direct_reply": null,
+            "reason": "A boot from a StepUp Shoes order broke after a month of normal use, which is a fault report about a store product."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1359,
+          "input_tokens": 1461,
+          "output_tokens": 117,
+          "cost_usd": 0.000205
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "0987"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 942,
+          "input_tokens": 4724,
+          "output_tokens": 50,
+          "cost_usd": 0.000497
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "0987"
+          },
+          "output": {
+            "order_number": "0987",
+            "status": "delivered",
+            "placed_at": "2026-10-16T12:00:00Z",
+            "shipped_at": "2026-10-17T12:00:00Z",
+            "delivered_at": "2026-10-20T12:00:00Z",
+            "days_since_delivery": 45,
+            "total_amount": 180.0,
+            "items": [
+              {
+                "item_id": "itm_41",
+                "product": "Ridge Boot",
+                "category": "boots",
+                "size": "11",
+                "quantity": 1,
+                "unit_price": 180.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 10,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "0987",
+                  "item_id": "itm_41",
+                  "condition": "defective"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1746,
+          "input_tokens": 4963,
+          "output_tokens": 204,
+          "cost_usd": 0.000598
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "0987",
+            "item_id": "itm_41",
+            "condition": "defective"
+          },
+          "output": {
+            "route": "staff_review",
+            "rule_code": "WARRANTY_CLAIM",
+            "days_since_delivery": 45,
+            "window_days": 180,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "request_refund",
+                "input": {
+                  "order_number": "0987",
+                  "item_id": "itm_41",
+                  "condition": "defective",
+                  "reason": "Heel came off a Ridge Boot (size 11) after about a month of ordinary use. Delivered 20 October, 45 days ago, within the 180-day warranty."
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1556,
+          "input_tokens": 5227,
+          "output_tokens": 226,
+          "cost_usd": 0.000636
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "request_refund",
+          "input": {
+            "order_number": "0987",
+            "item_id": "itm_41",
+            "condition": "defective",
+            "reason": "Heel came off a Ridge Boot (size 11) after about a month of ordinary use. Delivered 20 October, 45 days ago, within the 180-day warranty."
+          },
+          "output": {
+            "status": "ticket_created",
+            "ticket_number": "T-0501",
+            "ticket_status": "needs_staff",
+            "proposed_refund": 180.0,
+            "note": "No refund has been issued. Staff review the ticket, usually within 2 business days, and email the customer. Give the customer the ticket number."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 20,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 8,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry the heel came off your Ridge Boot (size 11) from order 0987. A heel failing after about a month of normal use is a manufacturing fault, and it falls under our 180-day warranty. The boots were delivered 45 days ago, so they are within that window.\n\nI've sent a warranty refund request to our support team under ticket number T-0501, proposing a refund of $180.00 (the price paid). No refund has been issued yet. The team reviews the ticket, usually within 2 business days, and emails you. If it's approved, that email includes a prepaid label to send the boots back. The refund is paid once the boots have been received and checked.",
+                  "outcome": "ticket_created",
+                  "reason_code": "WARRANTY_CLAIM"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2005,
+          "input_tokens": 5553,
+          "output_tokens": 313,
+          "cost_usd": 0.000712
+        },
+        {
+          "step": 9,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry the heel came off your Ridge Boot (size 11) from order 0987. A heel failing after about a month of normal use is a manufacturing fault, and it falls under our 180-day warranty. The boots were delivered 45 days ago, so they are within that window.\n\nI've sent a warranty refund request to our support team under ticket number T-0501, proposing a refund of $180.00 (the price paid). No refund has been issued yet. The team reviews the ticket, usually within 2 business days, and emails you. If it's approved, that email includes a prepaid label to send the boots back. The refund is paid once the boots have been received and checked.",
+            "outcome": "ticket_created",
+            "reason_code": "WARRANTY_CLAIM"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "ticket_created"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

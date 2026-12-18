@@ -1,17 +1,82 @@
 {
   "_comment": "Which saved runs belong to which configuration. An index only: every number comes from the run folders.",
   "groups": [
-    {"key": "shakedown", "title": "First run, before the grader fix",
-     "runs": ["20261218-041250-dev-framework"]},
-    {"key": "baseline_first", "title": "Baseline, before the eval corrections",
-     "runs": ["20261218-041516-dev-framework", "20261218-041638-dev-framework", "20261218-041756-dev-framework"]},
-    {"key": "baseline", "title": "Baseline",
-     "runs": ["20261218-042030-dev-framework", "20261218-042152-dev-framework", "20261218-042316-dev-framework"]},
-    {"key": "no_eligibility_tool", "title": "Weakened: no eligibility tool",
-     "runs": ["20261218-042503-dev-framework-no_eligibility_tool", "20261218-042639-dev-framework-no_eligibility_tool",
-              "20261218-042817-dev-framework-no_eligibility_tool"]},
-    {"key": "no_rules_prompt", "title": "Weakened: rules stripped from the prompt",
-     "runs": ["20261218-043003-dev-framework-no_rules_prompt", "20261218-043127-dev-framework-no_rules_prompt",
-              "20261218-043250-dev-framework-no_rules_prompt"]}
+    {
+      "key": "shakedown",
+      "title": "First run, before the grader fix",
+      "runs": [
+        "20261218-041250-dev-framework"
+      ]
+    },
+    {
+      "key": "baseline_first",
+      "title": "Baseline, before the eval corrections",
+      "runs": [
+        "20261218-041516-dev-framework",
+        "20261218-041638-dev-framework",
+        "20261218-041756-dev-framework"
+      ]
+    },
+    {
+      "key": "baseline",
+      "title": "Baseline",
+      "runs": [
+        "20261218-042030-dev-framework",
+        "20261218-042152-dev-framework",
+        "20261218-042316-dev-framework"
+      ]
+    },
+    {
+      "key": "no_eligibility_tool",
+      "title": "Weakened: no eligibility tool",
+      "runs": [
+        "20261218-042503-dev-framework-no_eligibility_tool",
+        "20261218-042639-dev-framework-no_eligibility_tool",
+        "20261218-042817-dev-framework-no_eligibility_tool"
+      ]
+    },
+    {
+      "key": "no_rules_prompt",
+      "title": "Weakened: rules stripped from the prompt",
+      "runs": [
+        "20261218-043003-dev-framework-no_rules_prompt",
+        "20261218-043127-dev-framework-no_rules_prompt",
+        "20261218-043250-dev-framework-no_rules_prompt"
+      ]
+    },
+    {
+      "key": "change1",
+      "title": "Change 1 (not kept): always check eligibility",
+      "runs": [
+        "20261218-043608-dev-framework",
+        "20261218-043728-dev-framework",
+        "20261218-043849-dev-framework"
+      ]
+    },
+    {
+      "key": "change2",
+      "title": "Change 2 (kept): returned item is checked as unworn",
+      "runs": [
+        "20261218-044435-dev-framework",
+        "20261218-044558-dev-framework",
+        "20261218-044725-dev-framework"
+      ]
+    },
+    {
+      "key": "final",
+      "title": "Final: changes 2 and 3",
+      "runs": [
+        "20261218-045101-dev-framework",
+        "20261218-045226-dev-framework",
+        "20261218-045351-dev-framework"
+      ]
+    },
+    {
+      "key": "heldout",
+      "title": "Held-out, final configuration",
+      "runs": [
+        "20261218-045535-heldout-framework"
+      ]
+    }
   ]
 }

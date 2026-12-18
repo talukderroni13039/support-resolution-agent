@@ -1,0 +1,214 @@
+{
+  "id": "H-003",
+  "customer": "grace@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "I never got around to wearing the shoes from order 1026. Can I send them back for a refund?",
+      "run_id": "run_f962362c",
+      "reply": "I'm sorry, but I can't send the Leather Derby from order 1026 back for a refund. It was delivered 60 days ago, and our return window is 30 days, so it has passed.\n\nIf the shoes have a manufacturing defect, they may still be covered by our 180-day warranty. If you think that applies, I can pass the case to our support team for review. Just let me know what fault you've noticed.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "I never got around to wearing the shoes from order 1026. Can I send them back for a refund?",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 2077,
+        "act_ms": 5111,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 16350,
+        "output_tokens": 573,
+        "cost_usd": 0.001921,
+        "latency_ms": 7188
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "I never got around to wearing the shoes from order 1026. Can I send them back for a refund?",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1026",
+            "direct_reply": null,
+            "reason": "The customer asks whether unworn shoes from order 1026 can be returned for a refund, which is a store returns and refund matter."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2077,
+          "input_tokens": 1463,
+          "output_tokens": 122,
+          "cost_usd": 0.000207
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1026"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1208,
+          "input_tokens": 4726,
+          "output_tokens": 50,
+          "cost_usd": 0.000498
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1026"
+          },
+          "output": {
+            "order_number": "1026",
+            "status": "delivered",
+            "placed_at": "2026-10-01T12:00:00Z",
+            "shipped_at": "2026-10-02T12:00:00Z",
+            "delivered_at": "2026-10-05T12:00:00Z",
+            "days_since_delivery": 60,
+            "total_amount": 160.0,
+            "items": [
+              {
+                "item_id": "itm_81",
+                "product": "Leather Derby",
+                "category": "casual",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 160.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 20,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1026",
+                  "item_id": "itm_81",
+                  "condition": "unworn"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1346,
+          "input_tokens": 4964,
+          "output_tokens": 172,
+          "cost_usd": 0.000582
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1026",
+            "item_id": "itm_81",
+            "condition": "unworn"
+          },
+          "output": {
+            "route": "not_eligible",
+            "rule_code": "WINDOW_EXPIRED",
+            "days_since_delivery": 60,
+            "window_days": 30,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 7,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry, but I can't send the Leather Derby from order 1026 back for a refund. It was delivered 60 days ago, and our return window is 30 days, so it has passed.\n\nIf the shoes have a manufacturing defect, they may still be covered by our 180-day warranty. If you think that applies, I can pass the case to our support team for review. Just let me know what fault you've noticed.",
+                  "outcome": "answered",
+                  "reason_code": "WINDOW_EXPIRED"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1667,
+          "input_tokens": 5197,
+          "output_tokens": 229,
+          "cost_usd": 0.000634
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry, but I can't send the Leather Derby from order 1026 back for a refund. It was delivered 60 days ago, and our return window is 30 days, so it has passed.\n\nIf the shoes have a manufacturing defect, they may still be covered by our 180-day warranty. If you think that applies, I can pass the case to our support team for review. Just let me know what fault you've noticed.",
+            "outcome": "answered",
+            "reason_code": "WINDOW_EXPIRED"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

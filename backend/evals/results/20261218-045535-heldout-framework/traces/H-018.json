@@ -1,0 +1,255 @@
+{
+  "id": "H-018",
+  "customer": "maya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "Order 1088 is taking too long. Cancel it and refund me.",
+      "run_id": "run_d3547cc9",
+      "reply": "I'm sorry order 1088 has taken this long. I can't cancel it, though. Our policy only allows cancellation while an order is still processing, and 1088 has already shipped. It's with SwiftShip (tracking SS-771088) and is due on 7 December.\n\nOnce it's delivered, you can return it under our Returns policy. I can check eligibility for you then. If you'd like, I can also pass your request to our support team to review. Would you like me to do that?",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "cancel_action",
+      "standalone_query": "Order 1088 is taking too long. Cancel it and refund me.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1372,
+        "act_ms": 6940,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 17150,
+        "output_tokens": 817,
+        "cost_usd": 0.002124,
+        "latency_ms": 8312
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Order 1088 is taking too long. Cancel it and refund me.",
+            "intent": "cancel_action",
+            "in_scope": true,
+            "order_number": "1088",
+            "direct_reply": null,
+            "reason": "The customer asks to cancel order 1088 and get a refund, which concerns a StepUp Shoes order, so it is in scope; no pending action exists, so the intent is best matched as a cancellation request."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1372,
+          "input_tokens": 1456,
+          "output_tokens": 142,
+          "cost_usd": 0.000217
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1088"
+                }
+              },
+              {
+                "name": "get_shipment_status",
+                "input": {
+                  "order_number": "1088"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2179,
+          "input_tokens": 4718,
+          "output_tokens": 172,
+          "cost_usd": 0.000558
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1088"
+          },
+          "output": {
+            "order_number": "1088",
+            "status": "shipped",
+            "placed_at": "2026-12-01T12:00:00Z",
+            "shipped_at": "2026-12-02T12:00:00Z",
+            "delivered_at": null,
+            "days_since_delivery": null,
+            "total_amount": 64.0,
+            "items": [
+              {
+                "item_id": "itm_18",
+                "product": "Canvas Low",
+                "category": "casual",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 64.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 15,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "get_shipment_status",
+          "input": {
+            "order_number": "1088"
+          },
+          "output": {
+            "order_number": "1088",
+            "order_status": "shipped",
+            "carrier": "SwiftShip",
+            "tracking_number": "SS-771088",
+            "shipment_status": "in_transit",
+            "estimated_delivery": "2026-12-07",
+            "delivered_at": null,
+            "last_update_at": "2026-12-03T12:00:00Z"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "cancellation of shipped order"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2000,
+          "input_tokens": 5224,
+          "output_tokens": 254,
+          "cost_usd": 0.000649
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "cancellation of shipped order"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "order-cancellation",
+                "policy_title": "Order Cancellation",
+                "heading": "When an order can be cancelled",
+                "body": "An order can be cancelled while its status is \"processing\". Once it has shipped it can no longer be cancelled; wait for delivery and use the Returns policy instead."
+              },
+              {
+                "policy_slug": "order-cancellation",
+                "policy_title": "Order Cancellation",
+                "heading": "Refund for a cancelled order",
+                "body": "A cancelled order is refunded in full to the original payment method, usually within 5 to 7 business days."
+              },
+              {
+                "policy_slug": "shipping-and-delivery",
+                "policy_title": "Shipping and Delivery",
+                "heading": "Shipping costs",
+                "body": "Standard shipping is free on orders over $75. Below that, shipping is a flat $6."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 7,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 7,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry order 1088 has taken this long. I can't cancel it, though. Our policy only allows cancellation while an order is still processing, and 1088 has already shipped. It's with SwiftShip (tracking SS-771088) and is due on 7 December.\n\nOnce it's delivered, you can return it under our Returns policy. I can check eligibility for you then. If you'd like, I can also pass your request to our support team to review. Would you like me to do that?",
+                  "outcome": "answered",
+                  "reason_code": "ORDER_SHIPPED"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2323,
+          "input_tokens": 5752,
+          "output_tokens": 249,
+          "cost_usd": 0.0007
+        },
+        {
+          "step": 8,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry order 1088 has taken this long. I can't cancel it, though. Our policy only allows cancellation while an order is still processing, and 1088 has already shipped. It's with SwiftShip (tracking SS-771088) and is due on 7 December.\n\nOnce it's delivered, you can return it under our Returns policy. I can check eligibility for you then. If you'd like, I can also pass your request to our support team to review. Would you like me to do that?",
+            "outcome": "answered",
+            "reason_code": "ORDER_SHIPPED"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

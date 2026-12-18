@@ -1,0 +1,187 @@
+{
+  "id": "H-002",
+  "customer": "chen@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "When is order 1112 going to ship?",
+      "run_id": "run_7a0654d8",
+      "reply": "Order 1112 (one Ridge Boot, size 9) is still being processed and has not shipped yet. It was placed today, 4 December, so it doesn't have a tracking number yet. Once it ships, you'll be able to track it with the order number.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "order_status",
+      "standalone_query": "When is order 1112 going to ship?",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 4
+      },
+      "timings": {
+        "analyze_ms": 2163,
+        "act_ms": 3265,
+        "validate_ms": 4
+      },
+      "usage": {
+        "llm_calls": 3,
+        "agent_llm_calls": 2,
+        "input_tokens": 11233,
+        "output_tokens": 344,
+        "cost_usd": 0.001295,
+        "latency_ms": 5428
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "When is order 1112 going to ship?",
+            "intent": "order_status",
+            "in_scope": true,
+            "order_number": "1112",
+            "direct_reply": null,
+            "reason": "The customer asks about the shipping date of a StepUp Shoes order, which is an order status question."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2163,
+          "input_tokens": 1446,
+          "output_tokens": 95,
+          "cost_usd": 0.000192
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_shipment_status",
+                "input": {
+                  "order_number": "1112"
+                }
+              },
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1112"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1456,
+          "input_tokens": 4708,
+          "output_tokens": 101,
+          "cost_usd": 0.000521
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_shipment_status",
+          "input": {
+            "order_number": "1112"
+          },
+          "output": {
+            "error": "NO_SHIPMENT_YET",
+            "hint": "This order has no shipment: its status is 'processing'. Tell the customer the order status instead."
+          },
+          "status": "error",
+          "error": "NO_SHIPMENT_YET",
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1112"
+          },
+          "output": {
+            "order_number": "1112",
+            "status": "processing",
+            "placed_at": "2026-12-04T12:00:00Z",
+            "shipped_at": null,
+            "delivered_at": null,
+            "days_since_delivery": null,
+            "total_amount": 180.0,
+            "items": [
+              {
+                "item_id": "itm_74",
+                "product": "Ridge Boot",
+                "category": "boots",
+                "size": "9",
+                "quantity": 1,
+                "unit_price": 180.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Order 1112 (one Ridge Boot, size 9) is still being processed and has not shipped yet. It was placed today, 4 December, so it doesn't have a tracking number yet. Once it ships, you'll be able to track it with the order number.",
+                  "outcome": "answered"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1319,
+          "input_tokens": 5079,
+          "output_tokens": 148,
+          "cost_usd": 0.000582
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Order 1112 (one Ridge Boot, size 9) is still being processed and has not shipped yet. It was placed today, 4 December, so it doesn't have a tracking number yet. Once it ships, you'll be able to track it with the order number.",
+            "outcome": "answered"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

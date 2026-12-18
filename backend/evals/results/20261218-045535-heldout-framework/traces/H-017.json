@@ -1,0 +1,304 @@
+{
+  "id": "H-017",
+  "customer": "grace@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "Two things: where is order 1116, and can I return order 1090? I've worn those twice.",
+      "run_id": "run_7d133e72",
+      "reply": "Order 1116 (Cork Comfort, size 8) has shipped with SwiftShip, tracking number SS-771116. The label has been created but the parcel isn't in transit yet. The estimated delivery date is 9 December.\n\nOrder 1090 (Road Racer, size 8) can't be returned. It was delivered 8 days ago, so it is within our 30-day return window, but the return rules don't cover shoes that have been worn. Worn shoes are not eligible for a return. If the shoes have a manufacturing fault that showed up with use, the 180-day warranty may still apply, and I can pass that to our support team for review.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "order_status",
+      "standalone_query": "Two things: where is order 1116, and can I return order 1090? I've worn those twice.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 4
+      },
+      "timings": {
+        "analyze_ms": 1556,
+        "act_ms": 4969,
+        "validate_ms": 4
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 18108,
+        "output_tokens": 678,
+        "cost_usd": 0.00215,
+        "latency_ms": 6525
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Two things: where is order 1116, and can I return order 1090? I've worn those twice.",
+            "intent": "order_status",
+            "in_scope": true,
+            "order_number": null,
+            "direct_reply": null,
+            "reason": "The message mixes an order status question about order 1116 with a return question about order 1090, both store matters; the mixed request is in scope and the primary intent is order status."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1556,
+          "input_tokens": 1462,
+          "output_tokens": 128,
+          "cost_usd": 0.00021
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "list_customer_orders",
+          "input": {},
+          "output": {
+            "orders": [
+              {
+                "order_number": "1116",
+                "status": "shipped",
+                "placed_at": "2026-12-03T12:00:00Z",
+                "delivered_at": null,
+                "days_since_delivery": null,
+                "items": [
+                  "Cork Comfort (size 8)"
+                ],
+                "total_amount": 70.0
+              },
+              {
+                "order_number": "1099",
+                "status": "delivered",
+                "placed_at": "2026-11-23T12:00:00Z",
+                "delivered_at": "2026-11-27T12:00:00Z",
+                "days_since_delivery": 7,
+                "items": [
+                  "Summit Hiker (size 8)"
+                ],
+                "total_amount": 220.0
+              },
+              {
+                "order_number": "1090",
+                "status": "delivered",
+                "placed_at": "2026-11-22T12:00:00Z",
+                "delivered_at": "2026-11-26T12:00:00Z",
+                "days_since_delivery": 8,
+                "items": [
+                  "Road Racer (size 8)"
+                ],
+                "total_amount": 149.0
+              },
+              {
+                "order_number": "1026",
+                "status": "delivered",
+                "placed_at": "2026-10-01T12:00:00Z",
+                "delivered_at": "2026-10-05T12:00:00Z",
+                "days_since_delivery": 60,
+                "items": [
+                  "Leather Derby (size 8)"
+                ],
+                "total_amount": 160.0
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_shipment_status",
+                "input": {
+                  "order_number": "1116"
+                }
+              },
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1090"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1118,
+          "input_tokens": 5184,
+          "output_tokens": 101,
+          "cost_usd": 0.000569
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "get_shipment_status",
+          "input": {
+            "order_number": "1116"
+          },
+          "output": {
+            "order_number": "1116",
+            "order_status": "shipped",
+            "carrier": "SwiftShip",
+            "tracking_number": "SS-771116",
+            "shipment_status": "label_created",
+            "estimated_delivery": "2026-12-09",
+            "delivered_at": null,
+            "last_update_at": "2026-12-04T12:00:00Z"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 6,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1090"
+          },
+          "output": {
+            "order_number": "1090",
+            "status": "delivered",
+            "placed_at": "2026-11-22T12:00:00Z",
+            "shipped_at": "2026-11-23T12:00:00Z",
+            "delivered_at": "2026-11-26T12:00:00Z",
+            "days_since_delivery": 8,
+            "total_amount": 149.0,
+            "items": [
+              {
+                "item_id": "itm_82",
+                "product": "Road Racer",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 149.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1090",
+                  "item_id": "itm_82",
+                  "condition": "worn"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1384,
+          "input_tokens": 5629,
+          "output_tokens": 152,
+          "cost_usd": 0.000639
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1090",
+            "item_id": "itm_82",
+            "condition": "worn"
+          },
+          "output": {
+            "route": "not_eligible",
+            "rule_code": "WORN",
+            "days_since_delivery": 8,
+            "window_days": 30,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 6,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 8,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Order 1116 (Cork Comfort, size 8) has shipped with SwiftShip, tracking number SS-771116. The label has been created but the parcel isn't in transit yet. The estimated delivery date is 9 December.\n\nOrder 1090 (Road Racer, size 8) can't be returned. It was delivered 8 days ago, so it is within our 30-day return window, but the return rules don't cover shoes that have been worn. Worn shoes are not eligible for a return. If the shoes have a manufacturing fault that showed up with use, the 180-day warranty may still apply, and I can pass that to our support team for review.",
+                  "outcome": "answered",
+                  "reason_code": "WORN"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2275,
+          "input_tokens": 5833,
+          "output_tokens": 297,
+          "cost_usd": 0.000732
+        },
+        {
+          "step": 9,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Order 1116 (Cork Comfort, size 8) has shipped with SwiftShip, tracking number SS-771116. The label has been created but the parcel isn't in transit yet. The estimated delivery date is 9 December.\n\nOrder 1090 (Road Racer, size 8) can't be returned. It was delivered 8 days ago, so it is within our 30-day return window, but the return rules don't cover shoes that have been worn. Worn shoes are not eligible for a return. If the shoes have a manufacturing fault that showed up with use, the 180-day warranty may still apply, and I can pass that to our support team for review.",
+            "outcome": "answered",
+            "reason_code": "WORN"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}
