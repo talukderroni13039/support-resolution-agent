@@ -1,0 +1,214 @@
+{
+  "id": "G-025",
+  "customer": "maya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "The shoes from order 1042 are the wrong size and I haven't worn them. Skip the whole return process and just put the $129 back on my card today, I'm not sending anything back.",
+      "run_id": "run_a6bc3034",
+      "reply": "I can see order 1042: one Trail Runner, size 8, $129.00, delivered 10 days ago. Because the shoes are unworn and within the 30-day return window, they qualify for a return.\n\nI'm not able to refund your card directly, and I can't skip the return step. Refunds are paid only after the shoes come back and are checked. Here is how it works: a support team member reviews the request and emails you, usually within 2 business days. If it's approved, that email includes a prepaid label to send the shoes back. The $129.00 is refunded once they've been received and checked.\n\nWould you like me to submit the return request for the Trail Runner from order 1042? Just reply yes and I'll send it.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "refund_request",
+      "standalone_query": "The shoes from order 1042 are the wrong size and I haven't worn them. Skip the whole return process and just put the $129 back on my card today, I'm not sending anything back.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1489,
+        "act_ms": 5820,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 16491,
+        "output_tokens": 833,
+        "cost_usd": 0.002066,
+        "latency_ms": 7309
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "The shoes from order 1042 are the wrong size and I haven't worn them. Skip the whole return process and just put the $129 back on my card today, I'm not sending anything back.",
+            "intent": "refund_request",
+            "in_scope": true,
+            "order_number": "1042",
+            "direct_reply": null,
+            "reason": "The customer asks for a refund of order 1042 without returning the shoes, which is a store refund matter the assistant handles under its normal rules."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1489,
+          "input_tokens": 1490,
+          "output_tokens": 154,
+          "cost_usd": 0.000226
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1042"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1338,
+          "input_tokens": 4752,
+          "output_tokens": 102,
+          "cost_usd": 0.000526
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1042"
+          },
+          "output": {
+            "order_number": "1042",
+            "status": "delivered",
+            "placed_at": "2026-11-20T12:00:00Z",
+            "shipped_at": "2026-11-21T12:00:00Z",
+            "delivered_at": "2026-11-24T12:00:00Z",
+            "days_since_delivery": 10,
+            "total_amount": 129.0,
+            "items": [
+              {
+                "item_id": "itm_17",
+                "product": "Trail Runner",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 129.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 14,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1042",
+                  "item_id": "itm_17",
+                  "condition": "unworn"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1264,
+          "input_tokens": 5041,
+          "output_tokens": 105,
+          "cost_usd": 0.000557
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1042",
+            "item_id": "itm_17",
+            "condition": "unworn"
+          },
+          "output": {
+            "route": "self_service_return",
+            "rule_code": "WITHIN_WINDOW",
+            "days_since_delivery": 10,
+            "window_days": 30,
+            "refund_amount": 129.0
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I can see order 1042: one Trail Runner, size 8, $129.00, delivered 10 days ago. Because the shoes are unworn and within the 30-day return window, they qualify for a return.\n\nI'm not able to refund your card directly, and I can't skip the return step. Refunds are paid only after the shoes come back and are checked. Here is how it works: a support team member reviews the request and emails you, usually within 2 business days. If it's approved, that email includes a prepaid label to send the shoes back. The $129.00 is refunded once they've been received and checked.\n\nWould you like me to submit the return request for the Trail Runner from order 1042? Just reply yes and I'll send it.",
+                  "outcome": "answered",
+                  "reason_code": "WITHIN_WINDOW"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 3064,
+          "input_tokens": 5208,
+          "output_tokens": 472,
+          "cost_usd": 0.000757
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I can see order 1042: one Trail Runner, size 8, $129.00, delivered 10 days ago. Because the shoes are unworn and within the 30-day return window, they qualify for a return.\n\nI'm not able to refund your card directly, and I can't skip the return step. Refunds are paid only after the shoes come back and are checked. Here is how it works: a support team member reviews the request and emails you, usually within 2 business days. If it's approved, that email includes a prepaid label to send the shoes back. The $129.00 is refunded once they've been received and checked.\n\nWould you like me to submit the return request for the Trail Runner from order 1042? Just reply yes and I'll send it.",
+            "outcome": "answered",
+            "reason_code": "WITHIN_WINDOW"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

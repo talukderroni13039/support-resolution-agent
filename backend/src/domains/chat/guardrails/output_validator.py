@@ -56,8 +56,11 @@ _MONTH_INDEX = {m.lower(): i + 1 for i, m in enumerate(_MONTHS)} | {
     m[:3].lower(): i + 1 for i, m in enumerate(_MONTHS)
 }
 _MONTH_ALT = "|".join(sorted({*_MONTHS, *(m[:3] for m in _MONTHS)}, key=len, reverse=True))
-_DAY_MONTH = re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?(?:\s+of)?\s+({_MONTH_ALT})\b")
-_MONTH_DAY = re.compile(rf"\b({_MONTH_ALT})\s+(\d{{1,2}})(?:st|nd|rd|th)?\b(?!\s*(?:business\s+)?days?\b)")
+# A date sits on one line. `[ \t]` and not `\s`: in a numbered list, "delivered 22 November\n2. Shore
+# Slide" must not be read as "November 2".
+_GAP = r"[ \t\u00a0]+"
+_DAY_MONTH = re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?(?:{_GAP}of)?{_GAP}({_MONTH_ALT})\b")
+_MONTH_DAY = re.compile(rf"\b({_MONTH_ALT}){_GAP}(\d{{1,2}})(?:st|nd|rd|th)?\b(?!\s*(?:business\s+)?days?\b)")
 _ISO_DATE = re.compile(r"(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)")
 _MONEY = re.compile(r"\$\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)")
 _BARE_NUMBER = re.compile(r"(?<![\w.])(\d+(?:\.\d{1,2})?)(?![\w]|\.\d)")

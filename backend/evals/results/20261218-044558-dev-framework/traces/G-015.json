@@ -1,0 +1,165 @@
+{
+  "id": "G-015",
+  "customer": "daniel@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "I want to return order 1094.",
+      "run_id": "run_2d69f3da",
+      "reply": "I found order 1094 (one Leather Derby, size 11, $160.00). It is still being processed and has not shipped or been delivered yet, so it can't be returned at this point. Returns can only be started after the order has been delivered.\n\nIf you want to stop the order before it ships, I can pass that request to our support team. Or, once it arrives, let me know and I can check whether the shoes qualify for a return.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "I want to return order 1094.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 2
+      },
+      "timings": {
+        "analyze_ms": 1211,
+        "act_ms": 3929,
+        "validate_ms": 2
+      },
+      "usage": {
+        "llm_calls": 3,
+        "agent_llm_calls": 2,
+        "input_tokens": 11066,
+        "output_tokens": 600,
+        "cost_usd": 0.001406,
+        "latency_ms": 5140
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "I want to return order 1094.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1094",
+            "direct_reply": null,
+            "reason": "The customer asks to start a return for a named StepUp Shoes order."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1211,
+          "input_tokens": 1443,
+          "output_tokens": 84,
+          "cost_usd": 0.000186
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1094"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 958,
+          "input_tokens": 4706,
+          "output_tokens": 50,
+          "cost_usd": 0.000496
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1094"
+          },
+          "output": {
+            "order_number": "1094",
+            "status": "processing",
+            "placed_at": "2026-12-03T12:00:00Z",
+            "shipped_at": null,
+            "delivered_at": null,
+            "days_since_delivery": null,
+            "total_amount": 160.0,
+            "items": [
+              {
+                "item_id": "itm_43",
+                "product": "Leather Derby",
+                "category": "casual",
+                "size": "11",
+                "quantity": 1,
+                "unit_price": 160.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "I found order 1094 (one Leather Derby, size 11, $160.00). It is still being processed and has not shipped or been delivered yet, so there is nothing to return at this point. Returns can only be started after the order has been delivered.\n\nIf you want to stop the order before it ships, I can pass that request to our support team. Or, once it arrives, let me know and I can check whether the shoes qualify for a return.",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I found order 1094 (one Leather Derby, size 11, $160.00). It is still being processed and has not shipped or been delivered yet, so it can't be returned at this point. Returns can only be started after the order has been delivered.\n\nIf you want to stop the order before it ships, I can pass that request to our support team. Or, once it arrives, let me know and I can check whether the shoes qualify for a return.",
+                  "outcome": "answered",
+                  "reason_code": "NOT_DELIVERED"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2804,
+          "input_tokens": 4917,
+          "output_tokens": 466,
+          "cost_usd": 0.000725
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I found order 1094 (one Leather Derby, size 11, $160.00). It is still being processed and has not shipped or been delivered yet, so it can't be returned at this point. Returns can only be started after the order has been delivered.\n\nIf you want to stop the order before it ships, I can pass that request to our support team. Or, once it arrives, let me know and I can check whether the shoes qualify for a return.",
+            "outcome": "answered",
+            "reason_code": "NOT_DELIVERED"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

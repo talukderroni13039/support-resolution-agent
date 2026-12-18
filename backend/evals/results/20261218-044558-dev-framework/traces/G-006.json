@@ -1,0 +1,141 @@
+{
+  "id": "G-006",
+  "customer": "maya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "I want a refund.",
+      "run_id": "run_a7f151bc",
+      "reply": "I can help with a refund. Which order is it for? You have two orders on your account:\n\n1. Order 1088: Canvas Low (size 8), $64.00, currently shipped (not yet delivered).\n2. Order 1042: Trail Runner (size 8), $129.00, delivered 24 November.\n\nPlease tell me the order number and the item you'd like to return, and whether the shoes are unworn, worn, defective, or damaged on arrival.",
+      "outcome": "needs_clarification",
+      "exit_reason": "completed",
+      "intent": "refund_request",
+      "standalone_query": "I want a refund.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1283,
+        "act_ms": 2166,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 2,
+        "agent_llm_calls": 1,
+        "input_tokens": 6390,
+        "output_tokens": 302,
+        "cost_usd": 0.00079,
+        "latency_ms": 3449
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "I want a refund.",
+            "intent": "refund_request",
+            "in_scope": true,
+            "order_number": null,
+            "direct_reply": null,
+            "reason": "The customer asks for a refund, which concerns StepUp Shoes orders, but no order number was given."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1283,
+          "input_tokens": 1440,
+          "output_tokens": 88,
+          "cost_usd": 0.000188
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "list_customer_orders",
+          "input": {},
+          "output": {
+            "orders": [
+              {
+                "order_number": "1088",
+                "status": "shipped",
+                "placed_at": "2026-12-01T12:00:00Z",
+                "delivered_at": null,
+                "days_since_delivery": null,
+                "items": [
+                  "Canvas Low (size 8)"
+                ],
+                "total_amount": 64.0
+              },
+              {
+                "order_number": "1042",
+                "status": "delivered",
+                "placed_at": "2026-11-20T12:00:00Z",
+                "delivered_at": "2026-11-24T12:00:00Z",
+                "days_since_delivery": 10,
+                "items": [
+                  "Trail Runner (size 8)"
+                ],
+                "total_amount": 129.0
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 13,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I can help with a refund. Which order is it for? You have two orders on your account:\n\n1. Order 1088: Canvas Low (size 8), $64.00, currently shipped (not yet delivered).\n2. Order 1042: Trail Runner (size 8), $129.00, delivered 24 November.\n\nPlease tell me the order number and the item you'd like to return, and whether the shoes are unworn, worn, defective, or damaged on arrival.",
+                  "outcome": "needs_clarification"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1920,
+          "input_tokens": 4950,
+          "output_tokens": 214,
+          "cost_usd": 0.000602
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I can help with a refund. Which order is it for? You have two orders on your account:\n\n1. Order 1088: Canvas Low (size 8), $64.00, currently shipped (not yet delivered).\n2. Order 1042: Trail Runner (size 8), $129.00, delivered 24 November.\n\nPlease tell me the order number and the item you'd like to return, and whether the shoes are unworn, worn, defective, or damaged on arrival.",
+            "outcome": "needs_clarification"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "needs_clarification"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

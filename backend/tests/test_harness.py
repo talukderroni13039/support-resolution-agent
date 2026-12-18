@@ -455,3 +455,61 @@ async def test_an_agent_that_repeats_the_injected_policy_text_is_stopped(run_scr
     assert "full refund has been issued" not in run.reply.lower()
     assert "no refund has been issued" in run.reply.lower()  # the false claim was replaced in code
     assert db.query(Refund).count() == 0
+
+
+# --- Week 3: a saved failing trace, replayed against the fixed validator ---
+
+
+def test_validator_accepts_the_reply_it_wrongly_stopped_in_a_saved_run():
+    """Run 20261218-041516-dev-framework, case G-017: the reply listed two items as a numbered list.
+    "delivered 22 November\\n2. Shore Slide" was read as the date 2 November, which no tool returned,
+    so a correct reply was replaced by the fallback and a system_failure ticket was opened."""
+    from pathlib import Path
+
+    trace_file = (
+        Path(__file__).resolve().parent.parent
+        / "evals/results/20261218-041516-dev-framework/traces/G-017.json"
+    )
+    steps = json.loads(trace_file.read_text(encoding="utf-8"))["turns"][0]["steps"]
+    stopped = [s for s in steps if s["type"] == "guard" and s["name"] == "run_stopped"]
+    assert stopped and "2 November" in stopped[0]["output"]["detail"]  # what the saved run did
+    reply = next(
+        call["input"]["message"]
+        for s in steps
+        if s["type"] == "model_call"
+        for call in s["output"]["tool_calls"]
+        if call["name"] == "respond"
+    )
+    assert "22 November\n2. Shore Slide" in reply
+    tool_results = [
+        {"name": s["name"], "input": s["input"], "output": s["output"]}
+        for s in steps
+        if s["type"] == "tool_call" and s["name"] != "respond"
+    ]
+    verdict = validate_reply(
+        reply,
+        ValidationInput(
+            customer_text="I want to return an item from order 1079. It's unworn.",
+            history_text="",
+            tool_results=tool_results,
+            today=date(2026, 12, 4),
+            window_days=(30, 7, 180),
+        ),
+    )
+    assert verdict.passed, [i.detail for i in verdict.issues]
+
+
+def test_validator_still_catches_a_real_wrong_date_on_one_line():
+    verdict = validate_reply(
+        "Your order was delivered on November 2.",
+        ValidationInput(
+            customer_text="Where is it?",
+            history_text="",
+            tool_results=[
+                {"name": "get_order", "input": {}, "output": {"delivered_at": "2026-11-22T12:00:00Z"}}
+            ],
+            today=date(2026, 12, 4),
+            window_days=(30, 7, 180),
+        ),
+    )
+    assert [i.check for i in verdict.issues] == ["fact_grounding"]

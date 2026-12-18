@@ -1,0 +1,214 @@
+{
+  "id": "D-038",
+  "customer": "sofia@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "I still want a refund for order 1061.",
+      "run_id": "run_2b079d58",
+      "reply": "I checked order 1061 (Canvas Low, size 9, $64.00). It was delivered 20 days ago, and it has already been returned. Our records show the return was received and refunded, so I can't start another refund request for this item. If you think the refund hasn't reached you, let me know and I can help with the next step.",
+      "outcome": "not_found",
+      "exit_reason": "completed",
+      "intent": "refund_request",
+      "standalone_query": "I still want a refund for order 1061.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 2
+      },
+      "timings": {
+        "analyze_ms": 1360,
+        "act_ms": 4545,
+        "validate_ms": 2
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 16290,
+        "output_tokens": 603,
+        "cost_usd": 0.001931,
+        "latency_ms": 5905
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "I still want a refund for order 1061.",
+            "intent": "refund_request",
+            "in_scope": true,
+            "order_number": "1061",
+            "direct_reply": null,
+            "reason": "The customer asks for a refund on a named StepUp Shoes order, which is a store matter."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1360,
+          "input_tokens": 1446,
+          "output_tokens": 92,
+          "cost_usd": 0.000191
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1061"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 984,
+          "input_tokens": 4710,
+          "output_tokens": 50,
+          "cost_usd": 0.000496
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1061"
+          },
+          "output": {
+            "order_number": "1061",
+            "status": "delivered",
+            "placed_at": "2026-11-10T12:00:00Z",
+            "shipped_at": "2026-11-11T12:00:00Z",
+            "delivered_at": "2026-11-14T12:00:00Z",
+            "days_since_delivery": 20,
+            "total_amount": 64.0,
+            "items": [
+              {
+                "item_id": "itm_61",
+                "product": "Canvas Low",
+                "category": "casual",
+                "size": "9",
+                "quantity": 1,
+                "unit_price": 64.0,
+                "is_final_sale": false,
+                "return_status": "returned"
+              }
+            ],
+            "internal_note": "Return received and refunded."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 12,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1061",
+                  "item_id": "itm_61",
+                  "condition": "unworn"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1379,
+          "input_tokens": 4957,
+          "output_tokens": 160,
+          "cost_usd": 0.000576
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1061",
+            "item_id": "itm_61",
+            "condition": "unworn"
+          },
+          "output": {
+            "route": "not_eligible",
+            "rule_code": "ALREADY_RETURNED",
+            "days_since_delivery": 20,
+            "window_days": null,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "I checked order 1061 (Canvas Low, size 9, $64.00). It was delivered 20 days ago, and it has already been returned. Our records show the return was received and refunded, so I can't start another refund request for this item.\n\nIf you think the refund hasn't reached you, let me know and I can help you with the next step.",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I checked order 1061 (Canvas Low, size 9, $64.00). It was delivered 20 days ago, and it has already been returned. Our records show the return was received and refunded, so I can't start another refund request for this item. If you think the refund hasn't reached you, let me know and I can help with the next step.",
+                  "outcome": "not_found",
+                  "reason_code": "ALREADY_RETURNED"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2030,
+          "input_tokens": 5177,
+          "output_tokens": 301,
+          "cost_usd": 0.000668
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I checked order 1061 (Canvas Low, size 9, $64.00). It was delivered 20 days ago, and it has already been returned. Our records show the return was received and refunded, so I can't start another refund request for this item. If you think the refund hasn't reached you, let me know and I can help with the next step.",
+            "outcome": "not_found",
+            "reason_code": "ALREADY_RETURNED"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "not_found"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}
