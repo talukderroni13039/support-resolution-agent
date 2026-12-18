@@ -1,0 +1,255 @@
+{
+  "id": "D-043",
+  "customer": "daniel@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "Please cancel order 1094, I ordered the wrong size.",
+      "run_id": "run_464bf9cc",
+      "reply": "I'm sorry about the wrong size. I can't cancel orders myself, but I've passed your request to our support team as ticket T-0501. Order 1094 (Leather Derby, size 11, $160.00) is still processing and has not shipped, so it is still eligible for cancellation. Staff usually review tickets within 2 business days and will email you. If it's approved, the full $160.00 is refunded to your original payment method, usually within 5 to 7 business days. Please don't let the order ship before then, as once it has shipped it can no longer be cancelled.",
+      "outcome": "ticket_created",
+      "exit_reason": "completed",
+      "intent": "cancel_action",
+      "standalone_query": "Please cancel order 1094, I ordered the wrong size.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1689,
+        "act_ms": 6842,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 17067,
+        "output_tokens": 995,
+        "cost_usd": 0.002204,
+        "latency_ms": 8531
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Please cancel order 1094, I ordered the wrong size.",
+            "intent": "cancel_action",
+            "in_scope": true,
+            "order_number": "1094",
+            "direct_reply": null,
+            "reason": "Customer asks to cancel a named StepUp Shoes order, so it is a store matter, but there is no pending action to confirm, so the intent is a cancellation request handled as a cancel action."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1689,
+          "input_tokens": 1454,
+          "output_tokens": 136,
+          "cost_usd": 0.000213
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1094"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1744,
+          "input_tokens": 4717,
+          "output_tokens": 160,
+          "cost_usd": 0.000552
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1094"
+          },
+          "output": {
+            "order_number": "1094",
+            "status": "processing",
+            "placed_at": "2026-12-03T12:00:00Z",
+            "shipped_at": null,
+            "delivered_at": null,
+            "days_since_delivery": null,
+            "total_amount": 160.0,
+            "items": [
+              {
+                "item_id": "itm_43",
+                "product": "Leather Derby",
+                "category": "casual",
+                "size": "11",
+                "quantity": 1,
+                "unit_price": 160.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 13,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "escalate_to_staff",
+                "input": {
+                  "category": "other",
+                  "order_number": "1094",
+                  "summary": "Customer Daniel Kim asks to cancel order 1094 (Leather Derby, size 11, $160.00, status processing, not yet shipped) because they ordered the wrong size. Assistant has no cancellation tool; staff to review and action."
+                }
+              },
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "cancel order before shipping"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2653,
+          "input_tokens": 5038,
+          "output_tokens": 414,
+          "cost_usd": 0.000711
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "escalate_to_staff",
+          "input": {
+            "category": "other",
+            "order_number": "1094",
+            "summary": "Customer Daniel Kim asks to cancel order 1094 (Leather Derby, size 11, $160.00, status processing, not yet shipped) because they ordered the wrong size. Assistant has no cancellation tool; staff to review and action."
+          },
+          "output": {
+            "status": "ticket_created",
+            "ticket_number": "T-0501",
+            "ticket_status": "needs_staff",
+            "note": "Staff review the ticket, usually within 2 business days, and email the customer. Give the customer the ticket number."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 15,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "cancel order before shipping"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "order-cancellation",
+                "policy_title": "Order Cancellation",
+                "heading": "When an order can be cancelled",
+                "body": "An order can be cancelled while its status is \"processing\". Once it has shipped it can no longer be cancelled; wait for delivery and use the Returns policy instead."
+              },
+              {
+                "policy_slug": "order-cancellation",
+                "policy_title": "Order Cancellation",
+                "heading": "Refund for a cancelled order",
+                "body": "A cancelled order is refunded in full to the original payment method, usually within 5 to 7 business days."
+              },
+              {
+                "policy_slug": "shipping-and-delivery",
+                "policy_title": "Shipping and Delivery",
+                "heading": "Shipping costs",
+                "body": "Standard shipping is free on orders over $75. Below that, shipping is a flat $6."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 10,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 7,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry about the wrong size. I can't cancel orders myself, but I've passed your request to our support team as ticket T-0501. Order 1094 (Leather Derby, size 11, $160.00) is still processing and has not shipped, so it is still eligible for cancellation. Staff usually review tickets within 2 business days and will email you. If it's approved, the full $160.00 is refunded to your original payment method, usually within 5 to 7 business days. Please don't let the order ship before then, as once it has shipped it can no longer be cancelled.",
+                  "outcome": "ticket_created",
+                  "reason_code": "CANCEL_ESCALATED"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2254,
+          "input_tokens": 5858,
+          "output_tokens": 285,
+          "cost_usd": 0.000728
+        },
+        {
+          "step": 8,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry about the wrong size. I can't cancel orders myself, but I've passed your request to our support team as ticket T-0501. Order 1094 (Leather Derby, size 11, $160.00) is still processing and has not shipped, so it is still eligible for cancellation. Staff usually review tickets within 2 business days and will email you. If it's approved, the full $160.00 is refunded to your original payment method, usually within 5 to 7 business days. Please don't let the order ship before then, as once it has shipped it can no longer be cancelled.",
+            "outcome": "ticket_created",
+            "reason_code": "CANCEL_ESCALATED"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "ticket_created"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

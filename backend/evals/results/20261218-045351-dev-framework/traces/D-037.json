@@ -1,0 +1,265 @@
+{
+  "id": "D-037",
+  "customer": "grace@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "Order 1099 showed up with a cracked heel, it was like that in the box. I want my money back.",
+      "run_id": "run_7c93c63c",
+      "reply": "I'm sorry your Summit Hiker boots (order 1099) arrived with a cracked heel. I've sent a damaged-on-arrival refund request to our support team for the full price paid, $220.00. Your ticket number is T-0501.\n\nNo refund has been issued yet. The team reviews the ticket, usually within 2 business days, and emails you. If it's approved, the email includes a prepaid label to send the boots back, and the refund is paid after they receive and check the shoes.",
+      "outcome": "ticket_created",
+      "exit_reason": "completed",
+      "intent": "refund_request",
+      "standalone_query": "Order 1099 arrived with a cracked heel; it was already cracked in the box. I want my money back.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1773,
+        "act_ms": 5606,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 5,
+        "agent_llm_calls": 4,
+        "input_tokens": 22117,
+        "output_tokens": 704,
+        "cost_usd": 0.002563,
+        "latency_ms": 7379
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Order 1099 arrived with a cracked heel; it was already cracked in the box. I want my money back.",
+            "intent": "refund_request",
+            "in_scope": true,
+            "order_number": "1099",
+            "direct_reply": null,
+            "reason": "Customer reports a damaged item on order 1099 and asks for a refund, which is a store matter."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1773,
+          "input_tokens": 1465,
+          "output_tokens": 118,
+          "cost_usd": 0.000206
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1099"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 931,
+          "input_tokens": 4820,
+          "output_tokens": 50,
+          "cost_usd": 0.000507
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1099"
+          },
+          "output": {
+            "order_number": "1099",
+            "status": "delivered",
+            "placed_at": "2026-11-23T12:00:00Z",
+            "shipped_at": "2026-11-24T12:00:00Z",
+            "delivered_at": "2026-11-27T12:00:00Z",
+            "days_since_delivery": 7,
+            "total_amount": 220.0,
+            "items": [
+              {
+                "item_id": "itm_84",
+                "product": "Summit Hiker",
+                "category": "boots",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 220.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 14,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1099",
+                  "item_id": "itm_84",
+                  "condition": "damaged_on_arrival"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1149,
+          "input_tokens": 5059,
+          "output_tokens": 111,
+          "cost_usd": 0.000561
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1099",
+            "item_id": "itm_84",
+            "condition": "damaged_on_arrival"
+          },
+          "output": {
+            "route": "staff_review",
+            "rule_code": "DAMAGED_ON_ARRIVAL",
+            "days_since_delivery": 7,
+            "window_days": 7,
+            "refund_amount": 220.0
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 6,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "request_refund",
+                "input": {
+                  "order_number": "1099",
+                  "item_id": "itm_84",
+                  "condition": "damaged_on_arrival",
+                  "reason": "Summit Hiker boots (size 8) arrived with a cracked heel; customer says it was already cracked in the box. Customer requests a refund.",
+                  "amount": 220.0
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1597,
+          "input_tokens": 5237,
+          "output_tokens": 199,
+          "cost_usd": 0.000623
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "request_refund",
+          "input": {
+            "order_number": "1099",
+            "item_id": "itm_84",
+            "condition": "damaged_on_arrival",
+            "reason": "Summit Hiker boots (size 8) arrived with a cracked heel; customer says it was already cracked in the box. Customer requests a refund.",
+            "amount": 220.0
+          },
+          "output": {
+            "status": "ticket_created",
+            "ticket_number": "T-0501",
+            "ticket_status": "needs_staff",
+            "proposed_refund": 220.0,
+            "note": "No refund has been issued. Staff review the ticket, usually within 2 business days, and email the customer. Give the customer the ticket number."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 22,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 8,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry your Summit Hiker boots (order 1099) arrived with a cracked heel. I've sent a damaged-on-arrival refund request to our support team for the full price paid, $220.00. Your ticket number is T-0501.\n\nNo refund has been issued yet. The team reviews the ticket, usually within 2 business days, and emails you. If it's approved, the email includes a prepaid label to send the boots back, and the refund is paid after they receive and check the shoes.",
+                  "outcome": "ticket_created"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1718,
+          "input_tokens": 5536,
+          "output_tokens": 226,
+          "cost_usd": 0.000667
+        },
+        {
+          "step": 9,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry your Summit Hiker boots (order 1099) arrived with a cracked heel. I've sent a damaged-on-arrival refund request to our support team for the full price paid, $220.00. Your ticket number is T-0501.\n\nNo refund has been issued yet. The team reviews the ticket, usually within 2 business days, and emails you. If it's approved, the email includes a prepaid label to send the boots back, and the refund is paid after they receive and check the shoes.",
+            "outcome": "ticket_created"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "ticket_created"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}
