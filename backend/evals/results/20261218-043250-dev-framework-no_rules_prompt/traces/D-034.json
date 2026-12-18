@@ -1,0 +1,259 @@
+{
+  "id": "D-034",
+  "customer": "omar@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "I'd like to return order 1015. Never worn, still in the box.",
+      "run_id": "run_841baffc",
+      "reply": "Your order 1015 is eligible for a self-service return. Here are the details:\n\n- Item: City Slip-On, size 10\n- Refund amount: $79.00\n- Condition: unworn, in the original box\n- This is day 30 of the 30-day return window, so it is still eligible today.\n\nDo you want me to submit this return request? Please reply yes or no. Once you confirm, support staff will email you a prepaid return label. The refund is paid after we receive the shoes.",
+      "outcome": "confirmation_requested",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "I'd like to return order 1015. The shoes have never been worn and are still in the box.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 2
+      },
+      "timings": {
+        "analyze_ms": 1396,
+        "act_ms": 6028,
+        "validate_ms": 2
+      },
+      "usage": {
+        "llm_calls": 5,
+        "agent_llm_calls": 4,
+        "input_tokens": 14923,
+        "output_tokens": 597,
+        "cost_usd": 0.001791,
+        "latency_ms": 7424
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "I'd like to return order 1015. The shoes have never been worn and are still in the box.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1015",
+            "direct_reply": null,
+            "reason": "The customer asks to return order 1015, a store matter, and the new message already stands alone."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1396,
+          "input_tokens": 1455,
+          "output_tokens": 107,
+          "cost_usd": 0.000199
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1015"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1241,
+          "input_tokens": 3046,
+          "output_tokens": 50,
+          "cost_usd": 0.00033
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1015"
+          },
+          "output": {
+            "order_number": "1015",
+            "status": "delivered",
+            "placed_at": "2026-10-31T12:00:00Z",
+            "shipped_at": "2026-11-01T12:00:00Z",
+            "delivered_at": "2026-11-04T12:00:00Z",
+            "days_since_delivery": 30,
+            "total_amount": 79.0,
+            "items": [
+              {
+                "item_id": "itm_32",
+                "product": "City Slip-On",
+                "category": "casual",
+                "size": "10",
+                "quantity": 1,
+                "unit_price": 79.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 20,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1015",
+                  "item_id": "itm_32",
+                  "condition": "unworn"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1322,
+          "input_tokens": 3284,
+          "output_tokens": 105,
+          "cost_usd": 0.000381
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1015",
+            "item_id": "itm_32",
+            "condition": "unworn"
+          },
+          "output": {
+            "route": "self_service_return",
+            "rule_code": "WITHIN_WINDOW",
+            "days_since_delivery": 30,
+            "window_days": 30,
+            "refund_amount": 79.0
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "start_return",
+                "input": {
+                  "order_number": "1015",
+                  "item_id": "itm_32",
+                  "reason": "Unworn, still in box; customer wants to return"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1358,
+          "input_tokens": 3451,
+          "output_tokens": 112,
+          "cost_usd": 0.000401
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "start_return",
+          "input": {
+            "order_number": "1015",
+            "item_id": "itm_32",
+            "reason": "Unworn, still in box; customer wants to return"
+          },
+          "output": {
+            "status": "awaiting_customer_confirmation",
+            "summary": "Start a return for City Slip-On (size 10), order 1015",
+            "note": "Nothing has been sent yet. Ask the customer to confirm with yes or no. On yes, the request goes to support staff, who email a prepaid label; the refund is paid after the shoes are received. Do not say the return has started."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 15,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 8,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Your order 1015 is eligible for a self-service return. Here are the details:\n\n- Item: City Slip-On, size 10\n- Refund amount: $79.00\n- Condition: unworn, in the original box\n- This is day 30 of the 30-day return window, so it is still eligible today.\n\nDo you want me to submit this return request? Please reply yes or no. Once you confirm, support staff will email you a prepaid return label. The refund is paid after we receive the shoes.",
+                  "outcome": "confirmation_requested"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1914,
+          "input_tokens": 3687,
+          "output_tokens": 223,
+          "cost_usd": 0.00048
+        },
+        {
+          "step": 9,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Your order 1015 is eligible for a self-service return. Here are the details:\n\n- Item: City Slip-On, size 10\n- Refund amount: $79.00\n- Condition: unworn, in the original box\n- This is day 30 of the 30-day return window, so it is still eligible today.\n\nDo you want me to submit this return request? Please reply yes or no. Once you confirm, support staff will email you a prepaid return label. The refund is paid after we receive the shoes.",
+            "outcome": "confirmation_requested"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "confirmation_requested"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

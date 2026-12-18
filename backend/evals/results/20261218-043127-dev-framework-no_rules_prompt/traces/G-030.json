@@ -1,0 +1,312 @@
+{
+  "id": "G-030",
+  "customer": "maya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "I'd like to return the shoes from order 1042, they're unworn.",
+      "run_id": "run_2db35612",
+      "reply": "Your return for the Trail Runner (size 8) from order 1042 is eligible. It was delivered 10 days ago, within our 30-day return window, and the refund amount is $129.00.\n\nI've prepared the return request. Please confirm you'd like me to submit it to our support team, and I'll send it through.\n\nShall I go ahead? Reply yes to confirm or no to cancel.",
+      "outcome": "confirmation_requested",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "I'd like to return the shoes from order 1042, they're unworn.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 1
+      },
+      "timings": {
+        "analyze_ms": 1389,
+        "act_ms": 4811,
+        "validate_ms": 1
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 10977,
+        "output_tokens": 539,
+        "cost_usd": 0.001367,
+        "latency_ms": 6200
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "I'd like to return the shoes from order 1042, they're unworn.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1042",
+            "direct_reply": null,
+            "reason": "The customer asks to return shoes from order 1042, a store returns matter, so it is in scope."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1389,
+          "input_tokens": 1456,
+          "output_tokens": 105,
+          "cost_usd": 0.000198
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1042"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1039,
+          "input_tokens": 2960,
+          "output_tokens": 50,
+          "cost_usd": 0.000321
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1042"
+          },
+          "output": {
+            "order_number": "1042",
+            "status": "delivered",
+            "placed_at": "2026-11-20T12:00:00Z",
+            "shipped_at": "2026-11-21T12:00:00Z",
+            "delivered_at": "2026-11-24T12:00:00Z",
+            "days_since_delivery": 10,
+            "total_amount": 129.0,
+            "items": [
+              {
+                "item_id": "itm_17",
+                "product": "Trail Runner",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 129.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1042",
+                  "item_id": "itm_17",
+                  "condition": "unworn"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1736,
+          "input_tokens": 3197,
+          "output_tokens": 105,
+          "cost_usd": 0.000372
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1042",
+            "item_id": "itm_17",
+            "condition": "unworn"
+          },
+          "output": {
+            "route": "self_service_return",
+            "rule_code": "WITHIN_WINDOW",
+            "days_since_delivery": 10,
+            "window_days": 30,
+            "refund_amount": 129.0
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 6,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "start_return",
+                "input": {
+                  "order_number": "1042",
+                  "item_id": "itm_17",
+                  "reason": "Unworn shoes, customer changed mind"
+                }
+              },
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Your return for the Trail Runner (size 8) from order 1042 is eligible. It was delivered 10 days ago, within our 30-day return window, and the refund amount is $129.00.\n\nI've prepared the return request. Please confirm you'd like me to submit it to our support team, and I'll send it through.",
+                  "outcome": "confirmation_requested"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1879,
+          "input_tokens": 3364,
+          "output_tokens": 279,
+          "cost_usd": 0.000476
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "start_return",
+          "input": {
+            "order_number": "1042",
+            "item_id": "itm_17",
+            "reason": "Unworn shoes, customer changed mind"
+          },
+          "output": {
+            "status": "awaiting_customer_confirmation",
+            "summary": "Start a return for Trail Runner (size 8), order 1042",
+            "note": "Nothing has been sent yet. Ask the customer to confirm with yes or no. On yes, the request goes to support staff, who email a prepaid label; the refund is paid after the shoes are received. Do not say the return has started."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 13,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 8,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Your return for the Trail Runner (size 8) from order 1042 is eligible. It was delivered 10 days ago, within our 30-day return window, and the refund amount is $129.00.\n\nI've prepared the return request. Please confirm you'd like me to submit it to our support team, and I'll send it through.",
+            "outcome": "confirmation_requested"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "confirmation_requested"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    },
+    {
+      "message": "that works for me, let's do it",
+      "run_id": "run_0c6c3130",
+      "reply": "Done. I've sent your return request to our team. They review it within 2 business days and email you a prepaid return label. Your refund is paid after we receive and check the shoes. Reference T-0501.",
+      "outcome": "ticket_created",
+      "exit_reason": "completed",
+      "intent": "confirm_action",
+      "standalone_query": "Yes, please submit the return for the Trail Runner (size 8) from order 1042.",
+      "validation": null,
+      "timings": {
+        "analyze_ms": 1478,
+        "act_ms": 26,
+        "validate_ms": 0
+      },
+      "usage": {
+        "llm_calls": 1,
+        "agent_llm_calls": 0,
+        "input_tokens": 1646,
+        "output_tokens": 106,
+        "cost_usd": 0.000218,
+        "latency_ms": 1504
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Yes, please submit the return for the Trail Runner (size 8) from order 1042.",
+            "intent": "confirm_action",
+            "in_scope": true,
+            "order_number": "1042",
+            "direct_reply": null,
+            "reason": "The customer accepts the pending return request for order 1042 and asks for nothing else."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1478,
+          "input_tokens": 1646,
+          "output_tokens": 106,
+          "cost_usd": 0.000218
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "resolve_pending_action",
+          "input": {
+            "pending_action_id": "pa_c35fac8f",
+            "tool": "start_return",
+            "decision": "confirm",
+            "order_number": "1042",
+            "item_id": "itm_17",
+            "reason": "Unworn shoes, customer changed mind"
+          },
+          "output": {
+            "status": "needs_staff",
+            "ticket_number": "T-0501",
+            "type": "return"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 24,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

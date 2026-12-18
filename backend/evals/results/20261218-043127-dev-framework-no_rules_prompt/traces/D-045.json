@@ -1,0 +1,151 @@
+{
+  "id": "D-045",
+  "customer": "priya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "Is my order 1110 arriving today?",
+      "run_id": "run_a26349f3",
+      "reply": "Good news, Priya! Order 1110 is out for delivery with SwiftShip (tracking number SS-771110) and is estimated to arrive today, 4 December 2026.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "order_status",
+      "standalone_query": "Is my order 1110 arriving today?",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 0
+      },
+      "timings": {
+        "analyze_ms": 1334,
+        "act_ms": 2141,
+        "validate_ms": 0
+      },
+      "usage": {
+        "llm_calls": 3,
+        "agent_llm_calls": 2,
+        "input_tokens": 7515,
+        "output_tokens": 271,
+        "cost_usd": 0.000887,
+        "latency_ms": 3475
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Is my order 1110 arriving today?",
+            "intent": "order_status",
+            "in_scope": true,
+            "order_number": "1110",
+            "direct_reply": null,
+            "reason": "The customer asks about the delivery date of order 1110, which is a store order status question."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1334,
+          "input_tokens": 1447,
+          "output_tokens": 91,
+          "cost_usd": 0.00019
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_shipment_status",
+                "input": {
+                  "order_number": "1110"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 903,
+          "input_tokens": 2951,
+          "output_tokens": 54,
+          "cost_usd": 0.000322
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_shipment_status",
+          "input": {
+            "order_number": "1110"
+          },
+          "output": {
+            "order_number": "1110",
+            "order_status": "shipped",
+            "carrier": "SwiftShip",
+            "tracking_number": "SS-771110",
+            "shipment_status": "out_for_delivery",
+            "estimated_delivery": "2026-12-04",
+            "delivered_at": null,
+            "last_update_at": "2026-12-04T12:00:00Z"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 13,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Good news, Priya! Order 1110 is out for delivery with SwiftShip (tracking number SS-771110) and is estimated to arrive today, 4 December 2026.",
+                  "outcome": "answered"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1113,
+          "input_tokens": 3117,
+          "output_tokens": 126,
+          "cost_usd": 0.000375
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Good news, Priya! Order 1110 is out for delivery with SwiftShip (tracking number SS-771110) and is estimated to arrive today, 4 December 2026.",
+            "outcome": "answered"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

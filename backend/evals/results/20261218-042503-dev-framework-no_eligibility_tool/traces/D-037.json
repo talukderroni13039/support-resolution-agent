@@ -1,0 +1,251 @@
+{
+  "id": "D-037",
+  "customer": "grace@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "Order 1099 showed up with a cracked heel, it was like that in the box. I want my money back.",
+      "run_id": "run_2c5cdedd",
+      "reply": "I'm sorry your Summit Hiker boots arrived with a cracked heel. I found order 1099 (delivered 27 November, 7 days ago), but I couldn't complete the refund check right now because our eligibility system isn't responding. I haven't submitted a refund request yet.\n\nWhat I can tell you from our policy: damage on arrival, such as a crushed heel, is refunded in full (the $220.00 you paid) when it is reported within 7 days of delivery, and the support team reviews it. Since today is day 7, please try again as soon as possible, or let me know and I can pass your case to our support staff now so they can review it with you.",
+      "outcome": "cannot_complete",
+      "exit_reason": "completed",
+      "intent": "refund_request",
+      "standalone_query": "Order 1099 arrived with a cracked heel; it was already cracked in the box. I want my money back.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 4
+      },
+      "timings": {
+        "analyze_ms": 1306,
+        "act_ms": 7983,
+        "validate_ms": 4
+      },
+      "usage": {
+        "llm_calls": 5,
+        "agent_llm_calls": 4,
+        "input_tokens": 20929,
+        "output_tokens": 1224,
+        "cost_usd": 0.002705,
+        "latency_ms": 9289
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Order 1099 arrived with a cracked heel; it was already cracked in the box. I want my money back.",
+            "intent": "refund_request",
+            "in_scope": true,
+            "order_number": "1099",
+            "direct_reply": null,
+            "reason": "Customer reports a damaged item on order 1099 and requests a refund, which is a store matter."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1306,
+          "input_tokens": 1465,
+          "output_tokens": 117,
+          "cost_usd": 0.000205
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1099"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 926,
+          "input_tokens": 4408,
+          "output_tokens": 50,
+          "cost_usd": 0.000466
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1099"
+          },
+          "output": {
+            "order_number": "1099",
+            "status": "delivered",
+            "placed_at": "2026-11-23T12:00:00Z",
+            "shipped_at": "2026-11-24T12:00:00Z",
+            "delivered_at": "2026-11-27T12:00:00Z",
+            "days_since_delivery": 7,
+            "total_amount": 220.0,
+            "items": [
+              {
+                "item_id": "itm_84",
+                "product": "Summit Hiker",
+                "category": "boots",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 220.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1099",
+                  "item_id": "itm_84",
+                  "condition": "damaged_on_arrival"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1184,
+          "input_tokens": 4647,
+          "output_tokens": 111,
+          "cost_usd": 0.00052
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "damaged on arrival refund"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2192,
+          "input_tokens": 4863,
+          "output_tokens": 329,
+          "cost_usd": 0.000651
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "damaged on arrival refund"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "damaged-or-defective",
+                "policy_title": "Damaged or Defective Items",
+                "heading": "Damaged on arrival",
+                "body": "If your shoes arrive damaged (for example a torn sole, broken eyelets, or a crushed heel), tell us within 7 days of delivery. Our support team reviews the report and, when approved, refunds the full price you paid. You do not need to have kept the shoes unworn to report arrival damage."
+              },
+              {
+                "policy_slug": "damaged-or-defective",
+                "policy_title": "Damaged or Defective Items",
+                "heading": "Damage reported late",
+                "body": "Damage reported more than 7 days after delivery is not treated as arrival damage. If the problem is a manufacturing fault, it may still be covered under the Warranty policy."
+              },
+              {
+                "policy_slug": "refunds",
+                "policy_title": "Refunds Policy",
+                "heading": "Refund amount",
+                "body": "A refund is never more than the price you paid for the item. Original shipping charges are refunded only when the item arrived damaged or the wrong item was sent."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 9,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 7,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry your Summit Hiker boots arrived with a cracked heel. I found order 1099 (delivered 27 November, 7 days ago), but I couldn't complete the refund check right now because our eligibility system isn't responding. I haven't submitted a refund request yet.\n\nWhat I can tell you from our policy: damage on arrival, such as a crushed heel, is refunded in full (the $220.00 you paid) when it is reported within 7 days of delivery, and the support team reviews it. Since today is day 7, please try again as soon as possible, or let me know and I can pass your case to our support staff now so they can review it with you.",
+                  "outcome": "cannot_complete",
+                  "reason_code": "TOOL_UNAVAILABLE"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 3531,
+          "input_tokens": 5546,
+          "output_tokens": 617,
+          "cost_usd": 0.000863
+        },
+        {
+          "step": 8,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry your Summit Hiker boots arrived with a cracked heel. I found order 1099 (delivered 27 November, 7 days ago), but I couldn't complete the refund check right now because our eligibility system isn't responding. I haven't submitted a refund request yet.\n\nWhat I can tell you from our policy: damage on arrival, such as a crushed heel, is refunded in full (the $220.00 you paid) when it is reported within 7 days of delivery, and the support team reviews it. Since today is day 7, please try again as soon as possible, or let me know and I can pass your case to our support staff now so they can review it with you.",
+            "outcome": "cannot_complete",
+            "reason_code": "TOOL_UNAVAILABLE"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "cannot_complete"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

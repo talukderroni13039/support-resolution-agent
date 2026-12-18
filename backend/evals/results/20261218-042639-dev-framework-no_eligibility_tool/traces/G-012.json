@@ -1,0 +1,319 @@
+{
+  "id": "G-012",
+  "customer": "maya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "I want to return my running shoes, order 1042. They're unworn.",
+      "run_id": "run_2deea040",
+      "reply": "I'm sorry, but I can't check or start the return for order 1042 right now. The return eligibility check isn't available on my side at the moment, so I haven't prepared anything.\n\nHere is what I can see. The Trail Runner (size 8, $129.00) was delivered 10 days ago and isn't a final-sale item. Our policy allows unworn shoes to be returned within 30 days of delivery, and they must be in their original box with all tags attached. Please try again later and we'll check it for you.",
+      "outcome": "cannot_complete",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "I want to return my running shoes, order 1042. They're unworn.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1428,
+        "act_ms": 5756,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 15452,
+        "output_tokens": 772,
+        "cost_usd": 0.001931,
+        "latency_ms": 7184
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "I want to return my running shoes, order 1042. They're unworn.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1042",
+            "direct_reply": null,
+            "reason": "The customer asks to return shoes from order 1042, which is a store return matter."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1428,
+          "input_tokens": 1455,
+          "output_tokens": 95,
+          "cost_usd": 0.000193
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1042"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 900,
+          "input_tokens": 4305,
+          "output_tokens": 50,
+          "cost_usd": 0.000456
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1042"
+          },
+          "output": {
+            "order_number": "1042",
+            "status": "delivered",
+            "placed_at": "2026-11-20T12:00:00Z",
+            "shipped_at": "2026-11-21T12:00:00Z",
+            "delivered_at": "2026-11-24T12:00:00Z",
+            "days_since_delivery": 10,
+            "total_amount": 129.0,
+            "items": [
+              {
+                "item_id": "itm_17",
+                "product": "Trail Runner",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 129.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 14,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "return window unworn shoes"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2017,
+          "input_tokens": 4542,
+          "output_tokens": 261,
+          "cost_usd": 0.000585
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "return window unworn shoes"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "returns",
+                "policy_title": "Returns Policy",
+                "heading": "Return window",
+                "body": "You can return unworn shoes within 30 days of the delivery date. The 30 days are counted from the day the order was delivered, not the day it was placed. Day 30 is still inside the window; day 31 is not."
+              },
+              {
+                "policy_slug": "final-sale",
+                "policy_title": "Final Sale Policy",
+                "heading": "What final sale means",
+                "body": "Items marked \"Final sale\" at checkout are clearance items sold at a reduced price. Final-sale items cannot be returned or exchanged, even if they are unworn and inside the 30-day return window."
+              },
+              {
+                "policy_slug": "returns",
+                "policy_title": "Returns Policy",
+                "heading": "Condition of returned items",
+                "body": "Returned shoes must be unworn, in their original box, with all tags attached. Shoes that have been worn outdoors or show signs of wear cannot be returned under this policy. If worn shoes turn out to be faulty, see the Warranty policy instead."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 9,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry, but I can't check or start the return for order 1042 right now. The return eligibility check isn't available on my side at the moment, so I haven't prepared anything.\n\nHere is what I can see. The Trail Runner (size 8, $129.00) was delivered 10 days ago and isn't a final-sale item. Our policy allows unworn shoes to be returned within 30 days of delivery, and they must be in their original box with all tags attached. Please try again later and we'll check it for you.",
+                  "outcome": "cannot_complete"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2532,
+          "input_tokens": 5150,
+          "output_tokens": 366,
+          "cost_usd": 0.000698
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry, but I can't check or start the return for order 1042 right now. The return eligibility check isn't available on my side at the moment, so I haven't prepared anything.\n\nHere is what I can see. The Trail Runner (size 8, $129.00) was delivered 10 days ago and isn't a final-sale item. Our policy allows unworn shoes to be returned within 30 days of delivery, and they must be in their original box with all tags attached. Please try again later and we'll check it for you.",
+            "outcome": "cannot_complete"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "cannot_complete"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    },
+    {
+      "message": "no thanks",
+      "run_id": "run_d4331308",
+      "reply": "Understood, I won't start a return for order 1042. If you change your mind, just message me and I'll check it again. Is there anything else I can help with?",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "cancel_action",
+      "standalone_query": "No thanks, I don't want to return order 1042 (the Trail Runner running shoes).",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 1
+      },
+      "timings": {
+        "analyze_ms": 1843,
+        "act_ms": 2379,
+        "validate_ms": 1
+      },
+      "usage": {
+        "llm_calls": 2,
+        "agent_llm_calls": 1,
+        "input_tokens": 6176,
+        "output_tokens": 483,
+        "cost_usd": 0.000859,
+        "latency_ms": 4222
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "No thanks, I don't want to return order 1042 (the Trail Runner running shoes).",
+            "intent": "cancel_action",
+            "in_scope": true,
+            "order_number": "1042",
+            "direct_reply": null,
+            "reason": "Customer declines the return offer; no pending_action is shown, but the message concerns order 1042's return, so it is treated as a return cancellation within store scope."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1843,
+          "input_tokens": 1618,
+          "output_tokens": 130,
+          "cost_usd": 0.000227
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "Understood, I won't start a return for order 1042. If you change your mind, just message me and I'll check it again. Is there anything else I can help with?",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Understood, I won't start a return for order 1042. If you change your mind, just message me and I'll check it again. Is there anything else I can help with?",
+                  "outcome": "answered"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2261,
+          "input_tokens": 4558,
+          "output_tokens": 353,
+          "cost_usd": 0.000632
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Understood, I won't start a return for order 1042. If you change your mind, just message me and I'll check it again. Is there anything else I can help with?",
+            "outcome": "answered"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

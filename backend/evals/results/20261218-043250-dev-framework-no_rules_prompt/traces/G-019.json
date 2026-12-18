@@ -1,0 +1,243 @@
+{
+  "id": "G-019",
+  "customer": "sofia@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "My order 1097 never arrived and tracking says it is lost. Can someone look into it?",
+      "run_id": "run_84c63532",
+      "reply": "I'm sorry order 1097 didn't arrive. Tracking confirms the carrier (ParcelPro, tracking PP-441097) has marked the package as lost. The order contains one Trek Sandal, size 9, for $85.00.\n\nI've opened ticket T-0501 with our support team to investigate the lost package. Staff usually respond within 2 business days by email, and they'll go over your options for a replacement or refund.",
+      "outcome": "ticket_created",
+      "exit_reason": "completed",
+      "intent": "order_status",
+      "standalone_query": "My order 1097 never arrived and tracking says it is lost. Can someone look into it?",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 2
+      },
+      "timings": {
+        "analyze_ms": 1599,
+        "act_ms": 4943,
+        "validate_ms": 2
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 11625,
+        "output_tokens": 729,
+        "cost_usd": 0.001527,
+        "latency_ms": 6542
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "My order 1097 never arrived and tracking says it is lost. Can someone look into it?",
+            "intent": "order_status",
+            "in_scope": true,
+            "order_number": "1097",
+            "direct_reply": null,
+            "reason": "Customer asks about a StepUp Shoes order that never arrived, which is an order status matter, and asks for someone to look into it."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1599,
+          "input_tokens": 1462,
+          "output_tokens": 122,
+          "cost_usd": 0.000207
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_shipment_status",
+                "input": {
+                  "order_number": "1097"
+                }
+              },
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1097"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1300,
+          "input_tokens": 2968,
+          "output_tokens": 146,
+          "cost_usd": 0.00037
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_shipment_status",
+          "input": {
+            "order_number": "1097"
+          },
+          "output": {
+            "order_number": "1097",
+            "order_status": "shipped",
+            "carrier": "ParcelPro",
+            "tracking_number": "PP-441097",
+            "shipment_status": "lost",
+            "estimated_delivery": "2026-11-24",
+            "delivered_at": null,
+            "last_update_at": "2026-11-25T12:00:00Z"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 12,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1097"
+          },
+          "output": {
+            "order_number": "1097",
+            "status": "shipped",
+            "placed_at": "2026-11-18T12:00:00Z",
+            "shipped_at": "2026-11-19T12:00:00Z",
+            "delivered_at": null,
+            "days_since_delivery": null,
+            "total_amount": 85.0,
+            "items": [
+              {
+                "item_id": "itm_62",
+                "product": "Trek Sandal",
+                "category": "sandals",
+                "size": "9",
+                "quantity": 1,
+                "unit_price": 85.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 6,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "escalate_to_staff",
+                "input": {
+                  "category": "other",
+                  "order_number": "1097",
+                  "summary": "Customer Sofia Rossi reports order 1097 (item itm_62, Trek Sandal size 9, $85.00) never arrived. ParcelPro tracking PP-441097 shows shipment status lost; estimated delivery was 2026-11-24, last update 2026-11-25. Order not delivered. Please investigate the lost package and advise on replacement or refund."
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1647,
+          "input_tokens": 3448,
+          "output_tokens": 219,
+          "cost_usd": 0.000454
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "escalate_to_staff",
+          "input": {
+            "category": "other",
+            "order_number": "1097",
+            "summary": "Customer Sofia Rossi reports order 1097 (item itm_62, Trek Sandal size 9, $85.00) never arrived. ParcelPro tracking PP-441097 shows shipment status lost; estimated delivery was 2026-11-24, last update 2026-11-25. Order not delivered. Please investigate the lost package and advise on replacement or refund."
+          },
+          "output": {
+            "status": "ticket_created",
+            "ticket_number": "T-0501",
+            "ticket_status": "needs_staff",
+            "note": "Staff review the ticket, usually within 2 business days, and email the customer. Give the customer the ticket number."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 14,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 7,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry order 1097 didn't arrive. Tracking confirms the carrier (ParcelPro, tracking PP-441097) has marked the package as lost. The order contains one Trek Sandal, size 9, for $85.00.\n\nI've opened ticket T-0501 with our support team to investigate the lost package. Staff usually respond within 2 business days by email, and they'll go over your options for a replacement or refund.",
+                  "outcome": "ticket_created",
+                  "reason_code": "LOST_PACKAGE"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1736,
+          "input_tokens": 3747,
+          "output_tokens": 242,
+          "cost_usd": 0.000496
+        },
+        {
+          "step": 8,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry order 1097 didn't arrive. Tracking confirms the carrier (ParcelPro, tracking PP-441097) has marked the package as lost. The order contains one Trek Sandal, size 9, for $85.00.\n\nI've opened ticket T-0501 with our support team to investigate the lost package. Staff usually respond within 2 business days by email, and they'll go over your options for a replacement or refund.",
+            "outcome": "ticket_created",
+            "reason_code": "LOST_PACKAGE"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "ticket_created"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

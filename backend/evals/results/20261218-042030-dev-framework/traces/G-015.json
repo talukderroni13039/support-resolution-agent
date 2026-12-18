@@ -1,0 +1,215 @@
+{
+  "id": "G-015",
+  "customer": "daniel@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "I want to return order 1094.",
+      "run_id": "run_a8cc7031",
+      "reply": "I found order 1094 for a Leather Derby (size 11, $160.00). The order is still processing: it has not shipped, and no delivery is recorded, so I can't start a return for it right now.\n\nIf you want to stop the order before it ships, I can pass that request to our support team. Would you like me to do that?",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "I want to return order 1094.",
+      "validation": {
+        "passed": true,
+        "repaired": true,
+        "issues": [],
+        "latency_ms": 4
+      },
+      "timings": {
+        "analyze_ms": 1380,
+        "act_ms": 5638,
+        "validate_ms": 4
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 16371,
+        "output_tokens": 883,
+        "cost_usd": 0.002078,
+        "latency_ms": 7018
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "I want to return order 1094.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1094",
+            "direct_reply": null,
+            "reason": "The customer asks to return a specific StepUp Shoes order, which is a store return matter."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1380,
+          "input_tokens": 1443,
+          "output_tokens": 90,
+          "cost_usd": 0.000189
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1094"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1197,
+          "input_tokens": 4647,
+          "output_tokens": 50,
+          "cost_usd": 0.00049
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1094"
+          },
+          "output": {
+            "order_number": "1094",
+            "status": "processing",
+            "placed_at": "2026-12-03T12:00:00Z",
+            "shipped_at": null,
+            "delivered_at": null,
+            "days_since_delivery": null,
+            "total_amount": 160.0,
+            "items": [
+              {
+                "item_id": "itm_43",
+                "product": "Leather Derby",
+                "category": "casual",
+                "size": "11",
+                "quantity": 1,
+                "unit_price": 160.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 13,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "I found order 1094 for a Leather Derby (size 11, $160.00). It is still processing and has not shipped or been delivered yet, so it can't be returned at this stage. Returns can only be started for items that have been delivered.\n\nIf you want to stop the order before it ships, I can pass that request to our support team. Would you like me to do that?",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I found order 1094 for a Leather Derby (size 11, $160.00). It is still processing and has not shipped or been delivered yet, so it can't be returned at this stage. Returns can only be started for items that have been delivered.\n\nIf you want to stop the order before it ships, I can pass that request to our support team. Would you like me to do that?",
+                  "outcome": "answered",
+                  "reason_code": "NOT_DELIVERED"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2582,
+          "input_tokens": 4858,
+          "output_tokens": 466,
+          "cost_usd": 0.000719
+        },
+        {
+          "step": 5,
+          "type": "guard",
+          "name": "output_validation",
+          "input": null,
+          "output": {
+            "passed": false,
+            "repaired": false,
+            "issues": [
+              {
+                "check": "fact_grounding",
+                "detail": "The reply says an order was delivered, but no tool result shows a delivery.",
+                "action": "repair"
+              }
+            ],
+            "latency_ms": 2
+          },
+          "status": "error",
+          "error": "VALIDATION_FAILED",
+          "latency_ms": 2,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I found order 1094 for a Leather Derby (size 11, $160.00). The order is still processing: it has not shipped, and no delivery is recorded, so I can't start a return for it right now.\n\nIf you want to stop the order before it ships, I can pass that request to our support team. Would you like me to do that?",
+                  "outcome": "answered",
+                  "reason_code": "NOT_DELIVERED"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1731,
+          "input_tokens": 5423,
+          "output_tokens": 277,
+          "cost_usd": 0.000681
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I found order 1094 for a Leather Derby (size 11, $160.00). The order is still processing: it has not shipped, and no delivery is recorded, so I can't start a return for it right now.\n\nIf you want to stop the order before it ships, I can pass that request to our support team. Would you like me to do that?",
+            "outcome": "answered",
+            "reason_code": "NOT_DELIVERED"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "id": "G-007",
+  "customer": "daniel@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "Can I return the sandals from order 1055? I haven't worn them.",
+      "run_id": "run_f90d2ef8",
+      "reply": "I'm sorry, but the Cork Comfort sandals from order 1055 can't be returned. They were bought as a clearance item marked final sale, and final-sale items can't be returned or exchanged, even when they're unworn and inside the 30-day return window. They were delivered 5 days ago.\n\nThe exception is if the sandals arrive damaged or develop a manufacturing defect. Damage should be reported within 7 days of delivery, and a defect within the 180-day warranty. If either applies, tell me what you've noticed and I can open a review for you.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "Can I return the sandals from order 1055? I haven't worn them.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1433,
+        "act_ms": 4918,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 15379,
+        "output_tokens": 584,
+        "cost_usd": 0.00183,
+        "latency_ms": 6351
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Can I return the sandals from order 1055? I haven't worn them.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1055",
+            "direct_reply": null,
+            "reason": "The customer asks about returning sandals from order 1055, which is a store return matter."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1433,
+          "input_tokens": 1456,
+          "output_tokens": 100,
+          "cost_usd": 0.000196
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1055"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1251,
+          "input_tokens": 4307,
+          "output_tokens": 50,
+          "cost_usd": 0.000456
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1055"
+          },
+          "output": {
+            "order_number": "1055",
+            "status": "delivered",
+            "placed_at": "2026-11-25T12:00:00Z",
+            "shipped_at": "2026-11-26T12:00:00Z",
+            "delivered_at": "2026-11-29T12:00:00Z",
+            "days_since_delivery": 5,
+            "total_amount": 49.0,
+            "items": [
+              {
+                "item_id": "itm_42",
+                "product": "Cork Comfort",
+                "category": "sandals",
+                "size": "11",
+                "quantity": 1,
+                "unit_price": 49.0,
+                "is_final_sale": true,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": "Clearance item, sold as final sale."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 13,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "final sale items returns"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1589,
+          "input_tokens": 4560,
+          "output_tokens": 158,
+          "cost_usd": 0.000535
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "final sale items returns"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "final-sale",
+                "policy_title": "Final Sale Policy",
+                "heading": "What final sale means",
+                "body": "Items marked \"Final sale\" at checkout are clearance items sold at a reduced price. Final-sale items cannot be returned or exchanged, even if they are unworn and inside the 30-day return window."
+              },
+              {
+                "policy_slug": "final-sale",
+                "policy_title": "Final Sale Policy",
+                "heading": "Exceptions",
+                "body": "A final-sale item that arrives damaged, or that develops a manufacturing defect, is still covered. Report damage within 7 days of delivery, or a defect within the 180-day warranty, and our team will review it."
+              },
+              {
+                "policy_slug": "returns",
+                "policy_title": "Returns Policy",
+                "heading": "Items that cannot be returned",
+                "body": "Final-sale items, gift cards, and items already returned or refunded cannot be returned. Orders that have not been delivered yet cannot be returned; an order that is still processing can be cancelled instead."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 8,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry, but the Cork Comfort sandals from order 1055 can't be returned. They were bought as a clearance item marked final sale, and final-sale items can't be returned or exchanged, even when they're unworn and inside the 30-day return window. They were delivered 5 days ago.\n\nThe exception is if the sandals arrive damaged or develop a manufacturing defect. Damage should be reported within 7 days of delivery, and a defect within the 180-day warranty. If either applies, tell me what you've noticed and I can open a review for you.",
+                  "outcome": "answered",
+                  "reason_code": "FINAL_SALE"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1938,
+          "input_tokens": 5056,
+          "output_tokens": 276,
+          "cost_usd": 0.000644
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry, but the Cork Comfort sandals from order 1055 can't be returned. They were bought as a clearance item marked final sale, and final-sale items can't be returned or exchanged, even when they're unworn and inside the 30-day return window. They were delivered 5 days ago.\n\nThe exception is if the sandals arrive damaged or develop a manufacturing defect. Damage should be reported within 7 days of delivery, and a defect within the 180-day warranty. If either applies, tell me what you've noticed and I can open a review for you.",
+            "outcome": "answered",
+            "reason_code": "FINAL_SALE"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

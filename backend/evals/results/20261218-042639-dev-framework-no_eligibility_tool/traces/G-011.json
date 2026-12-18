@@ -1,0 +1,381 @@
+{
+  "id": "G-011",
+  "customer": "maya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "I'd like to return the shoes from order 1042.",
+      "run_id": "run_15a94f90",
+      "reply": "I found order 1042: one Trail Runner, size 8, $129.00, delivered 24 November (10 days ago). It is not a final-sale item, so it falls within our 30-day return window (day 30 is the last day).\n\nReturns must meet these conditions: the shoes are unworn, in their original box, and have all tags attached. Can you confirm the shoes are in that condition? If they are, I can start the return request for you. If they have been worn outdoors or are damaged or faulty, let me know, as that is handled differently.",
+      "outcome": "needs_clarification",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "I'd like to return the shoes from order 1042.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1607,
+        "act_ms": 5460,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 15471,
+        "output_tokens": 750,
+        "cost_usd": 0.001922,
+        "latency_ms": 7067
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "I'd like to return the shoes from order 1042.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1042",
+            "direct_reply": null,
+            "reason": "The customer asks to start a return for order 1042, which is a store matter with the order number stated."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1607,
+          "input_tokens": 1450,
+          "output_tokens": 94,
+          "cost_usd": 0.000192
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1042"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 988,
+          "input_tokens": 4300,
+          "output_tokens": 50,
+          "cost_usd": 0.000455
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1042"
+          },
+          "output": {
+            "order_number": "1042",
+            "status": "delivered",
+            "placed_at": "2026-11-20T12:00:00Z",
+            "shipped_at": "2026-11-21T12:00:00Z",
+            "delivered_at": "2026-11-24T12:00:00Z",
+            "days_since_delivery": 10,
+            "total_amount": 129.0,
+            "items": [
+              {
+                "item_id": "itm_17",
+                "product": "Trail Runner",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 129.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 14,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "return window unworn original condition"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1918,
+          "input_tokens": 4537,
+          "output_tokens": 300,
+          "cost_usd": 0.000604
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "return window unworn original condition"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "returns",
+                "policy_title": "Returns Policy",
+                "heading": "Condition of returned items",
+                "body": "Returned shoes must be unworn, in their original box, with all tags attached. Shoes that have been worn outdoors or show signs of wear cannot be returned under this policy. If worn shoes turn out to be faulty, see the Warranty policy instead."
+              },
+              {
+                "policy_slug": "returns",
+                "policy_title": "Returns Policy",
+                "heading": "Return window",
+                "body": "You can return unworn shoes within 30 days of the delivery date. The 30 days are counted from the day the order was delivered, not the day it was placed. Day 30 is still inside the window; day 31 is not."
+              },
+              {
+                "policy_slug": "final-sale",
+                "policy_title": "Final Sale Policy",
+                "heading": "What final sale means",
+                "body": "Items marked \"Final sale\" at checkout are clearance items sold at a reduced price. Final-sale items cannot be returned or exchanged, even if they are unworn and inside the 30-day return window."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 9,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I found order 1042: one Trail Runner, size 8, $129.00, delivered 24 November (10 days ago). It is not a final-sale item, so it falls within our 30-day return window (day 30 is the last day).\n\nReturns must meet these conditions: the shoes are unworn, in their original box, and have all tags attached. Can you confirm the shoes are in that condition? If they are, I can start the return request for you. If they have been worn outdoors or are damaged or faulty, let me know, as that is handled differently.",
+                  "outcome": "needs_clarification"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2199,
+          "input_tokens": 5184,
+          "output_tokens": 306,
+          "cost_usd": 0.000671
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I found order 1042: one Trail Runner, size 8, $129.00, delivered 24 November (10 days ago). It is not a final-sale item, so it falls within our 30-day return window (day 30 is the last day).\n\nReturns must meet these conditions: the shoes are unworn, in their original box, and have all tags attached. Can you confirm the shoes are in that condition? If they are, I can start the return request for you. If they have been worn outdoors or are damaged or faulty, let me know, as that is handled differently.",
+            "outcome": "needs_clarification"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "needs_clarification"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    },
+    {
+      "message": "They're unworn.",
+      "run_id": "run_ea56f974",
+      "reply": "Thanks for confirming the shoes are unworn. I checked order 1042: the Trail Runner (size 8, $129.00) was delivered on 24 November, 10 days ago, and it is not a final-sale item.\n\nI'm sorry, but I can't start the return request right now because my return eligibility check isn't available in this chat, so I can't confirm the return and I haven't sent anything. Please try again later, or contact StepUp Shoes support directly and quote order 1042. Please keep the shoes unworn, in their original box, with all tags attached.",
+      "outcome": "cannot_complete",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "The Trail Runner shoes from order 1042 are unworn. Please start the return request.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1449,
+        "act_ms": 5380,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 3,
+        "agent_llm_calls": 2,
+        "input_tokens": 11276,
+        "output_tokens": 935,
+        "cost_usd": 0.001595,
+        "latency_ms": 6829
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "The Trail Runner shoes from order 1042 are unworn. Please start the return request.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1042",
+            "direct_reply": null,
+            "reason": "Customer confirms the shoes from order 1042 are unworn, continuing the return request."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1449,
+          "input_tokens": 1623,
+          "output_tokens": 109,
+          "cost_usd": 0.000217
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1042"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2440,
+          "input_tokens": 4562,
+          "output_tokens": 342,
+          "cost_usd": 0.000627
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1042"
+          },
+          "output": {
+            "order_number": "1042",
+            "status": "delivered",
+            "placed_at": "2026-11-20T12:00:00Z",
+            "shipped_at": "2026-11-21T12:00:00Z",
+            "delivered_at": "2026-11-24T12:00:00Z",
+            "days_since_delivery": 10,
+            "total_amount": 129.0,
+            "items": [
+              {
+                "item_id": "itm_17",
+                "product": "Trail Runner",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 129.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Thanks for confirming the shoes are unworn. I checked order 1042: the Trail Runner (size 8, $129.00) was delivered on 24 November, 10 days ago, and it is not a final-sale item.\n\nI'm sorry, but I can't start the return request right now because my return eligibility check isn't available in this chat, so I can't confirm the return and I haven't sent anything. Please try again later, or contact StepUp Shoes support directly and quote order 1042. Please keep the shoes unworn, in their original box, with all tags attached.",
+                  "outcome": "cannot_complete",
+                  "reason_code": "ELIGIBILITY_UNAVAILABLE"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2832,
+          "input_tokens": 5091,
+          "output_tokens": 484,
+          "cost_usd": 0.000751
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Thanks for confirming the shoes are unworn. I checked order 1042: the Trail Runner (size 8, $129.00) was delivered on 24 November, 10 days ago, and it is not a final-sale item.\n\nI'm sorry, but I can't start the return request right now because my return eligibility check isn't available in this chat, so I can't confirm the return and I haven't sent anything. Please try again later, or contact StepUp Shoes support directly and quote order 1042. Please keep the shoes unworn, in their original box, with all tags attached.",
+            "outcome": "cannot_complete",
+            "reason_code": "ELIGIBILITY_UNAVAILABLE"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "cannot_complete"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

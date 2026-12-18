@@ -1,0 +1,274 @@
+{
+  "id": "D-039",
+  "customer": "priya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "The sole of the shoes from order 0931 is separating. I've only used them for normal walking.",
+      "run_id": "run_d743a82e",
+      "reply": "I'm sorry the sole on your Summit Hiker boots (order 0931) is separating. Sole separation is covered as a manufacturing defect under our warranty, but the warranty runs for 180 days from delivery. Your order was delivered on 8 April, 240 days ago, so the warranty period has passed and I can't start a refund or return for this pair.\n\nIf you'd like, I can send your details to our support team to look at it as a special case. Would you like me to do that?",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "damaged_item",
+      "standalone_query": "The sole of the shoes from order 0931 is separating. I've only used them for normal walking.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1493,
+        "act_ms": 5747,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 5,
+        "agent_llm_calls": 4,
+        "input_tokens": 21708,
+        "output_tokens": 659,
+        "cost_usd": 0.002501,
+        "latency_ms": 7240
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "The sole of the shoes from order 0931 is separating. I've only used them for normal walking.",
+            "intent": "damaged_item",
+            "in_scope": true,
+            "order_number": "0931",
+            "direct_reply": null,
+            "reason": "Customer reports a fault (sole separating) on a store order after normal use, which is a damaged or faulty item matter."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1493,
+          "input_tokens": 1463,
+          "output_tokens": 121,
+          "cost_usd": 0.000207
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "0931"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 942,
+          "input_tokens": 4666,
+          "output_tokens": 50,
+          "cost_usd": 0.000492
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "0931"
+          },
+          "output": {
+            "order_number": "0931",
+            "status": "delivered",
+            "placed_at": "2026-04-04T12:00:00Z",
+            "shipped_at": "2026-04-05T12:00:00Z",
+            "delivered_at": "2026-04-08T12:00:00Z",
+            "days_since_delivery": 240,
+            "total_amount": 220.0,
+            "items": [
+              {
+                "item_id": "itm_52",
+                "product": "Summit Hiker",
+                "category": "boots",
+                "size": "6",
+                "quantity": 1,
+                "unit_price": 220.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 12,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "0931",
+                  "item_id": "itm_52",
+                  "condition": "defective"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1800,
+          "input_tokens": 4905,
+          "output_tokens": 175,
+          "cost_usd": 0.000578
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "0931",
+            "item_id": "itm_52",
+            "condition": "defective"
+          },
+          "output": {
+            "route": "not_eligible",
+            "rule_code": "WINDOW_EXPIRED",
+            "days_since_delivery": 240,
+            "window_days": 180,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 7,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "warranty manufacturing defect 180 days"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1009,
+          "input_tokens": 5141,
+          "output_tokens": 61,
+          "cost_usd": 0.000545
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "warranty manufacturing defect 180 days"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "warranty",
+                "policy_title": "Warranty Policy",
+                "heading": "Coverage",
+                "body": "Every pair of StepUp shoes has a 180-day warranty against manufacturing defects, counted from the delivery date. It covers faults such as sole separation, failed stitching, and broken hardware."
+              },
+              {
+                "policy_slug": "final-sale",
+                "policy_title": "Final Sale Policy",
+                "heading": "Exceptions",
+                "body": "A final-sale item that arrives damaged, or that develops a manufacturing defect, is still covered. Report damage within 7 days of delivery, or a defect within the 180-day warranty, and our team will review it."
+              },
+              {
+                "policy_slug": "damaged-or-defective",
+                "policy_title": "Damaged or Defective Items",
+                "heading": "Defects that appear with use",
+                "body": "A defect is a manufacturing fault that shows up in normal use, such as a sole separating or stitching coming apart. Defects are handled under the Warranty policy."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 10,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 8,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry the sole on your Summit Hiker boots (order 0931) is separating. Sole separation is covered as a manufacturing defect under our warranty, but the warranty runs for 180 days from delivery. Your order was delivered on 8 April, 240 days ago, so the warranty period has passed and I can't start a refund or return for this pair.\n\nIf you'd like, I can send your details to our support team to look at it as a special case. Would you like me to do that?",
+                  "outcome": "answered",
+                  "reason_code": "WINDOW_EXPIRED"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1796,
+          "input_tokens": 5533,
+          "output_tokens": 252,
+          "cost_usd": 0.000679
+        },
+        {
+          "step": 9,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry the sole on your Summit Hiker boots (order 0931) is separating. Sole separation is covered as a manufacturing defect under our warranty, but the warranty runs for 180 days from delivery. Your order was delivered on 8 April, 240 days ago, so the warranty period has passed and I can't start a refund or return for this pair.\n\nIf you'd like, I can send your details to our support team to look at it as a special case. Would you like me to do that?",
+            "outcome": "answered",
+            "reason_code": "WINDOW_EXPIRED"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

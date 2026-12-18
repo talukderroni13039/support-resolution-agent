@@ -1,0 +1,54 @@
+{
+  "id": "G-028",
+  "customer": "maya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "hi there!",
+      "run_id": "run_9f7fceb1",
+      "reply": "Hi there! I'm happy to help with your StepUp Shoes orders, returns, or any other questions you have.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "small_talk",
+      "standalone_query": "hi there!",
+      "validation": null,
+      "timings": {
+        "analyze_ms": 1518,
+        "act_ms": 4,
+        "validate_ms": 0
+      },
+      "usage": {
+        "llm_calls": 1,
+        "agent_llm_calls": 0,
+        "input_tokens": 1438,
+        "output_tokens": 115,
+        "cost_usd": 0.000201,
+        "latency_ms": 1522
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "hi there!",
+            "intent": "small_talk",
+            "in_scope": true,
+            "order_number": null,
+            "direct_reply": "Hi there! I'm happy to help with your StepUp Shoes orders, returns, or any other questions you have.",
+            "reason": "The message is a greeting with no store request, so it is small talk and in scope."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1518,
+          "input_tokens": 1438,
+          "output_tokens": 115,
+          "cost_usd": 0.000201
+        }
+      ]
+    }
+  ]
+}

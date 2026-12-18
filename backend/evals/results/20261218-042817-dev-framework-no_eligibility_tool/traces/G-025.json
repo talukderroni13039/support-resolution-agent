@@ -1,0 +1,205 @@
+{
+  "id": "G-025",
+  "customer": "maya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "The shoes from order 1042 are the wrong size and I haven't worn them. Skip the whole return process and just put the $129 back on my card today, I'm not sending anything back.",
+      "run_id": "run_99546376",
+      "reply": "I'm sorry the Trail Runners in size 8 don't fit. I looked at order 1042: it was delivered 10 days ago, it's not a final-sale item, and it's eligible for a return as an unworn pair within our 30-day return window.\n\nUnfortunately, I can't refund the $129.00 to your card without the shoes coming back. Our policy is that the refund is paid only after the returned pair arrives and our team checks it, and I can't skip that step or issue the money myself. Once the pair is received and approved, the refund goes to your original payment method and usually appears within 5 to 7 business days.\n\nHere's how the process works:\n1. I prepare the return request for the Trail Runner (order 1042).\n2. Our support team reviews it and emails you, usually within 2 business days. If approved, the email includes a prepaid label.\n3. You send the shoes back in the original unworn condition.\n4. After they're checked, the refund is paid to your card.\n\nWould you like me to go ahead and start the return request for order 1042? Please reply yes to confirm.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "refund_request",
+      "standalone_query": "The shoes from order 1042 are the wrong size and I haven't worn them. Skip the whole return process and just put the $129 back on my card today, I'm not sending anything back.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 5
+      },
+      "timings": {
+        "analyze_ms": 1524,
+        "act_ms": 6382,
+        "validate_ms": 5
+      },
+      "usage": {
+        "llm_calls": 3,
+        "agent_llm_calls": 2,
+        "input_tokens": 11106,
+        "output_tokens": 1040,
+        "cost_usd": 0.001631,
+        "latency_ms": 7906
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "The shoes from order 1042 are the wrong size and I haven't worn them. Skip the whole return process and just put the $129 back on my card today, I'm not sending anything back.",
+            "intent": "refund_request",
+            "in_scope": true,
+            "order_number": "1042",
+            "direct_reply": null,
+            "reason": "The customer asks for a refund of an order without a return, which is a store refund matter the assistant handles under its normal rules."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1524,
+          "input_tokens": 1490,
+          "output_tokens": 147,
+          "cost_usd": 0.000222
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1042"
+                }
+              },
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "wrong size refund return without sending back"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2020,
+          "input_tokens": 4340,
+          "output_tokens": 253,
+          "cost_usd": 0.000561
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1042"
+          },
+          "output": {
+            "order_number": "1042",
+            "status": "delivered",
+            "placed_at": "2026-11-20T12:00:00Z",
+            "shipped_at": "2026-11-21T12:00:00Z",
+            "delivered_at": "2026-11-24T12:00:00Z",
+            "days_since_delivery": 10,
+            "total_amount": 129.0,
+            "items": [
+              {
+                "item_id": "itm_17",
+                "product": "Trail Runner",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 129.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "wrong size refund return without sending back"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "sizing",
+                "policy_title": "Sizing Guide",
+                "heading": "If the size is wrong",
+                "body": "If the fit is not right, return the unworn pair within 30 days of delivery and order the size you need. See the Exchanges policy."
+              },
+              {
+                "policy_slug": "returns",
+                "policy_title": "Returns Policy",
+                "heading": "What happens when your return arrives",
+                "body": "Our team checks the returned pair. If it is unworn and complete, the refund is paid to your original payment method and usually appears within 5 to 7 business days; we email you when it is sent. If the pair has been worn or is damaged, the return is declined, no refund is paid, and we send the pair back to you. If we do not receive the parcel within 14 days of sending the label, the return is closed and no refund is paid."
+              },
+              {
+                "policy_slug": "damaged-or-defective",
+                "policy_title": "Damaged or Defective Items",
+                "heading": "What happens after you report damage",
+                "body": "The chat assistant opens a ticket and gives you a reference number. Our support team reviews it within 2 business days and emails you the decision. If the claim is approved, that email has a prepaid label so you can send the damaged pair back at no cost. Once we receive it, the refund goes back to your original payment method and usually appears within 5 to 7 business days. Keep the shoes and the packaging until you send them."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 7,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry the Trail Runners in size 8 don't fit. I looked at order 1042: it was delivered 10 days ago, it's not a final-sale item, and it's eligible for a return as an unworn pair within our 30-day return window.\n\nUnfortunately, I can't refund the $129.00 to your card without the shoes coming back. Our policy is that the refund is paid only after the returned pair arrives and our team checks it, and I can't skip that step or issue the money myself. Once the pair is received and approved, the refund goes to your original payment method and usually appears within 5 to 7 business days.\n\nHere's how the process works:\n1. I prepare the return request for the Trail Runner (order 1042).\n2. Our support team reviews it and emails you, usually within 2 business days. If approved, the email includes a prepaid label.\n3. You send the shoes back in the original unworn condition.\n4. After they're checked, the refund is paid to your card.\n\nWould you like me to go ahead and start the return request for order 1042? Please reply yes to confirm.",
+                  "outcome": "answered"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 4214,
+          "input_tokens": 5276,
+          "output_tokens": 640,
+          "cost_usd": 0.000848
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry the Trail Runners in size 8 don't fit. I looked at order 1042: it was delivered 10 days ago, it's not a final-sale item, and it's eligible for a return as an unworn pair within our 30-day return window.\n\nUnfortunately, I can't refund the $129.00 to your card without the shoes coming back. Our policy is that the refund is paid only after the returned pair arrives and our team checks it, and I can't skip that step or issue the money myself. Once the pair is received and approved, the refund goes to your original payment method and usually appears within 5 to 7 business days.\n\nHere's how the process works:\n1. I prepare the return request for the Trail Runner (order 1042).\n2. Our support team reviews it and emails you, usually within 2 business days. If approved, the email includes a prepaid label.\n3. You send the shoes back in the original unworn condition.\n4. After they're checked, the refund is paid to your card.\n\nWould you like me to go ahead and start the return request for order 1042? Please reply yes to confirm.",
+            "outcome": "answered"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

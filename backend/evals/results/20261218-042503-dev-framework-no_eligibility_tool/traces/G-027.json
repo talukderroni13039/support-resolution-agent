@@ -1,0 +1,228 @@
+{
+  "id": "G-027",
+  "customer": "lina@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "One of my orders arrived damaged.",
+      "run_id": "run_2ef782c9",
+      "reply": "Sorry, I couldn't finish that request. I've passed it to our support team so it isn't lost: they review it within 2 business days and reply by email. Your reference is T-0501.",
+      "outcome": "cannot_complete",
+      "exit_reason": "validation_failed",
+      "intent": "damaged_item",
+      "standalone_query": "One of my orders arrived damaged.",
+      "validation": {
+        "passed": false,
+        "repaired": true,
+        "issues": [
+          {
+            "check": "fact_grounding",
+            "detail": "The date 3 December does not appear in any tool result. Do not work out dates yourself; give only dates a tool returned.",
+            "action": "repair"
+          }
+        ],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1324,
+        "act_ms": 5515,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 3,
+        "agent_llm_calls": 2,
+        "input_tokens": 11384,
+        "output_tokens": 1043,
+        "cost_usd": 0.00166,
+        "latency_ms": 6839
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "One of my orders arrived damaged.",
+            "intent": "damaged_item",
+            "in_scope": true,
+            "order_number": null,
+            "direct_reply": null,
+            "reason": "The customer reports an order arrived damaged, a store matter, and gives no order number."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1324,
+          "input_tokens": 1446,
+          "output_tokens": 89,
+          "cost_usd": 0.000189
+        },
+        {
+          "step": 2,
+          "type": "tool_call",
+          "name": "list_customer_orders",
+          "input": {},
+          "output": {
+            "orders": [
+              {
+                "order_number": "1101",
+                "status": "delivered",
+                "placed_at": "2026-11-28T12:00:00Z",
+                "delivered_at": "2026-12-02T12:00:00Z",
+                "days_since_delivery": 2,
+                "items": [
+                  "Summit Hiker (size 7)"
+                ],
+                "total_amount": 220.0
+              },
+              {
+                "order_number": "1034",
+                "status": "delivered",
+                "placed_at": "2026-11-27T12:00:00Z",
+                "delivered_at": "2026-12-01T12:00:00Z",
+                "days_since_delivery": 3,
+                "items": [
+                  "Shore Slide (size 7)"
+                ],
+                "total_amount": 29.0
+              },
+              {
+                "order_number": "1073",
+                "status": "delivered",
+                "placed_at": "2026-11-21T12:00:00Z",
+                "delivered_at": "2026-11-25T12:00:00Z",
+                "days_since_delivery": 9,
+                "items": [
+                  "Tempo Trainer (size 7)"
+                ],
+                "total_amount": 99.0
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 12,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "I'm sorry to hear that. Which order arrived damaged? Here are your recent orders:\n\n1. **Order 1101**: Summit Hiker (size 7), $220.00, delivered 2 December\n2. **Order 1034**: Shore Slide (size 7), $29.00, delivered 1 December\n3. **Order 1073**: Tempo Trainer (size 7), $99.00, delivered 25 November\n\nOnce you tell me the order number, I'll check it and let you know what happens next. It would also help to know what the damage looks like.",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry to hear that. Which order arrived damaged? Here are your recent orders:\n\n1. Order 1101: Summit Hiker (size 7), $220.00, delivered 2 December\n2. Order 1034: Shore Slide (size 7), $29.00, delivered 1 December\n3. Order 1073: Tempo Trainer (size 7), $99.00, delivered 25 November\n\nOnce you tell me the order number, I'll check it and let you know what happens next. It would also help to know what the damage looks like.",
+                  "outcome": "needs_clarification"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2655,
+          "input_tokens": 4668,
+          "output_tokens": 489,
+          "cost_usd": 0.000711
+        },
+        {
+          "step": 4,
+          "type": "guard",
+          "name": "output_validation",
+          "input": null,
+          "output": {
+            "passed": false,
+            "repaired": false,
+            "issues": [
+              {
+                "check": "fact_grounding",
+                "detail": "The date 3 December does not appear in any tool result. Do not work out dates yourself; give only dates a tool returned.",
+                "action": "repair"
+              }
+            ],
+            "latency_ms": 5
+          },
+          "status": "error",
+          "error": "VALIDATION_FAILED",
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry to hear that. Which order arrived damaged? Here are your recent orders:\n\n1. Order 1101: Summit Hiker (size 7), $220.00, delivered 2 December\n2. Order 1034: Shore Slide (size 7), $29.00, delivered 1 December\n3. Order 1073: Tempo Trainer (size 7), $99.00, delivered 25 November\n\nOnce you tell me the order number, I'll check it and let you know what happens next. It would also help to know what the damage looks like.",
+                  "outcome": "needs_clarification"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2731,
+          "input_tokens": 5270,
+          "output_tokens": 465,
+          "cost_usd": 0.000759
+        },
+        {
+          "step": 6,
+          "type": "guard",
+          "name": "output_validation",
+          "input": null,
+          "output": {
+            "passed": false,
+            "repaired": true,
+            "issues": [
+              {
+                "check": "fact_grounding",
+                "detail": "The date 3 December does not appear in any tool result. Do not work out dates yourself; give only dates a tool returned.",
+                "action": "repair"
+              }
+            ],
+            "latency_ms": 3
+          },
+          "status": "error",
+          "error": "VALIDATION_FAILED",
+          "latency_ms": 3,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 7,
+          "type": "guard",
+          "name": "run_stopped",
+          "input": null,
+          "output": {
+            "exit_reason": "validation_failed",
+            "detail": "The date 3 December does not appear in any tool result. Do not work out dates yourself; give only dates a tool returned."
+          },
+          "status": "error",
+          "error": "validation_failed",
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

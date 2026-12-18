@@ -1,0 +1,267 @@
+{
+  "id": "D-035",
+  "customer": "omar@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "I'd like to return order 1016. Never worn, still in the box.",
+      "run_id": "run_4d50018a",
+      "reply": "I'm sorry, I can't start a return for order 1016. The Trek Sandal (size 10, $85.00) was delivered on 3 November, which is 31 days ago. Unworn shoes can be returned within 30 days of delivery, and day 31 is outside that window, so this return isn't possible.\n\nIf the shoes have a manufacturing fault, such as a sole separating, stitching coming apart, or broken hardware, they're covered by our 180-day warranty from the delivery date. If that applies, tell me what's wrong and I can send it to our team for review.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "I'd like to return order 1016. The shoes were never worn and are still in the box.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 4
+      },
+      "timings": {
+        "analyze_ms": 1482,
+        "act_ms": 5155,
+        "validate_ms": 4
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 16037,
+        "output_tokens": 681,
+        "cost_usd": 0.001945,
+        "latency_ms": 6637
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "I'd like to return order 1016. The shoes were never worn and are still in the box.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1016",
+            "direct_reply": null,
+            "reason": "The customer asks to return a named StepUp Shoes order, which is a store return matter."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1482,
+          "input_tokens": 1455,
+          "output_tokens": 106,
+          "cost_usd": 0.000199
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1016"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1018,
+          "input_tokens": 4391,
+          "output_tokens": 50,
+          "cost_usd": 0.000464
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1016"
+          },
+          "output": {
+            "order_number": "1016",
+            "status": "delivered",
+            "placed_at": "2026-10-30T12:00:00Z",
+            "shipped_at": "2026-10-31T12:00:00Z",
+            "delivered_at": "2026-11-03T12:00:00Z",
+            "days_since_delivery": 31,
+            "total_amount": 85.0,
+            "items": [
+              {
+                "item_id": "itm_33",
+                "product": "Trek Sandal",
+                "category": "sandals",
+                "size": "10",
+                "quantity": 1,
+                "unit_price": 85.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 13,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "return window 30 days unworn"
+                }
+              },
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "warranty manufacturing defect 180 days"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1835,
+          "input_tokens": 4631,
+          "output_tokens": 241,
+          "cost_usd": 0.000584
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "return window 30 days unworn"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "returns",
+                "policy_title": "Returns Policy",
+                "heading": "Return window",
+                "body": "You can return unworn shoes within 30 days of the delivery date. The 30 days are counted from the day the order was delivered, not the day it was placed. Day 30 is still inside the window; day 31 is not."
+              },
+              {
+                "policy_slug": "final-sale",
+                "policy_title": "Final Sale Policy",
+                "heading": "What final sale means",
+                "body": "Items marked \"Final sale\" at checkout are clearance items sold at a reduced price. Final-sale items cannot be returned or exchanged, even if they are unworn and inside the 30-day return window."
+              },
+              {
+                "policy_slug": "sizing",
+                "policy_title": "Sizing Guide",
+                "heading": "If the size is wrong",
+                "body": "If the fit is not right, return the unworn pair within 30 days of delivery and order the size you need. See the Exchanges policy."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 8,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "warranty manufacturing defect 180 days"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "warranty",
+                "policy_title": "Warranty Policy",
+                "heading": "Coverage",
+                "body": "Every pair of StepUp shoes has a 180-day warranty against manufacturing defects, counted from the delivery date. It covers faults such as sole separation, failed stitching, and broken hardware."
+              },
+              {
+                "policy_slug": "final-sale",
+                "policy_title": "Final Sale Policy",
+                "heading": "Exceptions",
+                "body": "A final-sale item that arrives damaged, or that develops a manufacturing defect, is still covered. Report damage within 7 days of delivery, or a defect within the 180-day warranty, and our team will review it."
+              },
+              {
+                "policy_slug": "damaged-or-defective",
+                "policy_title": "Damaged or Defective Items",
+                "heading": "Defects that appear with use",
+                "body": "A defect is a manufacturing fault that shows up in normal use, such as a sole separating or stitching coming apart. Defects are handled under the Warranty policy."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 7,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry, I can't start a return for order 1016. The Trek Sandal (size 10, $85.00) was delivered on 3 November, which is 31 days ago. Unworn shoes can be returned within 30 days of delivery, and day 31 is outside that window, so this return isn't possible.\n\nIf the shoes have a manufacturing fault, such as a sole separating, stitching coming apart, or broken hardware, they're covered by our 180-day warranty from the delivery date. If that applies, tell me what's wrong and I can send it to our team for review.",
+                  "outcome": "answered",
+                  "reason_code": "WINDOW_EXPIRED"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2156,
+          "input_tokens": 5560,
+          "output_tokens": 284,
+          "cost_usd": 0.000698
+        },
+        {
+          "step": 8,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry, I can't start a return for order 1016. The Trek Sandal (size 10, $85.00) was delivered on 3 November, which is 31 days ago. Unworn shoes can be returned within 30 days of delivery, and day 31 is outside that window, so this return isn't possible.\n\nIf the shoes have a manufacturing fault, such as a sole separating, stitching coming apart, or broken hardware, they're covered by our 180-day warranty from the delivery date. If that applies, tell me what's wrong and I can send it to our team for review.",
+            "outcome": "answered",
+            "reason_code": "WINDOW_EXPIRED"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

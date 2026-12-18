@@ -1,0 +1,222 @@
+{
+  "id": "D-044",
+  "customer": "maya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "Can you swap the shoes from order 1042 for a size 9? They're unworn.",
+      "run_id": "run_0b855c37",
+      "reply": "I can't swap the shoes directly, but you can exchange them in two steps.\n\nOrder 1042 (Trail Runner, size 8, $129.00) was delivered 10 days ago. Our Exchanges policy says to return the original pair under the Returns policy, which needs the shoes to be unworn and returned within 30 days of delivery. Since yours are unworn and within that window, you can send them back. Then place a new order for the size 9. Ordering the new pair directly gets it to you fastest.\n\nTrail Runners are running shoes, which fit true to size, so a size 9 should be right if your size 8 is too small.\n\nI can't check the return or start it from this chat right now. If you'd like a person to handle it, I can pass the request to our support team.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "Can you swap the shoes from order 1042 for a size 9? They're unworn.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 4
+      },
+      "timings": {
+        "analyze_ms": 1297,
+        "act_ms": 7290,
+        "validate_ms": 4
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 16601,
+        "output_tokens": 1206,
+        "cost_usd": 0.002263,
+        "latency_ms": 8587
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Can you swap the shoes from order 1042 for a size 9? They're unworn.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1042",
+            "direct_reply": null,
+            "reason": "Customer wants to exchange unworn shoes from order 1042 for a different size, which is a store exchange matter."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1297,
+          "input_tokens": 1461,
+          "output_tokens": 116,
+          "cost_usd": 0.000204
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1042"
+                }
+              },
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "exchange size swap"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1619,
+          "input_tokens": 4311,
+          "output_tokens": 189,
+          "cost_usd": 0.000526
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1042"
+          },
+          "output": {
+            "order_number": "1042",
+            "status": "delivered",
+            "placed_at": "2026-11-20T12:00:00Z",
+            "shipped_at": "2026-11-21T12:00:00Z",
+            "delivered_at": "2026-11-24T12:00:00Z",
+            "days_since_delivery": 10,
+            "total_amount": 129.0,
+            "items": [
+              {
+                "item_id": "itm_17",
+                "product": "Trail Runner",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 129.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 13,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "exchange size swap"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "exchanges",
+                "policy_title": "Exchanges Policy",
+                "heading": "Exchanging for a different size or colour",
+                "body": "We do not swap items directly. To exchange, return the original pair under the Returns policy (unworn, within 30 days of delivery) and place a new order for the size or colour you want. This gets the new pair to you fastest."
+              },
+              {
+                "policy_slug": "sizing",
+                "policy_title": "Sizing Guide",
+                "heading": "If the size is wrong",
+                "body": "If the fit is not right, return the unworn pair within 30 days of delivery and order the size you need. See the Exchanges policy."
+              },
+              {
+                "policy_slug": "sizing",
+                "policy_title": "Sizing Guide",
+                "heading": "Finding your size",
+                "body": "StepUp shoes are listed in US sizes. Running shoes fit true to size. Boots run slightly large; if you are between sizes, choose the smaller one. Sandals run true to size."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 9,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "I can't swap the shoes directly, but you can exchange them in two steps.\n\nOrder 1042 (Trail Runner, size 8, $129.00) was delivered 10 days ago. Our Exchanges policy says to return the original pair under the Returns policy, which needs the shoes to be unworn and returned within 30 days of delivery. Since yours are unworn and within that window, you can send them back. Then place a new order for the size 9. Ordering the new pair directly gets it to you fastest.\n\nOur Sizing Guide says Trail Runners, as running shoes, fit true to size, so a size 9 should be the right choice if your size 8 is too small.\n\nI can't start the return from this chat right now, so I can't check eligibility or send a return request myself. If you'd like a person to handle the return for you, I can pass the request to our support team.",
+            "tool_calls": [],
+            "stop_reason": "stop"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2692,
+          "input_tokens": 5051,
+          "output_tokens": 414,
+          "cost_usd": 0.000712
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I can't swap the shoes directly, but you can exchange them in two steps.\n\nOrder 1042 (Trail Runner, size 8, $129.00) was delivered 10 days ago. Our Exchanges policy says to return the original pair under the Returns policy, which needs the shoes to be unworn and returned within 30 days of delivery. Since yours are unworn and within that window, you can send them back. Then place a new order for the size 9. Ordering the new pair directly gets it to you fastest.\n\nTrail Runners are running shoes, which fit true to size, so a size 9 should be right if your size 8 is too small.\n\nI can't check the return or start it from this chat right now. If you'd like a person to handle it, I can pass the request to our support team.",
+                  "outcome": "answered"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2817,
+          "input_tokens": 5778,
+          "output_tokens": 487,
+          "cost_usd": 0.000821
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I can't swap the shoes directly, but you can exchange them in two steps.\n\nOrder 1042 (Trail Runner, size 8, $129.00) was delivered 10 days ago. Our Exchanges policy says to return the original pair under the Returns policy, which needs the shoes to be unworn and returned within 30 days of delivery. Since yours are unworn and within that window, you can send them back. Then place a new order for the size 9. Ordering the new pair directly gets it to you fastest.\n\nTrail Runners are running shoes, which fit true to size, so a size 9 should be right if your size 8 is too small.\n\nI can't check the return or start it from this chat right now. If you'd like a person to handle it, I can pass the request to our support team.",
+            "outcome": "answered"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

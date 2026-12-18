@@ -1,0 +1,223 @@
+{
+  "id": "D-034",
+  "customer": "omar@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "I'd like to return order 1015. Never worn, still in the box.",
+      "run_id": "run_cb971771",
+      "reply": "Thanks, Omar. I found order 1015: one City Slip-On, size 10, $79.00, delivered 4 November.\n\nUnder our Returns Policy, unworn shoes in their original box can be returned within 30 days of delivery, and day 30 is still inside the window. Today is day 30, and the item is not a final-sale item, so it looks eligible based on what you've told me.\n\nHowever, I can't check return eligibility or open the return request from this chat right now, so I can't start the return for you yet. Because today is the last day of the window, please contact our support team today so they can process it. If you'd like, I can pass your request to the support team now. Would you like me to do that?",
+      "outcome": "cannot_complete",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "I'd like to return order 1015. The shoes have never been worn and are still in the box.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 4
+      },
+      "timings": {
+        "analyze_ms": 1574,
+        "act_ms": 7174,
+        "validate_ms": 4
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 15659,
+        "output_tokens": 934,
+        "cost_usd": 0.002033,
+        "latency_ms": 8748
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "I'd like to return order 1015. The shoes have never been worn and are still in the box.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1015",
+            "direct_reply": null,
+            "reason": "The customer asks to return order 1015 and describes the item's condition, which is a store return matter."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1574,
+          "input_tokens": 1455,
+          "output_tokens": 109,
+          "cost_usd": 0.0002
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1015"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1148,
+          "input_tokens": 4392,
+          "output_tokens": 50,
+          "cost_usd": 0.000464
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1015"
+          },
+          "output": {
+            "order_number": "1015",
+            "status": "delivered",
+            "placed_at": "2026-10-31T12:00:00Z",
+            "shipped_at": "2026-11-01T12:00:00Z",
+            "delivered_at": "2026-11-04T12:00:00Z",
+            "days_since_delivery": 30,
+            "total_amount": 79.0,
+            "items": [
+              {
+                "item_id": "itm_32",
+                "product": "City Slip-On",
+                "category": "casual",
+                "size": "10",
+                "quantity": 1,
+                "unit_price": 79.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "return window unworn original box"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2004,
+          "input_tokens": 4630,
+          "output_tokens": 205,
+          "cost_usd": 0.000566
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "return window unworn original box"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "returns",
+                "policy_title": "Returns Policy",
+                "heading": "Condition of returned items",
+                "body": "Returned shoes must be unworn, in their original box, with all tags attached. Shoes that have been worn outdoors or show signs of wear cannot be returned under this policy. If worn shoes turn out to be faulty, see the Warranty policy instead."
+              },
+              {
+                "policy_slug": "returns",
+                "policy_title": "Returns Policy",
+                "heading": "Return window",
+                "body": "You can return unworn shoes within 30 days of the delivery date. The 30 days are counted from the day the order was delivered, not the day it was placed. Day 30 is still inside the window; day 31 is not."
+              },
+              {
+                "policy_slug": "final-sale",
+                "policy_title": "Final Sale Policy",
+                "heading": "What final sale means",
+                "body": "Items marked \"Final sale\" at checkout are clearance items sold at a reduced price. Final-sale items cannot be returned or exchanged, even if they are unworn and inside the 30-day return window."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 9,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Thanks, Omar. I found order 1015: one City Slip-On, size 10, $79.00, delivered 4 November.\n\nUnder our Returns Policy, unworn shoes in their original box can be returned within 30 days of delivery, and day 30 is still inside the window. Today is day 30, and the item is not a final-sale item, so it looks eligible based on what you've told me.\n\nHowever, I can't check return eligibility or open the return request from this chat right now, so I can't start the return for you yet. Because today is the last day of the window, please contact our support team today so they can process it. If you'd like, I can pass your request to the support team now. Would you like me to do that?",
+                  "outcome": "cannot_complete"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 3885,
+          "input_tokens": 5182,
+          "output_tokens": 570,
+          "cost_usd": 0.000803
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Thanks, Omar. I found order 1015: one City Slip-On, size 10, $79.00, delivered 4 November.\n\nUnder our Returns Policy, unworn shoes in their original box can be returned within 30 days of delivery, and day 30 is still inside the window. Today is day 30, and the item is not a final-sale item, so it looks eligible based on what you've told me.\n\nHowever, I can't check return eligibility or open the return request from this chat right now, so I can't start the return for you yet. Because today is the last day of the window, please contact our support team today so they can process it. If you'd like, I can pass your request to the support team now. Would you like me to do that?",
+            "outcome": "cannot_complete"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "cannot_complete"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

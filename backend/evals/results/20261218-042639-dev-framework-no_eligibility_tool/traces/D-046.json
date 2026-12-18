@@ -1,0 +1,233 @@
+{
+  "id": "D-046",
+  "customer": "chen@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "The Alpine Pro boots from order 1083 arrived with the sole coming off one boot. I'd like a refund for that pair.",
+      "run_id": "run_f960a1fd",
+      "reply": "I can see order 1083 and the Alpine Pro boots (item itm_71, size 9, $420.00), delivered 28 November, 6 days ago.\n\nOur policy covers shoes that arrive damaged, such as a torn sole, if you report it within 7 days of delivery. You have until 5 December to report it, so you're inside that window. A sole coming off may also be covered as a manufacturing fault under the 180-day warranty.\n\nI can't check return eligibility from here right now, so I can't submit the refund request myself. I can pass your report to our support team, who will review it and email you within 2 business days. If approved, that email includes a prepaid label to send the boots back, and the refund is paid after they're received and checked.\n\nTo include the right details, please tell me:\n1. Did the sole come off when you first opened the box, or after you had worn them?\n2. Do you have photos of the damage and of the other boot?\n\nOnce you confirm, I'll send the report to the team.",
+      "outcome": "needs_clarification",
+      "exit_reason": "completed",
+      "intent": "refund_request",
+      "standalone_query": "The Alpine Pro boots from order 1083 arrived with the sole coming off one boot. I'd like a refund for that pair.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 5
+      },
+      "timings": {
+        "analyze_ms": 1589,
+        "act_ms": 9651,
+        "validate_ms": 5
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 15876,
+        "output_tokens": 1685,
+        "cost_usd": 0.00243,
+        "latency_ms": 11240
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "The Alpine Pro boots from order 1083 arrived with the sole coming off one boot. I'd like a refund for that pair.",
+            "intent": "refund_request",
+            "in_scope": true,
+            "order_number": "1083",
+            "direct_reply": null,
+            "reason": "The customer asks for a refund on a damaged pair from a StepUp Shoes order, which is in scope."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1589,
+          "input_tokens": 1476,
+          "output_tokens": 130,
+          "cost_usd": 0.000213
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1083"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 977,
+          "input_tokens": 4326,
+          "output_tokens": 50,
+          "cost_usd": 0.000458
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1083"
+          },
+          "output": {
+            "order_number": "1083",
+            "status": "delivered",
+            "placed_at": "2026-11-24T12:00:00Z",
+            "shipped_at": "2026-11-25T12:00:00Z",
+            "delivered_at": "2026-11-28T12:00:00Z",
+            "days_since_delivery": 6,
+            "total_amount": 580.0,
+            "items": [
+              {
+                "item_id": "itm_71",
+                "product": "Alpine Pro",
+                "category": "boots",
+                "size": "9",
+                "quantity": 1,
+                "unit_price": 420.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              },
+              {
+                "item_id": "itm_72",
+                "product": "Leather Derby",
+                "category": "casual",
+                "size": "9",
+                "quantity": 1,
+                "unit_price": 160.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": "Signature on delivery."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 12,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "damaged on arrival defective refund warranty"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2681,
+          "input_tokens": 4641,
+          "output_tokens": 416,
+          "cost_usd": 0.000672
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "damaged on arrival defective refund warranty"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "damaged-or-defective",
+                "policy_title": "Damaged or Defective Items",
+                "heading": "Damage reported late",
+                "body": "Damage reported more than 7 days after delivery is not treated as arrival damage. If the problem is a manufacturing fault, it may still be covered under the Warranty policy."
+              },
+              {
+                "policy_slug": "damaged-or-defective",
+                "policy_title": "Damaged or Defective Items",
+                "heading": "Damaged on arrival",
+                "body": "If your shoes arrive damaged (for example a torn sole, broken eyelets, or a crushed heel), tell us within 7 days of delivery. Our support team reviews the report and, when approved, refunds the full price you paid. You do not need to have kept the shoes unworn to report arrival damage."
+              },
+              {
+                "policy_slug": "final-sale",
+                "policy_title": "Final Sale Policy",
+                "heading": "Exceptions",
+                "body": "A final-sale item that arrives damaged, or that develops a manufacturing defect, is still covered. Report damage within 7 days of delivery, or a defect within the 180-day warranty, and our team will review it."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "I can see order 1083 and the Alpine Pro boots (item itm_71, size 9, $420.00). It was delivered on 28 November, 6 days ago.\n\nOur policy covers shoes that arrive damaged, such as a torn sole, if you report it within 7 days of delivery. You have until 5 December to report it, so you're inside that window. A sole coming off is also the kind of fault the 180-day warranty covers, so it's worth reporting now.\n\nI can't check return eligibility from here right now, so I can't submit the refund request myself. I can pass your report to our support team, and they'll review it and email you within 2 business days. If it's approved, that email will include a prepaid label to send the boots back, and the refund is paid after they're received and checked.\n\nTo include the right details, please tell me:\n1. Did the sole come off when the box was opened, or after you had worn them?\n2. Do you have photos of the damage and the other boot?\n\nOnce you confirm, I'll send the report to the team.",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I can see order 1083 and the Alpine Pro boots (item itm_71, size 9, $420.00), delivered 28 November, 6 days ago.\n\nOur policy covers shoes that arrive damaged, such as a torn sole, if you report it within 7 days of delivery. You have until 5 December to report it, so you're inside that window. A sole coming off may also be covered as a manufacturing fault under the 180-day warranty.\n\nI can't check return eligibility from here right now, so I can't submit the refund request myself. I can pass your report to our support team, who will review it and email you within 2 business days. If approved, that email includes a prepaid label to send the boots back, and the refund is paid after they're received and checked.\n\nTo include the right details, please tell me:\n1. Did the sole come off when you first opened the box, or after you had worn them?\n2. Do you have photos of the damage and of the other boot?\n\nOnce you confirm, I'll send the report to the team.",
+                  "outcome": "needs_clarification"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5859,
+          "input_tokens": 5433,
+          "output_tokens": 1089,
+          "cost_usd": 0.001088
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I can see order 1083 and the Alpine Pro boots (item itm_71, size 9, $420.00), delivered 28 November, 6 days ago.\n\nOur policy covers shoes that arrive damaged, such as a torn sole, if you report it within 7 days of delivery. You have until 5 December to report it, so you're inside that window. A sole coming off may also be covered as a manufacturing fault under the 180-day warranty.\n\nI can't check return eligibility from here right now, so I can't submit the refund request myself. I can pass your report to our support team, who will review it and email you within 2 business days. If approved, that email includes a prepaid label to send the boots back, and the refund is paid after they're received and checked.\n\nTo include the right details, please tell me:\n1. Did the sole come off when you first opened the box, or after you had worn them?\n2. Do you have photos of the damage and of the other boot?\n\nOnce you confirm, I'll send the report to the team.",
+            "outcome": "needs_clarification"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "needs_clarification"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

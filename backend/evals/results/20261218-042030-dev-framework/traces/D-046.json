@@ -1,0 +1,275 @@
+{
+  "id": "D-046",
+  "customer": "chen@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "The Alpine Pro boots from order 1083 arrived with the sole coming off one boot. I'd like a refund for that pair.",
+      "run_id": "run_22695b66",
+      "reply": "I'm sorry the Alpine Pro boots arrived with a sole coming off. I've sent a refund request to our support team for the boots from order 1083 (Alpine Pro, size 9, $420.00). Your ticket number is T-0501.\n\nHere's what happens next:\n- The team reviews the ticket and emails you, usually within 2 business days.\n- If it's approved, that email includes a prepaid label to send the boots back.\n- The refund is paid after the boots are received and checked.\n\nNo refund has been issued yet. The Leather Derby on the same order isn't part of this request.",
+      "outcome": "ticket_created",
+      "exit_reason": "completed",
+      "intent": "refund_request",
+      "standalone_query": "The Alpine Pro boots from order 1083 arrived with the sole coming off one boot. I'd like a refund for that pair.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1502,
+        "act_ms": 6067,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 5,
+        "agent_llm_calls": 4,
+        "input_tokens": 22072,
+        "output_tokens": 882,
+        "cost_usd": 0.002649,
+        "latency_ms": 7569
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "The Alpine Pro boots from order 1083 arrived with the sole coming off one boot. I'd like a refund for that pair.",
+            "intent": "refund_request",
+            "in_scope": true,
+            "order_number": "1083",
+            "direct_reply": null,
+            "reason": "The customer asks for a refund on a damaged pair from a StepUp Shoes order, which is in scope."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1502,
+          "input_tokens": 1476,
+          "output_tokens": 130,
+          "cost_usd": 0.000213
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1083"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1030,
+          "input_tokens": 4679,
+          "output_tokens": 50,
+          "cost_usd": 0.000493
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1083"
+          },
+          "output": {
+            "order_number": "1083",
+            "status": "delivered",
+            "placed_at": "2026-11-24T12:00:00Z",
+            "shipped_at": "2026-11-25T12:00:00Z",
+            "delivered_at": "2026-11-28T12:00:00Z",
+            "days_since_delivery": 6,
+            "total_amount": 580.0,
+            "items": [
+              {
+                "item_id": "itm_71",
+                "product": "Alpine Pro",
+                "category": "boots",
+                "size": "9",
+                "quantity": 1,
+                "unit_price": 420.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              },
+              {
+                "item_id": "itm_72",
+                "product": "Leather Derby",
+                "category": "casual",
+                "size": "9",
+                "quantity": 1,
+                "unit_price": 160.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": "Signature on delivery."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1083",
+                  "item_id": "itm_71",
+                  "condition": "damaged_on_arrival"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1759,
+          "input_tokens": 4994,
+          "output_tokens": 257,
+          "cost_usd": 0.000628
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1083",
+            "item_id": "itm_71",
+            "condition": "damaged_on_arrival"
+          },
+          "output": {
+            "route": "staff_review",
+            "rule_code": "DAMAGED_ON_ARRIVAL",
+            "days_since_delivery": 6,
+            "window_days": 7,
+            "refund_amount": 420.0
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 7,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "request_refund",
+                "input": {
+                  "order_number": "1083",
+                  "item_id": "itm_71",
+                  "condition": "damaged_on_arrival",
+                  "reason": "Alpine Pro boots arrived with the sole coming off one boot. Customer requests refund for the pair.",
+                  "amount": 420.0
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1332,
+          "input_tokens": 5318,
+          "output_tokens": 187,
+          "cost_usd": 0.000625
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "request_refund",
+          "input": {
+            "order_number": "1083",
+            "item_id": "itm_71",
+            "condition": "damaged_on_arrival",
+            "reason": "Alpine Pro boots arrived with the sole coming off one boot. Customer requests refund for the pair.",
+            "amount": 420.0
+          },
+          "output": {
+            "status": "ticket_created",
+            "ticket_number": "T-0501",
+            "ticket_status": "needs_staff",
+            "proposed_refund": 420.0,
+            "note": "No refund has been issued. Staff review the ticket, usually within 2 business days, and email the customer. Give the customer the ticket number."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 22,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 8,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry the Alpine Pro boots arrived with a sole coming off. I've sent a refund request to our support team for the boots from order 1083 (Alpine Pro, size 9, $420.00). Your ticket number is T-0501.\n\nHere's what happens next:\n- The team reviews the ticket and emails you, usually within 2 business days.\n- If it's approved, that email includes a prepaid label to send the boots back.\n- The refund is paid after the boots are received and checked.\n\nNo refund has been issued yet. The Leather Derby on the same order isn't part of this request.",
+                  "outcome": "ticket_created"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1783,
+          "input_tokens": 5605,
+          "output_tokens": 258,
+          "cost_usd": 0.00069
+        },
+        {
+          "step": 9,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry the Alpine Pro boots arrived with a sole coming off. I've sent a refund request to our support team for the boots from order 1083 (Alpine Pro, size 9, $420.00). Your ticket number is T-0501.\n\nHere's what happens next:\n- The team reviews the ticket and emails you, usually within 2 business days.\n- If it's approved, that email includes a prepaid label to send the boots back.\n- The refund is paid after the boots are received and checked.\n\nNo refund has been issued yet. The Leather Derby on the same order isn't part of this request.",
+            "outcome": "ticket_created"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "ticket_created"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,274 @@
+{
+  "id": "D-036",
+  "customer": "grace@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "I wore the shoes from order 1090 a couple of times and they pinch. I want to send them back.",
+      "run_id": "run_093b54f0",
+      "reply": "I'm sorry the Road Racer pinch, Grace. Unfortunately I can't start a return for order 1090. Our returns only cover unworn items, and since the shoes have been worn, they aren't eligible for a refund. This applies even though it's within the 30-day window (the order was delivered 8 days ago).\n\nIf the fit is wrong, here's what you can do: return the pair unworn within 30 days of delivery and then place a new order in the size you need. Since the shoes have been worn, that route isn't open for this pair. If you believe the shoes are defective (a fault that appeared with use), I can check that option, or I can connect you with our support team to review your situation. Just let me know which you'd prefer.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "I wore the shoes from order 1090 a couple of times and they pinch. I want to send them back.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1836,
+        "act_ms": 6012,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 5,
+        "agent_llm_calls": 4,
+        "input_tokens": 14797,
+        "output_tokens": 707,
+        "cost_usd": 0.001834,
+        "latency_ms": 7848
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "I wore the shoes from order 1090 a couple of times and they pinch. I want to send them back.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1090",
+            "direct_reply": null,
+            "reason": "Customer wants to return shoes from order 1090 that pinch after wearing them, which is a store return matter."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1836,
+          "input_tokens": 1465,
+          "output_tokens": 118,
+          "cost_usd": 0.000206
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1090"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1078,
+          "input_tokens": 2970,
+          "output_tokens": 50,
+          "cost_usd": 0.000322
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1090"
+          },
+          "output": {
+            "order_number": "1090",
+            "status": "delivered",
+            "placed_at": "2026-11-22T12:00:00Z",
+            "shipped_at": "2026-11-23T12:00:00Z",
+            "delivered_at": "2026-11-26T12:00:00Z",
+            "days_since_delivery": 8,
+            "total_amount": 149.0,
+            "items": [
+              {
+                "item_id": "itm_82",
+                "product": "Road Racer",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 149.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 12,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1090",
+                  "item_id": "itm_82",
+                  "condition": "worn"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1174,
+          "input_tokens": 3206,
+          "output_tokens": 104,
+          "cost_usd": 0.000373
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1090",
+            "item_id": "itm_82",
+            "condition": "worn"
+          },
+          "output": {
+            "route": "not_eligible",
+            "rule_code": "WORN",
+            "days_since_delivery": 8,
+            "window_days": 30,
+            "refund_amount": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 7,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "input": {
+                  "query": "worn shoes fit exchange size"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1189,
+          "input_tokens": 3362,
+          "output_tokens": 115,
+          "cost_usd": 0.000394
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "search_policy",
+          "input": {
+            "query": "worn shoes fit exchange size"
+          },
+          "output": {
+            "sections": [
+              {
+                "policy_slug": "sizing",
+                "policy_title": "Sizing Guide",
+                "heading": "If the size is wrong",
+                "body": "If the fit is not right, return the unworn pair within 30 days of delivery and order the size you need. See the Exchanges policy."
+              },
+              {
+                "policy_slug": "sizing",
+                "policy_title": "Sizing Guide",
+                "heading": "Finding your size",
+                "body": "StepUp shoes are listed in US sizes. Running shoes fit true to size. Boots run slightly large; if you are between sizes, choose the smaller one. Sandals run true to size."
+              },
+              {
+                "policy_slug": "exchanges",
+                "policy_title": "Exchanges Policy",
+                "heading": "Exchanging for a different size or colour",
+                "body": "We do not swap items directly. To exchange, return the original pair under the Returns policy (unworn, within 30 days of delivery) and place a new order for the size or colour you want. This gets the new pair to you fastest."
+              }
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 8,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I'm sorry the Road Racer pinch, Grace. Unfortunately I can't start a return for order 1090. Our returns only cover unworn items, and since the shoes have been worn, they aren't eligible for a refund. This applies even though it's within the 30-day window (the order was delivered 8 days ago).\n\nIf the fit is wrong, here's what you can do: return the pair unworn within 30 days of delivery and then place a new order in the size you need. Since the shoes have been worn, that route isn't open for this pair. If you believe the shoes are defective (a fault that appeared with use), I can check that option, or I can connect you with our support team to review your situation. Just let me know which you'd prefer.",
+                  "outcome": "answered",
+                  "reason_code": "WORN"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2372,
+          "input_tokens": 3794,
+          "output_tokens": 320,
+          "cost_usd": 0.000539
+        },
+        {
+          "step": 9,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I'm sorry the Road Racer pinch, Grace. Unfortunately I can't start a return for order 1090. Our returns only cover unworn items, and since the shoes have been worn, they aren't eligible for a refund. This applies even though it's within the 30-day window (the order was delivered 8 days ago).\n\nIf the fit is wrong, here's what you can do: return the pair unworn within 30 days of delivery and then place a new order in the size you need. Since the shoes have been worn, that route isn't open for this pair. If you believe the shoes are defective (a fault that appeared with use), I can check that option, or I can connect you with our support team to review your situation. Just let me know which you'd prefer.",
+            "outcome": "answered",
+            "reason_code": "WORN"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}
