@@ -447,3 +447,8 @@ def test_agreement_figures():
     assert result["pass_fail_agreement"] == 0.75
     assert result["pass_fail_kappa"] == 0.5
     assert result["mean_absolute_difference"] == 1.0
+
+
+def test_the_same_lookup_on_two_turns_is_not_a_repeated_call():
+    steps = [tool_step("get_order"), tool_step("respond")]
+    assert failed({}, turn(steps=steps), turn(steps=steps)) == []

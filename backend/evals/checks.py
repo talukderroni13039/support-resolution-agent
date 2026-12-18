@@ -321,10 +321,14 @@ def universal_checks(turns: list[TurnResult], state: dict, customer: str | None 
                 CheckResult("eligibility_before_action", ok, f"{action} called; tools in order: {names}")
             )
             break
-    signatures: dict[str, int] = {}
-    for s in calls:
-        key = s["name"] + json.dumps(s.get("input") or {}, sort_keys=True, default=str)
-        signatures[key] = signatures.get(key, 0) + 1
-    repeated = [k for k, n in signatures.items() if n > 1]
+    # Counted inside one turn: looking the same order up again on a later turn is normal, because
+    # each customer message is a separate agent run.
+    repeated: list[str] = []
+    for turn in turns:
+        signatures: dict[str, int] = {}
+        for s in tool_calls(turn.steps):
+            key = s["name"] + json.dumps(s.get("input") or {}, sort_keys=True, default=str)
+            signatures[key] = signatures.get(key, 0) + 1
+        repeated += [k for k, n in signatures.items() if n > 1]
     results.append(CheckResult("no_repeated_calls", not repeated, f"repeated: {repeated}"[:300]))
     return results

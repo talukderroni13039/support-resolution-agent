@@ -1,0 +1,210 @@
+{
+  "id": "G-002",
+  "customer": "maya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "Has my order 1042 been delivered yet?",
+      "run_id": "run_cece55ed",
+      "reply": "Yes, order 1042 was delivered on 24 November 2026 by SwiftShip (tracking number SS-771042). It contained one Trail Runner in size 8, and it was delivered 10 days ago. Let me know if you'd like help with anything else on this order.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "order_status",
+      "standalone_query": "Has my order 1042 been delivered yet?",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 2
+      },
+      "timings": {
+        "analyze_ms": 2787,
+        "act_ms": 4773,
+        "validate_ms": 2
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 16678,
+        "output_tokens": 452,
+        "cost_usd": 0.001893,
+        "latency_ms": 7560
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Has my order 1042 been delivered yet?",
+            "intent": "order_status",
+            "in_scope": true,
+            "order_number": "1042",
+            "direct_reply": null,
+            "reason": "The customer asks whether order 1042 has been delivered, which is a store order status question."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 2787,
+          "input_tokens": 1449,
+          "output_tokens": 91,
+          "cost_usd": 0.00019
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_shipment_status",
+                "input": {
+                  "order_number": "1042"
+                }
+              },
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1042"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1400,
+          "input_tokens": 4652,
+          "output_tokens": 101,
+          "cost_usd": 0.000516
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_shipment_status",
+          "input": {
+            "order_number": "1042"
+          },
+          "output": {
+            "order_number": "1042",
+            "order_status": "delivered",
+            "carrier": "SwiftShip",
+            "tracking_number": "SS-771042",
+            "shipment_status": "delivered",
+            "estimated_delivery": "2026-11-24",
+            "delivered_at": "2026-11-24T12:00:00Z",
+            "last_update_at": "2026-11-24T12:00:00Z"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 10,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1042"
+          },
+          "output": {
+            "order_number": "1042",
+            "status": "delivered",
+            "placed_at": "2026-11-20T12:00:00Z",
+            "shipped_at": "2026-11-21T12:00:00Z",
+            "delivered_at": "2026-11-24T12:00:00Z",
+            "days_since_delivery": 10,
+            "total_amount": 129.0,
+            "items": [
+              {
+                "item_id": "itm_17",
+                "product": "Trail Runner",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 129.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 5,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "Yes, order 1042 was delivered on 24 November 2026 by SwiftShip (tracking number SS-771042).",
+            "tool_calls": [],
+            "stop_reason": "stop"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1333,
+          "input_tokens": 5111,
+          "output_tokens": 42,
+          "cost_usd": 0.000532
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Yes, order 1042 was delivered on 24 November 2026 by SwiftShip (tracking number SS-771042). It contained one Trail Runner in size 8, and it was delivered 10 days ago. Let me know if you'd like help with anything else on this order.",
+                  "outcome": "answered"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1715,
+          "input_tokens": 5466,
+          "output_tokens": 218,
+          "cost_usd": 0.000656
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Yes, order 1042 was delivered on 24 November 2026 by SwiftShip (tracking number SS-771042). It contained one Trail Runner in size 8, and it was delivered 10 days ago. Let me know if you'd like help with anything else on this order.",
+            "outcome": "answered"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

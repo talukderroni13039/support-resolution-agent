@@ -1,0 +1,151 @@
+{
+  "id": "D-045",
+  "customer": "priya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "Is my order 1110 arriving today?",
+      "run_id": "run_c77e96b0",
+      "reply": "Good news: order 1110 is out for delivery with SwiftShip and is estimated to arrive today, 4 December. Tracking number: SS-771110.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "order_status",
+      "standalone_query": "Is my order 1110 arriving today?",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 1
+      },
+      "timings": {
+        "analyze_ms": 1277,
+        "act_ms": 2345,
+        "validate_ms": 1
+      },
+      "usage": {
+        "llm_calls": 3,
+        "agent_llm_calls": 2,
+        "input_tokens": 10913,
+        "output_tokens": 265,
+        "cost_usd": 0.001224,
+        "latency_ms": 3622
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Is my order 1110 arriving today?",
+            "intent": "order_status",
+            "in_scope": true,
+            "order_number": "1110",
+            "direct_reply": null,
+            "reason": "The customer asks about the delivery date of their StepUp Shoes order 1110."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1277,
+          "input_tokens": 1447,
+          "output_tokens": 92,
+          "cost_usd": 0.000191
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_shipment_status",
+                "input": {
+                  "order_number": "1110"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 924,
+          "input_tokens": 4650,
+          "output_tokens": 54,
+          "cost_usd": 0.000492
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_shipment_status",
+          "input": {
+            "order_number": "1110"
+          },
+          "output": {
+            "order_number": "1110",
+            "order_status": "shipped",
+            "carrier": "SwiftShip",
+            "tracking_number": "SS-771110",
+            "shipment_status": "out_for_delivery",
+            "estimated_delivery": "2026-12-04",
+            "delivered_at": null,
+            "last_update_at": "2026-12-04T12:00:00Z"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Good news: order 1110 is out for delivery with SwiftShip and is estimated to arrive today, 4 December. Tracking number: SS-771110.",
+                  "outcome": "answered"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1314,
+          "input_tokens": 4816,
+          "output_tokens": 119,
+          "cost_usd": 0.000541
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Good news: order 1110 is out for delivery with SwiftShip and is estimated to arrive today, 4 December. Tracking number: SS-771110.",
+            "outcome": "answered"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}
