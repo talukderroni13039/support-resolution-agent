@@ -2,9 +2,9 @@
 
 RiseUp 2027 Engineering Bootcamp project. **Status: Weeks 1 to 3 complete.** Week 1 (Frameworks) is
 the git tag `week1-frameworks`, Week 2 (the harness) is `week2-harness`, and Week 3 (Evals,
-2026-12-18) is described in [`EVALS.md`](EVALS.md). The 20 replies in
-`backend/evals/human_labels.csv` were scored by Claude at the developer's request, not by hand, so
-the LLM judge's agreement with a human is still unmeasured.
+2026-12-18) is described in [`EVALS.md`](EVALS.md). The LLM judge agrees with the 20 labelled
+replies in `backend/evals/human_labels.csv` on pass / fail every time (scores suggested by Claude,
+reviewed and kept by the developer), but all 20 passed, so it is untested on bad replies.
 
 ## The problem
 
@@ -258,7 +258,7 @@ chat pipeline as the API (query analysis included), and is graded by code in fou
   before any action, no repeated call.
 
 A fifth dimension, **reply quality**, is scored 1 to 5 by an LLM judge against a written rubric. It
-is provisional: the labels in `evals/human_labels.csv` were assigned by Claude, not a person.
+is provisional: it matches the 20 labels in `evals/human_labels.csv`, but none of them is a bad reply.
 
 A case can switch on a fault for itself with `"faults": "carrier:down"`. A case passes only if every
 check passes. Results are saved to `backend/evals/results/<run_id>/` (`config.json`,

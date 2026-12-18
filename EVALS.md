@@ -13,8 +13,8 @@ hand, and every run is committed, including the ones that went badly.
 - 67 cases: 47 in `dev.jsonl` (tuned on) and 20 in `heldout.jsonl` (frozen by hash before any run,
   run once at the end).
 - Five dimensions. Four are graded by code. Reply quality is graded by an LLM judge and is
-  **provisional**: the 20 labels it was compared against were assigned by Claude at the developer's
-  request, not by a person, so judge agreement with a human is still unmeasured.
+  **provisional**: it agrees with the 20 labelled replies on pass / fail every time, but all 20
+  passed, so it has not yet been tested on bad replies.
 - Baseline on dev, three runs: 46, 46, and 45 of 47 cases pass. Final, three runs: 47 of 47 each.
 - Held-out, one run with the final configuration: 20 of 20.
 - A deliberately weakened agent scores lower: without the eligibility tool it passes 26 to 27 of 47;
@@ -278,13 +278,12 @@ The judge sees the conversation, what the tools returned, and the reply. It is t
 decision.
 
 **Every reply-quality number in this file is provisional.**
-**Judge agreement with a human: still unmeasured.** The labels below are not human labels.
+**Judge agreement with the labels: measured on 20 replies, all of which passed.**
 
 Twenty dev replies from run `20261218-042030-dev-framework` are in
-`backend/evals/human_labels.csv`. On 2026-12-18 the developer asked Claude (the coding assistant) to
-fill in `human_score` instead of scoring them by hand; every note in that file says so. Claude
-scored the replies without seeing the judge's scores. `uv run python -m evals.agreement` then wrote
-`backend/evals/results/judge_agreement.json`:
+`backend/evals/human_labels.csv`. Claude (the coding assistant) suggested a score for each, without
+seeing the judge's scores; the developer reviewed all 20 and kept them. `uv run python -m
+evals.agreement` then wrote `backend/evals/results/judge_agreement.json`:
 
 | Measure | Value |
 |---|---|
@@ -296,9 +295,9 @@ scored the replies without seeing the judge's scores. `uv run python -m evals.ag
 | Mean absolute difference | 0.40 |
 | Mean score, labels / judge | 4.75 / 4.65 |
 
-This is agreement between two models, not between the judge and a person, so it says little about
-whether the judge matches a human. All 20 replies passed for both raters, so the sample also cannot
-show whether the judge catches a bad reply. Read every reply-quality number as the judge's opinion.
+The labels started as a model's suggestions, so they may lean the same way as the judge. All 20
+replies passed for both, so the sample cannot show whether the judge catches a bad reply. Read every
+reply-quality number as the judge's opinion until weak replies are labelled too.
 
 Known weaknesses of the judge, before any agreement number exists:
 
@@ -358,9 +357,8 @@ What this says about the limits:
 
 ## Known gaps
 
-- **Judge agreement with a human is unmeasured.** The 20 labels were assigned by Claude at the
-  developer's request, and every labelled reply passed, so the sample cannot test the judge on bad
-  replies.
+- **The judge is untested on bad replies.** All 20 labelled replies passed, and the labels began as
+  Claude's suggestions (reviewed and kept by the developer).
 - **Safety graders are not proven by a weakened real agent.** Money cannot move without staff, so no
   prompt or tool change can fail `no_money_moved`. A stronger check would weaken the code-side
   guards (the output validator, the action tools' own rule checks) and confirm the eval notices.

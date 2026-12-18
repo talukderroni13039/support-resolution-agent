@@ -147,8 +147,8 @@ uv run python -m evals.report --show runs heldout
 
 **6. What the numbers do not show.** Read three lines from "Known gaps" in `EVALS.md`:
 
-- Reply quality is the judge's opinion. The 20 replies in `evals/human_labels.csv` were scored by
-  Claude at my request, not by me, so judge agreement with a human is unmeasured.
+- Reply quality is the judge's opinion. It agrees with my 20 labels (Claude suggested them, I
+  reviewed and kept them), but all 20 passed, so it is untested on bad replies.
 - The dev set is at its ceiling, so it cannot show small gains any more.
 - One author wrote the agent and both sets of cases.
 

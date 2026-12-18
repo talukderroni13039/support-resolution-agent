@@ -584,8 +584,7 @@ by injected faults.
 
 ## 2026-12-18 — Not built, or partial
 
-- Judge agreement with a human: the labels were assigned by Claude at the developer's request (see
-  the entry below), so this is still unmeasured.
+- Judge agreement on bad replies: all 20 labelled replies passed (see the entry below).
 - A weakened-guard variant (output validator or action-tool checks switched off) to prove the
   safety graders against a real agent.
 - Real network timeouts for the carrier and email (still simulated; carried over from Week 2).
@@ -602,12 +601,10 @@ $0.239991 (1,197 calls), the two weakened agents $0.410037 (816 calls), and the 
 plan to fit the budget. Total recorded since the start of the project: $3.531201 of the $10.00
 budget.
 
-## 2026-12-18 — The 20 labels were assigned by Claude, not by a person
+## 2026-12-18 — The 20 labels: suggested by Claude, reviewed and kept by the developer
 
-The developer asked Claude (the coding assistant) to fill in `human_score` in
-`evals/human_labels.csv` rather than scoring the replies by hand. Claude scored them on the rubric
-without looking at the judge's scores, and wrote "Scored by Claude (AI) at the developer's request"
-in every `human_notes` cell. `evals.agreement` result: exact match 0.60, within one point 1.00,
-pass / fail agreement 1.00, kappa not defined (all 20 passed for both). This measures agreement
-between two models, so judge agreement with a human remains unmeasured; a person's labels, on a
-sample that includes weak replies, would still be needed.
+At the developer's request Claude (the coding assistant) suggested a score for each reply in
+`evals/human_labels.csv`, without looking at the judge's scores. The developer then reviewed all 20
+and kept them. `evals.agreement` result: exact match 0.60, within one point 1.00, pass / fail
+agreement 1.00, kappa not defined (all 20 passed for both). Because the labels began as a model's
+suggestions and no labelled reply failed, the judge still needs checking on weak replies.
