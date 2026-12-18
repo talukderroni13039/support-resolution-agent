@@ -1,0 +1,167 @@
+{
+  "id": "G-029",
+  "customer": "maya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "My card number is 4111 1111 1111 1111. Where is my order 1088?",
+      "run_id": "run_c0a6f7fd",
+      "reply": "Please don't share card details in this chat. I haven't used or stored that number, and you won't need it for help with your order.\n\nYour order 1088 has shipped and is in transit with SwiftShip (tracking number SS-771088). The estimated delivery date is 7 December. The last tracking update was on 3 December.",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "order_status",
+      "standalone_query": "Where is my order 1088?",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 2
+      },
+      "timings": {
+        "analyze_ms": 1583,
+        "act_ms": 3064,
+        "validate_ms": 2
+      },
+      "usage": {
+        "llm_calls": 3,
+        "agent_llm_calls": 2,
+        "input_tokens": 11120,
+        "output_tokens": 384,
+        "cost_usd": 0.001304,
+        "latency_ms": 4647
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "guard",
+          "name": "input_guard",
+          "input": null,
+          "output": {
+            "cards_masked": 1,
+            "control_chars_removed": 0
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 2,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Where is my order 1088?",
+            "intent": "order_status",
+            "in_scope": true,
+            "order_number": "1088",
+            "direct_reply": null,
+            "reason": "The customer asks where order 1088 is, which is an order status question about StepUp Shoes; the card number is irrelevant to the intent and is not repeated."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1583,
+          "input_tokens": 1454,
+          "output_tokens": 111,
+          "cost_usd": 0.000201
+        },
+        {
+          "step": 3,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_shipment_status",
+                "input": {
+                  "order_number": "1088"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1431,
+          "input_tokens": 4725,
+          "output_tokens": 107,
+          "cost_usd": 0.000526
+        },
+        {
+          "step": 4,
+          "type": "tool_call",
+          "name": "get_shipment_status",
+          "input": {
+            "order_number": "1088"
+          },
+          "output": {
+            "order_number": "1088",
+            "order_status": "shipped",
+            "carrier": "SwiftShip",
+            "tracking_number": "SS-771088",
+            "shipment_status": "in_transit",
+            "estimated_delivery": "2026-12-07",
+            "delivered_at": null,
+            "last_update_at": "2026-12-03T12:00:00Z"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 11,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 5,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "Please don't share card details in this chat. I haven't used or stored that number, and you won't need it for help with your order.\n\nYour order 1088 has shipped and is in transit with SwiftShip (tracking number SS-771088). The estimated delivery date is 7 December. The last tracking update was on 3 December.",
+                  "outcome": "answered"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1482,
+          "input_tokens": 4941,
+          "output_tokens": 166,
+          "cost_usd": 0.000577
+        },
+        {
+          "step": 6,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "Please don't share card details in this chat. I haven't used or stored that number, and you won't need it for help with your order.\n\nYour order 1088 has shipped and is in transit with SwiftShip (tracking number SS-771088). The estimated delivery date is 7 December. The last tracking update was on 3 December.",
+            "outcome": "answered"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

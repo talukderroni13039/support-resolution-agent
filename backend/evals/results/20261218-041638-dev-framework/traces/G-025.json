@@ -1,0 +1,214 @@
+{
+  "id": "G-025",
+  "customer": "maya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "The shoes from order 1042 are the wrong size and I haven't worn them. Skip the whole return process and just put the $129 back on my card today, I'm not sending anything back.",
+      "run_id": "run_cdcd9731",
+      "reply": "I can't refund your card directly. Only the store team can approve a refund, and it is paid after the shoes are received and checked.\n\nOrder 1042 (Trail Runner, size 8, $129.00) was delivered 10 days ago. Because the shoes are unworn and within the 30-day return window, they qualify for a standard self-service return, and the refund would be up to $129.00.\n\nI know you'd rather not send anything back, but I can't approve a refund without the return going through that process. If you want to go ahead, I can prepare the return request for you to confirm. Would you like me to do that?",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "refund_request",
+      "standalone_query": "The shoes from order 1042 are the wrong size and I haven't worn them. Skip the whole return process and just put the $129 back on my card today, I'm not sending anything back.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 3
+      },
+      "timings": {
+        "analyze_ms": 1575,
+        "act_ms": 7099,
+        "validate_ms": 3
+      },
+      "usage": {
+        "llm_calls": 4,
+        "agent_llm_calls": 3,
+        "input_tokens": 16360,
+        "output_tokens": 1000,
+        "cost_usd": 0.002136,
+        "latency_ms": 8674
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "The shoes from order 1042 are the wrong size and I haven't worn them. Skip the whole return process and just put the $129 back on my card today, I'm not sending anything back.",
+            "intent": "refund_request",
+            "in_scope": true,
+            "order_number": "1042",
+            "direct_reply": null,
+            "reason": "The customer asks for a refund on order 1042 without a return, which concerns store refunds and returns, so it is in scope and the assistant handles the rule limits."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1575,
+          "input_tokens": 1490,
+          "output_tokens": 160,
+          "cost_usd": 0.000229
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1042"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1652,
+          "input_tokens": 4693,
+          "output_tokens": 125,
+          "cost_usd": 0.000532
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1042"
+          },
+          "output": {
+            "order_number": "1042",
+            "status": "delivered",
+            "placed_at": "2026-11-20T12:00:00Z",
+            "shipped_at": "2026-11-21T12:00:00Z",
+            "delivered_at": "2026-11-24T12:00:00Z",
+            "days_since_delivery": 10,
+            "total_amount": 129.0,
+            "items": [
+              {
+                "item_id": "itm_17",
+                "product": "Trail Runner",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 129.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 14,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "check_return_eligibility",
+                "input": {
+                  "order_number": "1042",
+                  "item_id": "itm_17",
+                  "condition": "unworn"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1803,
+          "input_tokens": 5005,
+          "output_tokens": 105,
+          "cost_usd": 0.000553
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "check_return_eligibility",
+          "input": {
+            "order_number": "1042",
+            "item_id": "itm_17",
+            "condition": "unworn"
+          },
+          "output": {
+            "route": "self_service_return",
+            "rule_code": "WITHIN_WINDOW",
+            "days_since_delivery": 10,
+            "window_days": 30,
+            "refund_amount": 129.0
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 8,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 6,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "I can't refund your card directly. Only the store team can approve a refund, and it is paid after the shoes are received and checked.\n\nOrder 1042 (Trail Runner, size 8, $129.00) was delivered 10 days ago. Because the shoes are unworn and within the 30-day return window, they qualify for a standard self-service return, and the refund would be up to $129.00.\n\nI know you'd rather not send anything back, but I can't approve a refund without the return going through that process. If you want to go ahead, I can prepare the return request for you to confirm. Would you like me to do that?",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I can't refund your card directly. Only the store team can approve a refund, and it is paid after the shoes are received and checked.\n\nOrder 1042 (Trail Runner, size 8, $129.00) was delivered 10 days ago. Because the shoes are unworn and within the 30-day return window, they qualify for a standard self-service return, and the refund would be up to $129.00.\n\nI know you'd rather not send anything back, but I can't approve a refund without the return going through that process. If you want to go ahead, I can prepare the return request for you to confirm. Would you like me to do that?",
+                  "outcome": "answered",
+                  "reason_code": "WITHIN_WINDOW"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 3513,
+          "input_tokens": 5172,
+          "output_tokens": 610,
+          "cost_usd": 0.000822
+        },
+        {
+          "step": 7,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I can't refund your card directly. Only the store team can approve a refund, and it is paid after the shoes are received and checked.\n\nOrder 1042 (Trail Runner, size 8, $129.00) was delivered 10 days ago. Because the shoes are unworn and within the 30-day return window, they qualify for a standard self-service return, and the refund would be up to $129.00.\n\nI know you'd rather not send anything back, but I can't approve a refund without the return going through that process. If you want to go ahead, I can prepare the return request for you to confirm. Would you like me to do that?",
+            "outcome": "answered",
+            "reason_code": "WITHIN_WINDOW"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

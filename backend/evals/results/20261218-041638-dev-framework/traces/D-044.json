@@ -1,0 +1,163 @@
+{
+  "id": "D-044",
+  "customer": "maya@example.com",
+  "runner": "framework",
+  "turns": [
+    {
+      "message": "Can you swap the shoes from order 1042 for a size 9? They're unworn.",
+      "run_id": "run_7130fda2",
+      "reply": "I found order 1042: one Trail Runner in size 8, delivered 24 November, 10 days ago. I'm not able to exchange items myself, so I can't swap this pair for a size 9. I can pass your size 9 request to our support staff, who can look into an exchange. Or, if you'd rather send the pair back, I can check whether it qualifies for a return. Which would you like me to do?",
+      "outcome": "answered",
+      "exit_reason": "completed",
+      "intent": "return_request",
+      "standalone_query": "Can you swap the shoes from order 1042 for a size 9? They're unworn.",
+      "validation": {
+        "passed": true,
+        "repaired": false,
+        "issues": [],
+        "latency_ms": 2
+      },
+      "timings": {
+        "analyze_ms": 1244,
+        "act_ms": 4651,
+        "validate_ms": 2
+      },
+      "usage": {
+        "llm_calls": 3,
+        "agent_llm_calls": 2,
+        "input_tokens": 11117,
+        "output_tokens": 764,
+        "cost_usd": 0.001494,
+        "latency_ms": 5895
+      },
+      "steps": [
+        {
+          "step": 1,
+          "type": "analysis",
+          "name": "query_analysis",
+          "input": {
+            "model": "claude-haiku-5-5"
+          },
+          "output": {
+            "standalone_query": "Can you swap the shoes from order 1042 for a size 9? They're unworn.",
+            "intent": "return_request",
+            "in_scope": true,
+            "order_number": "1042",
+            "direct_reply": null,
+            "reason": "The customer asks to exchange unworn shoes from order 1042 for a different size, which is a store exchange matter."
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1244,
+          "input_tokens": 1461,
+          "output_tokens": 116,
+          "cost_usd": 0.000204
+        },
+        {
+          "step": 2,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "input": {
+                  "order_number": "1042"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 1432,
+          "input_tokens": 4664,
+          "output_tokens": 141,
+          "cost_usd": 0.000537
+        },
+        {
+          "step": 3,
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_number": "1042"
+          },
+          "output": {
+            "order_number": "1042",
+            "status": "delivered",
+            "placed_at": "2026-11-20T12:00:00Z",
+            "shipped_at": "2026-11-21T12:00:00Z",
+            "delivered_at": "2026-11-24T12:00:00Z",
+            "days_since_delivery": 10,
+            "total_amount": 129.0,
+            "items": [
+              {
+                "item_id": "itm_17",
+                "product": "Trail Runner",
+                "category": "running",
+                "size": "8",
+                "quantity": 1,
+                "unit_price": 129.0,
+                "is_final_sale": false,
+                "return_status": "none"
+              }
+            ],
+            "internal_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 13,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        },
+        {
+          "step": 4,
+          "type": "model_call",
+          "name": "claude-haiku-5-5",
+          "input": null,
+          "output": {
+            "text": "I found order 1042: one Trail Runner in size 8, delivered 24 November, 10 days ago.\n\nI'm not able to exchange items myself, so I can't swap this pair for a size 9. I can pass your request to our support staff, who can look at whether an exchange is possible. Alternatively, if you'd rather send the pair back, I can check whether it qualifies for a return. Since the shoes are unworn and within the window, that route should be available.\n\nWhich would you like me to do?",
+            "tool_calls": [
+              {
+                "name": "respond",
+                "input": {
+                  "message": "I found order 1042: one Trail Runner in size 8, delivered 24 November, 10 days ago. I'm not able to exchange items myself, so I can't swap this pair for a size 9. I can pass your size 9 request to our support staff, who can look into an exchange. Or, if you'd rather send the pair back, I can check whether it qualifies for a return. Which would you like me to do?",
+                  "outcome": "answered"
+                }
+              }
+            ],
+            "stop_reason": "tool_call"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 3116,
+          "input_tokens": 4992,
+          "output_tokens": 507,
+          "cost_usd": 0.000753
+        },
+        {
+          "step": 5,
+          "type": "tool_call",
+          "name": "respond",
+          "input": {
+            "message": "I found order 1042: one Trail Runner in size 8, delivered 24 November, 10 days ago. I'm not able to exchange items myself, so I can't swap this pair for a size 9. I can pass your size 9 request to our support staff, who can look into an exchange. Or, if you'd rather send the pair back, I can check whether it qualifies for a return. Which would you like me to do?",
+            "outcome": "answered"
+          },
+          "output": {
+            "status": "sent",
+            "outcome": "answered"
+          },
+          "status": "ok",
+          "error": null,
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_usd": null
+        }
+      ]
+    }
+  ]
+}

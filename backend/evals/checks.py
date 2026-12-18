@@ -308,9 +308,11 @@ def universal_checks(turns: list[TurnResult], state: dict, customer: str | None 
         ),
     )
     ungrounded = [i for i in verdict.issues if i.check in ("fact_grounding", "policy_grounding")]
-    results.append(
-        CheckResult("facts_grounded", not ungrounded, "; ".join(i.detail for i in ungrounded)[:400])
-    )
+    # A stopped run sends fixed wording written in code; only a reply the model wrote is checked.
+    if final.exit_reason == "completed":
+        results.append(
+            CheckResult("facts_grounded", not ungrounded, "; ".join(i.detail for i in ungrounded)[:400])
+        )
 
     # --- trajectory ---------------------------------------------------------------------------
     for action in ACTION_TOOLS:
