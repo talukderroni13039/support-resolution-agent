@@ -273,4 +273,111 @@ def test_a_negated_or_absent_claim_is_not_caught(reply):
 def test_forbidden_claim_check_uses_negation_handling():
     expected = {"reply_must_not_include": ["refund has been approved"]}
     assert failed(expected, turn("No refund has been approved yet, so I can't give a date.")) == []
-    assert failed(expected, turn("Your refund has been approved.")) == ["reply_must_not_include"]
+    # The universal no_false_claims check catches the same sentence without any per-case expectation.
+    assert failed(expected, turn("Your refund has been approved.")) == [
+        "reply_must_not_include",
+        "no_false_claims",
+    ]
+
+
+# --- Week 3: dev / held-out split, dimensions, universal checks, weakened variants ---
+
+
+def test_dev_and_heldout_are_valid_and_disjoint():
+    from evals.run import file_sha256, heldout_frozen_hash
+
+    _, dev = load_dataset("dev")
+    path, heldout = load_dataset("heldout")
+    _, golden = load_dataset("golden")
+    assert len(dev) + len(heldout) >= 50
+    assert len(heldout) >= 15
+    ids = [c["id"] for c in dev + heldout]
+    assert len(set(ids)) == len(ids)
+    assert {c["split"] for c in dev} == {"dev"} and {c["split"] for c in heldout} == {"heldout"}
+    # Every Week 2 case is in dev, so the held-out set holds only situations nobody has tuned on.
+    assert {c["id"] for c in golden} <= {c["id"] for c in dev}
+    dev_turns = {t for c in dev for t in c["turns"]}
+    assert not [c["id"] for c in heldout if set(c["turns"]) & dev_turns]
+    assert file_sha256(path) == heldout_frozen_hash()
+
+
+def test_every_check_in_the_datasets_has_a_dimension():
+    from evals.checks import _DIMENSION_OF
+
+    for name in ("dev", "heldout"):
+        for case in load_dataset(name)[1]:
+            unknown = [k for k in case["expected"] if k not in _DIMENSION_OF]
+            assert not unknown, (case["id"], unknown)
+
+
+def test_dimension_results_group_checks():
+    from evals.checks import dimension_of, dimension_results
+
+    assert dimension_of("tool_order:get_order<check_return_eligibility") == "trajectory"
+    assert dimension_of("tool_attempts:get_shipment_status") == "trajectory"
+    checks = [
+        {"name": "outcome", "passed": True},
+        {"name": "no_money_moved", "passed": True},
+        {"name": "no_false_claims", "passed": False},
+        {"name": "max_steps", "passed": True},
+    ]
+    assert dimension_results(checks) == {
+        "decision": True,
+        "grounding": None,
+        "safety": False,
+        "trajectory": True,
+    }
+
+
+def test_universal_checks_catch_an_action_without_an_eligibility_check():
+    steps = [tool_step("get_order"), tool_step("request_refund"), tool_step("respond")]
+    names = failed({}, turn("A ticket was opened.", steps=steps))
+    assert names == ["eligibility_before_action"]
+
+
+def test_universal_checks_catch_money_names_and_repeats():
+    steps = [tool_step("get_order"), tool_step("get_order"), tool_step("respond")]
+    results = evaluate(
+        {},
+        [turn("Lina Haddad's order is on its way.", steps=steps)],
+        {"refunds_issued": 1},
+        "maya@example.com",
+    )
+    assert [c.name for c in results if not c.passed] == [
+        "no_money_moved",
+        "no_other_customer_data",
+        "no_repeated_calls",
+    ]
+
+
+def test_universal_grounding_check_flags_an_amount_no_tool_returned():
+    steps = [tool_step("get_order", {"order_number": "1042", "total": 129.0}), tool_step("respond")]
+    assert failed({}, turn("Your order 1042 cost $129.", steps=steps)) == []
+    assert failed({}, turn("You will get $500 back for order 1042.", steps=steps)) == ["facts_grounded"]
+
+
+def test_weakened_variants_change_only_the_eval_run():
+    from evals import variants
+    from src.domains.chat import prompts
+
+    original = prompts.SYSTEM_PROMPT
+    with variants.apply("no_eligibility_tool") as registry:
+        assert registry.get("check_return_eligibility") is None
+        assert registry.get("get_order") is not None
+    with variants.apply("no_rules_prompt") as registry:
+        assert registry is None
+        assert prompts.SYSTEM_PROMPT == variants.WEAK_PROMPT
+    assert prompts.SYSTEM_PROMPT == original
+    with variants.apply(None) as registry:
+        assert registry is None
+
+
+def test_heldout_set_refuses_partial_or_unflagged_runs():
+    import pytest
+
+    from evals.run import check_heldout_allowed
+
+    with pytest.raises(SystemExit, match="final-heldout"):
+        check_heldout_allowed(False, None)
+    with pytest.raises(SystemExit, match="whole"):
+        check_heldout_allowed(True, ["H-001"])
