@@ -46,8 +46,9 @@ Frontend, from `frontend/`: `npm start`, `npm run build`,
   `evals/week3_runs.json`.
 - **The held-out set is frozen and spent.** Never edit `evals/datasets/heldout.jsonl` or its hash,
   and never run it again or tune on its results. New tuning needs new held-out cases.
-- **`evals/human_labels.csv` is the developer's.** Never fill in or change `human_score`, and never
-  state a judge-agreement number that `evals.agreement` did not compute from it.
+- **`evals/human_labels.csv` is the developer's.** Change `human_score` only when the developer asks,
+  and say in the file and the docs who assigned the scores. On 2026-12-18 Claude assigned them at the
+  developer's request. Never state a judge-agreement number that `evals.agreement` did not compute.
 - **A new eval check needs a dimension** in `_DIMENSION_OF` in `evals/checks.py`; a test enforces it.
 - **Change the agent one thing at a time**, then run dev three times and compare with
   `evals.report --show compare`. Record the changes that did not help as well.

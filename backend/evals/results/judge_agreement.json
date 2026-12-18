@@ -1,0 +1,15 @@
+{
+  "computed_at": "2026-12-18T17:20:48+00:00",
+  "rubric_version": "v1",
+  "pass_score": 4,
+  "replies": 20,
+  "exact_match": 0.6,
+  "within_one_point": 1.0,
+  "pass_fail_agreement": 1.0,
+  "pass_fail_kappa": null,
+  "mean_absolute_difference": 0.4,
+  "human_mean": 4.75,
+  "judge_mean": 4.65,
+  "not_judged": [],
+  "disagreements": []
+}
